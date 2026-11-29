@@ -165,19 +165,21 @@ export function mountWeb(root, { state, restoredSites = [], reduced = false, sou
     const i = [...root.querySelectorAll('.place-node')].indexOf(node); if (i >= 0) burst(door(i), 7, ['sparkle', 'sparkles'], 5); };
   root.addEventListener('click', onTap);
 
-  // One thing at a spot: a speech bubble, the attack button or a HUD button wins over a medal's name, and a HUD button
+  // One thing at a spot: a speech bubble, the attack button, a HUD button or a character wins over a medal's name, and a HUD button
   // over the whole medal (same rule as the old name tags).
   const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const boxes = sel => [...document.querySelectorAll(sel)].filter(el => el.getClientRects().length).map(el => el.getBoundingClientRect());
   function tidy() {
     const hud = boxes('.topbar button,.topbar a,.map-next-control button,.map-repair summary,.preview-banner');
     const talk = boxes('.map-encounter-say:not([hidden]),.map-encounter-attack:not([hidden]),.map-doto-bubble,.map-encounter-clear:not([hidden])');
+    // The explorer and Doto standing over a name: the name hides until they walk on (sprite boxes without their empty margins).
+    const actors = boxes('.map-moa,.map-doto').map(r => ({ left: r.left + r.width * .22, right: r.right - r.width * .22, top: r.top + r.height * .1, bottom: r.bottom }));
     for (const node of root.querySelectorAll('.place-node')) {
       const medal = node.querySelector('.place-medal')?.getBoundingClientRect(), name = node.querySelector('.place-name')?.getBoundingClientRect();
       if (!medal) continue;
       const covered = hud.some(r => hit(r, medal));
       node.classList.toggle('is-covered', covered && node !== document.activeElement);
-      node.classList.toggle('is-tucked', !covered && !!name && [...hud, ...talk].some(r => hit(r, name)));
+      node.classList.toggle('is-tucked', !covered && !!name && [...hud, ...talk, ...actors].some(r => hit(r, name)));
     }
   }
   const tidying = setInterval(tidy, 200); tidy();
