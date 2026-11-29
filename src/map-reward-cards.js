@@ -15,16 +15,25 @@ export const ownedRewardCards = hits => REWARD_CARDS.map(({ id }) => hits?.[id] 
 // Card indexes won by this save patch: only the hit that takes a villain from under three to three.
 export const newRewardCards = (before, patch) => REWARD_CARDS.flatMap(({ id }, index) => before?.[id] !== HITS && patch?.[id] === HITS ? [index] : []);
 
-const leaf = on => `<svg viewBox="0 0 24 24" class="${on ? 'on' : ''}" aria-hidden="true"><path d="M5 19C-1 7 9 2 21 3c1 12-5 20-16 16Z"/></svg>`;
+// Animals shown in the guide book, each with the chapter whose restoration brings it back to the map (map-web.js CRITTERS).
+const RETURNED = [['frog', '개구리', 0, './assets/learning-v2/frog.webp'], ['dragonfly', '잠자리', 0], ['butterfly', '나비', 1], ['fish', '물고기', 2], ['squirrel', '다람쥐', 2], ['heron', '왜가리', 3]];
+let restored = [];
+// app.js tells the book which places are restored (chapterDone); nothing is saved for it.
+export function guideRestored(list) { restored = list; }
+// The guide book's left page: what the book is, five drawn leaves for the count, the animals that have come back,
+// and the plaza decoration it unlocks.
+const leaf = on => `<img src="./assets/map-web/leaf-green.webp" class="${on ? 'on' : ''}" alt="" draggable="false">`;
 function guideCover(layer, owned) {
   const count = owned.filter(Boolean).length, total = owned.length, complete = count === total;
   const cover = document.createElement('div');
   cover.className = 'rc-book-cover';
   cover.innerHTML = `<p>지도에서 악당을 물리치고 모은 생명의 그물 기록이에요.</p><div class="rc-book-leaves" role="img" aria-label="${total}장 중 ${count}장">${owned.map(leaf).join('')}</div>`
-    + `<p class="rc-book-reward${complete ? ' is-complete' : ''}">${complete ? '<img src="./assets/map-web/pedestal.webp" alt="">도감 완성! 광장 옆에 황금 잎 쉼터가 생겼어요.' : '다 모으면 지도 광장에 기념 장식이 생겨요.'}</p>`;
+    + `<div class="rc-book-critters"><strong>돌아온 생물</strong><ul>${RETURNED.map(([id, name, zone, src]) => `<li class="${restored[zone] ? 'on' : ''}"><img src="${src || `./assets/map-web/${id}.webp`}" alt="" draggable="false"><span>${restored[zone] ? name : '?'}</span></li>`).join('')}</ul></div>`
+    + `<p class="rc-book-reward${complete ? ' is-complete' : ''}"><img src="./assets/map-web/pedestal.webp" alt="" draggable="false">${complete ? '도감 완성! 광장 옆에 황금 잎 쉼터가 생겼어요.' : '다 모으면 지도 광장에 기념 장식이 생겨요.'}</p>`;
   layer.querySelector('.rc-album-head')?.after(cover);
   const row = layer.querySelector('.rc-album-row');
   [...(row?.children || [])].forEach((cell, i) => {
+    cell.style.setProperty('--k', i);
     if (!cell.classList.contains('rc-locked')) return;
     const shade = document.createElement('img');
     shade.className = 'rc-book-shadow'; shade.src = REWARD_CARDS[i].thumb; shade.alt = ''; shade.draggable = false;

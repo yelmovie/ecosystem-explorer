@@ -6,7 +6,7 @@ import { chapterDone } from './engine.js';
 import {bindDirectionPad,assistMapStep,mapKeyDirection,MAP_VECTORS} from './map-controls.js';
 import { chapters } from './data.js';
 
-import { W, H, PLAZA, door, markerPosition, routeOnPaths, walkable } from './map-path.js';
+import { W, H, PLAZA, door, markerPosition, routeOnPaths, walkable, beforeDoor } from './map-path.js';
 export { markerPosition };
 const SPEED = .14;
 const DOTO_OFFSET = { x: -33, y: 18 };
@@ -143,8 +143,8 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
   const events=new AbortController(),{signal}=events;
   const blocked=()=>disposed||document.hidden||!!document.querySelector('dialog[open]')||!!root.closest('[inert]')||!!root.querySelector('.map-repair[open]');
   const encounterStages=preview?[]:chapters.flatMap((c,i)=>{
-    const p=door(i),dx=PLAZA.x-p.x,dy=PLAZA.y-p.y,d=Math.hypot(dx,dy)||1;
-    return complete[i]?[encounterStage(i,i,c.place,{x:p.x+dx/d*27,y:p.y+dy/d*27})]:[];
+    // 2026-11-30: the villain waits on the walkway clear of the place medal (58 units before the door) so neither hides the other.
+    return complete[i]?[encounterStage(i,i,c.place,beforeDoor(i,58))]:[];
   });
   const encounters=mountMapEncounters({requiredFoes:0,clearStage:()=>restoredSites.at(-1),host:viewport,stages:encounterStages,progress:state.mapHits,onSave:patch=>{const before=state.mapHits;
   state.mapHits={...state.mapHits,...patch};save?.();onEncounterSave?.(before,patch);},blocked:()=>blocked()||cardTurn(),reduced:()=>reduced,tone,say,reach:53,contact:13,...encounterLook});

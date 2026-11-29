@@ -2,7 +2,8 @@
 // food-web ropes from the plaza to each place (broken until its chapter is done), dry zones that come back to colour
 // with a golden wave, animals that return to restored zones, and one plaza decoration once every card is owned.
 // Never a learning input, never a hit on a real organism, never written to the save: everything is derived from
-// chapterDone() and the existing mapHits record.
+// chapterDone() and the existing mapHits record. Every visible piece is drawn artwork (assets/map-web);
+// code only places it, moves it and adds light.
 import { W, H, door, routeLine } from './map-path.js';
 import { chapterDone } from './engine.js';
 import { chapters } from './data.js';
@@ -11,83 +12,121 @@ import { ownedRewardCards } from './map-reward-cards.js';
 const AW = 1672, AH = 941; // ecology-map-v3.webp art pixels
 const art = ([x, y]) => ({ x: x / AW * W, y: y / AH * H });
 const at = p => `left:${(p.x / W * 100).toFixed(2)}%;top:${(p.y / H * 100).toFixed(2)}%`;
+const img = name => name === 'frog' ? './assets/learning-v2/frog.webp' : `./assets/map-web/${name}.webp`;
 export const doorPosition = i => ({ left: door(i).x / W * 100, top: door(i).y / H * 100 });
+export const nodeArt = { medal: i => img(`medal-${i}`), check: img('badge-check'), lock: img('badge-lock') };
 
 // Soft zone around each place, in art pixels: centre x, y and radii.
 const ZONES = [[250, 580, 340, 270], [520, 180, 340, 240], [1220, 250, 400, 250], [1390, 640, 330, 260], [810, 780, 340, 220]];
 // Animals that come back once a zone is restored: [sprite, art x, art y (feet), width in % of the map].
-const img = name => name === 'frog' ? './assets/learning-v2/frog.webp' : `./assets/map-web/${name}.webp`;
 const CRITTERS = [
-  [['frog', 175, 700, 2.2], ['dragonfly', 115, 600, 3.2]],
-  [['butterfly', 470, 305, 2.7]],
-  [['fish', 1290, 420, 2.5], ['squirrel', 1480, 330, 2.5]],
-  [['heron', 1455, 735, 2.5], ['dragonfly', 1580, 625, 2.8]],
-  [['butterfly', 610, 765, 2.5]],
+  [['frog', 178, 702, 3], ['dragonfly', 112, 598, 4.4]],
+  [['butterfly', 432, 290, 3.6]],
+  [['fish', 1290, 428, 3.6], ['squirrel', 1482, 336, 3.4]],
+  [['heron', 1455, 742, 3.4], ['dragonfly', 1340, 668, 3.8]],
+  [['butterfly', 612, 770, 3.4]],
 ];
-const DECO = art([700, 580]); // open grass below-left of the plaza, clear of the walkways
-const BROKEN = '38 24 38 0', WHOLE = '50 0 50 0';
+// Withered props that sit in a zone until it is restored: [sprite, art x, art y (base), width in % of the map].
+const DRY = [
+  [['dry-reeds', 205, 708, 4.2], ['dry-crack', 312, 694, 4.6], ['dry-grass', 462, 552, 3.2], ['dry-leaves', 548, 458, 3.4]],
+  [['dry-sunflower', 764, 212, 3.2], ['dry-crack', 562, 280, 4], ['dry-grass', 286, 266, 3.2], ['dry-leaves', 750, 360, 3.4]],
+  [['dry-shrub', 1402, 338, 4], ['dry-grass', 1292, 114, 3.4], ['dry-crack', 1474, 236, 4.6], ['dry-leaves', 1078, 258, 3.4]],
+  [['dry-reeds', 1292, 730, 4.4], ['dry-crack', 1142, 696, 4.6], ['dry-grass', 1216, 508, 3.4], ['dry-reeds', 1562, 734, 4]],
+  [['dry-shrub', 588, 806, 3.8], ['dry-crack', 906, 870, 4.6], ['dry-grass', 700, 876, 3.4], ['dry-leaves', 1012, 744, 3.4]],
+];
+const DECO = art([700, 584]); // open grass below-left of the plaza, clear of the walkways
+const ROPE = 9.5, TILE = ROPE * 2.692; // rope thickness and one tile length (rope.webp is 210×78), in map units
+const CUT = [.34, .66]; // a broken rope misses this middle part
 const ease = t => 1 - (1 - t) ** 3;
 const clamp = t => Math.max(0, Math.min(1, t));
+
+// The part of a walkway between two fractions of its length, plus the direction at each end.
+function piece(points, from, to) {
+  const lens = points.slice(1).map((p, i) => Math.hypot(p.x - points[i].x, p.y - points[i].y)), total = lens.reduce((a, b) => a + b, 0);
+  const spot = f => { let d = f * total; for (let i = 0; i < lens.length; i++) { if (d <= lens[i] || i === lens.length - 1) { const a = points[i], b = points[i + 1], t = Math.min(1, d / lens[i]);
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, i, angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }; } d -= lens[i]; } };
+  const a = spot(from), b = spot(to);
+  return { points: [a, ...points.slice(a.i + 1, b.i + 1), b], a, b, spot };
+}
+const strand = pts => pts.slice(1).map((p, i) => { const q = pts[i], len = Math.hypot(p.x - q.x, p.y - q.y), angle = Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI;
+  return len < .2 ? '' : `<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${angle.toFixed(1)})"><rect x="-1.5" y="${-ROPE / 2}" width="${(len + 3).toFixed(1)}" height="${ROPE}" fill="url(#web-rope-tile)"/></g>`; }).join('');
+const stamp = (name, p, size, angle = 0, cls = '', dx = -size / 2) =>
+  `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${angle.toFixed(1)})"><image class="${cls}" href="${img(name)}" x="${dx}" y="${-size / 2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/></g>`;
 
 export function mountWeb(root, { state, restoredSites = [], reduced = false, sound = () => {} }) {
   const world = root.querySelector('.map-world'), landscape = world.querySelector('.map-landscape'), canvas = world.querySelector('#map-canvas');
   const done = chapters.map((_, i) => chapterDone(state, i)), all = done.every(Boolean);
   const fresh = new Set(reduced ? [] : restoredSites.filter(i => done[i]));
-  const timers = [];
+  const timers = [], later = (fn, ms) => timers.push(setTimeout(fn, ms));
   let raf = 0, gone = false;
 
-  // 1. Dry layer: a sepia "color" blend over the landscape, with holes where life has come back.
-  const dry = document.createElement('canvas');
-  dry.className = 'web-dry'; dry.width = W; dry.height = H; dry.setAttribute('aria-hidden', 'true');
-  (landscape || canvas).after(dry);
-  const dc = dry.getContext('2d');
+  // 1. Dry layers: a sepia "color" blend plus a thin dust haze over the landscape, with holes where life has come back.
+  const layer = cls => { const c = document.createElement('canvas'); c.className = cls; c.width = W; c.height = H; c.setAttribute('aria-hidden', 'true'); return c; };
+  const dry = layer('web-dry'), dust = layer('web-dust');
+  (landscape || canvas).after(dry, dust);
   function paintDry(p) {
     const amount = i => !done[i] ? 0 : fresh.has(i) ? ease(p) : 1;
     const whole = !all ? 0 : fresh.size ? ease(clamp(p * 1.4 - .4)) : 1;
-    dc.globalCompositeOperation = 'source-over'; dc.clearRect(0, 0, W, H);
-    if (whole >= 1) return;
-    dc.fillStyle = 'rgba(152,128,88,.74)'; dc.fillRect(0, 0, W, H);
-    dc.globalCompositeOperation = 'destination-out';
-    dc.save(); dc.scale(W / AW, H / AH);
-    const hole = (x, y, rx, ry, k) => {
-      if (k <= 0) return;
-      dc.save(); dc.translate(x, y); dc.scale(1, ry / rx);
-      const r = rx * (.25 + .75 * k), g = dc.createRadialGradient(0, 0, 0, 0, 0, r);
-      g.addColorStop(0, `rgba(0,0,0,${k})`); g.addColorStop(.62, `rgba(0,0,0,${k})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-      dc.fillStyle = g; dc.beginPath(); dc.arc(0, 0, r, 0, Math.PI * 2); dc.fill(); dc.restore();
-    };
-    hole(814, 469, 150, 95, .55); // the shared plaza is never fully dry
-    ZONES.forEach(([x, y, rx, ry], i) => hole(x, y, rx, ry, amount(i)));
-    dc.restore();
-    if (whole > 0) { dc.fillStyle = `rgba(0,0,0,${whole})`; dc.fillRect(0, 0, W, H); }
+    for (const [c, fill] of [[dry, 'rgba(146,118,78,.9)'], [dust, 'rgba(96,74,44,.2)']]) {
+      const dc = c.getContext('2d');
+      dc.globalCompositeOperation = 'source-over'; dc.clearRect(0, 0, W, H);
+      if (whole >= 1) continue;
+      dc.fillStyle = fill; dc.fillRect(0, 0, W, H);
+      dc.globalCompositeOperation = 'destination-out';
+      dc.save(); dc.scale(W / AW, H / AH);
+      const hole = (x, y, rx, ry, k) => {
+        if (k <= 0) return;
+        dc.save(); dc.translate(x, y); dc.scale(1, ry / rx);
+        const r = rx * (.25 + .75 * k), g = dc.createRadialGradient(0, 0, 0, 0, 0, r);
+        g.addColorStop(0, `rgba(0,0,0,${k})`); g.addColorStop(.62, `rgba(0,0,0,${k})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+        dc.fillStyle = g; dc.beginPath(); dc.arc(0, 0, r, 0, Math.PI * 2); dc.fill(); dc.restore();
+      };
+      hole(814, 469, 150, 95, .5); // the shared plaza is never fully dry
+      ZONES.forEach(([x, y, rx, ry], i) => hole(x, y, rx, ry, amount(i)));
+      dc.restore();
+      if (whole > 0) { dc.fillStyle = `rgba(0,0,0,${whole})`; dc.fillRect(0, 0, W, H); }
+    }
   }
 
-  // 2. Food-web ropes along each walkway; a broken rope ties itself when its place is restored.
+  // 2. Food-web ropes along each walkway: drawn rope tiles with knots; a broken rope shows frayed ends and ties itself
+  //    with a new knot when its place is restored.
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('class', 'web-ropes'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = '<defs>' + chapters.map((_, i) => `<mask id="web-mask-${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path class="web-mask" pathLength="100" d="${line(i)}"/></mask>`).join('') + '</defs>'
-    + chapters.map((_, i) => `<g class="web-rope" data-rope="${i}"><g mask="url(#web-mask-${i})"><path class="web-rope-shade" d="${line(i)}"/><path class="web-rope-core" d="${line(i)}"/>\
-<path class="web-rope-twist" d="${line(i)}"/></g><g class="web-knots"></g><g class="web-fray"></g></g>`).join('');
+  const mids = [];
+  svg.innerHTML = `<defs><pattern id="web-rope-tile" patternUnits="userSpaceOnUse" x="0" y="${-ROPE / 2}" width="${TILE}" height="${ROPE}"><image href="${img('rope')}" width="${TILE}" height="${ROPE}" preserveAspectRatio="none"/></pattern></defs>`
+    + chapters.map((_, i) => {
+      const line = routeLine(i), near = piece(line, .07, CUT[0]), mid = piece(line, CUT[0], CUT[1]), far = piece(line, CUT[1], .93), centre = near.spot(.5);
+      const gap = Math.hypot(far.a.x - near.b.x, far.a.y - near.b.y), fray = Math.min(ROPE * 3.4, gap * .45), knot = Math.min(ROPE * 3.8, gap * .9);
+      mids[i] = centre;
+      return `<g class="web-rope" data-rope="${i}"><g class="web-rope-end">${strand(near.points)}${strand(far.points)}</g><g class="web-rope-mid">${strand(mid.points)}</g>`
+        + `<g class="web-fray">${stamp('fray-r', near.b, fray, near.b.angle, 'web-fray-a', -fray * .08)}${stamp('fray-l', far.a, fray, far.a.angle, 'web-fray-b', -fray * .92)}</g>`
+        + (gap > 40 ? stamp('knot', near.spot(.2), knot, near.spot(.2).angle) + stamp('knot', near.spot(.8), knot, near.spot(.8).angle) : '')
+        + `<g class="web-tie">${stamp('knot', centre, knot * 1.12, centre.angle, 'web-tie-knot')}</g></g>`;
+    }).join('');
   canvas.after(svg);
-  const ropes = chapters.map((_, i) => svg.querySelector(`[data-rope="${i}"]`)), masks = [...svg.querySelectorAll('.web-mask')];
-  ropes.forEach((rope, i) => {
-    const path = rope.querySelector('.web-rope-core'), len = path.getTotalLength(), point = f => path.getPointAtLength(len * f);
-    rope.querySelector('.web-knots').innerHTML = [.2, .5, .8].map(f => { const p = point(f);
-      return `<g class="web-knot${f === .5 ? ' web-knot-mid' : ''}" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})"><circle r="5.6"/><path d="M-3.3-2 3.3 2M-3.3 2 3.3-2"/></g>`; }).join('');
-    rope.querySelector('.web-fray').innerHTML = [.38, .62].map((f, k) => { const p = point(f), q = point(f + (k ? .03 : -.03)), a = Math.atan2(p.y - q.y, p.x - q.x) * 180 / Math.PI;
-      return `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${a.toFixed(0)})"><path d="M0 0l6-4M0 0l7 0M0 0l6 4"/></g>`; }).join('');
-    const whole = done[i] && !fresh.has(i);
-    rope.classList.toggle('is-broken', !whole);
-    masks[i].style.strokeDasharray = whole ? WHOLE : BROKEN;
-  });
+  const ropes = chapters.map((_, i) => svg.querySelector(`[data-rope="${i}"]`));
+  ropes.forEach((rope, i) => rope.classList.toggle('is-broken', !(done[i] && !fresh.has(i))));
 
-  // 3. Animals in restored zones, with a small repeating motion each.
+  // 3. Props, animals and effects share one layer above the ropes.
   const crew = document.createElement('div');
   crew.className = 'web-critters'; crew.setAttribute('aria-hidden', 'true');
-  crew.innerHTML = CRITTERS.flatMap((list, i) => done[i] ? list.map(([name, x, y, w], k) =>
-    `<img class="web-critter web-${name}${fresh.has(i) ? ' is-away' : ''}" data-zone="${i}" src="${img(name)}" alt="" draggable="false" style="${at(art([x, y]))};width:${w}%;--delay:${(i * 1.7 + k * 2.3).toFixed(1)}s">`) : []).join('');
+  const sprite = (cls, name, zone, x, y, w, extra = '') => `<img class="${cls} web-${name}" data-zone="${zone}" src="${img(name)}" alt="" draggable="false" style="${at(art([x, y]))};width:${w}%;${extra}">`;
+  crew.innerHTML = DRY.flatMap((list, i) => !done[i] || fresh.has(i) ? list.map(([name, x, y, w]) => sprite('web-prop', name, i, x, y, w)) : []).join('')
+    + CRITTERS.flatMap((list, i) => done[i] ? list.map(([name, x, y, w], k) =>
+      sprite(`web-critter${fresh.has(i) ? ' is-away' : ''}`, name, i, x, y, w, `--delay:${(i * 1.7 + k * 2.3).toFixed(1)}s`)) : []).join('');
   svg.after(crew);
+
+  // Small drawn pieces that fly out of a point and fade: sparkles and leaves.
+  function burst(p, count, names = ['sparkle', 'sparkles', 'leaf-gold'], reach = 9) {
+    if (reduced || gone) return;
+    for (let k = 0; k < count; k++) {
+      const bit = document.createElement('img'), a = (k / count + Math.random() * .08) * Math.PI * 2, r = reach * (.55 + Math.random() * .6);
+      bit.className = 'web-bit'; bit.src = img(names[k % names.length]); bit.alt = '';
+      bit.style.cssText = `${at(p)};--dx:${(Math.cos(a) * r * 10).toFixed(0)}%;--dy:${(Math.sin(a) * r * 10 - 40).toFixed(0)}%;--spin:${(Math.random() * 240 - 120).toFixed(0)}deg;animation-delay:${(Math.random() * .12).toFixed(2)}s`;
+      crew.append(bit); later(() => bit.remove(), 1300);
+    }
+  }
 
   // 4. The completed-guide decoration beside the plaza (all five cards owned).
   let deco = null;
@@ -97,32 +136,54 @@ export function mountWeb(root, { state, restoredSites = [], reduced = false, sou
     deco.className = 'web-deco' + (live && !reduced ? ' is-new' : '');
     deco.src = img('pedestal'); deco.alt = ''; deco.draggable = false; deco.setAttribute('aria-hidden', 'true');
     deco.style.cssText = at(DECO);
-    crew.append(deco);
+    const glint = document.createElement('img');
+    glint.className = 'web-deco-glint'; glint.src = img('sparkle'); glint.alt = ''; glint.style.cssText = at({ x: DECO.x + 6, y: DECO.y - 26 });
+    crew.append(deco, glint);
+    if (live) { later(() => burst(DECO, 12), 250); later(() => burst({ x: DECO.x, y: DECO.y - 14 }, 8, ['sparkle', 'leaf-green']), 700); }
   }
   sync(false);
 
-  // Restoration of a place just finished: wave from its door, rope ties, colour flows back, animals arrive.
+  // Restoration of a place just finished, in stages: golden wave and sparkles from its door → withered props blow away
+  // → the frayed ends reach for each other and a new knot ties → colour flows back → animals arrive.
   const wave = i => { const p = door(i);
-    for (const k of [0, 1]) { const ring = document.createElement('span'); ring.className = 'web-wave'; ring.style.cssText = at(p) + `;animation-delay:${k * .22}s`; crew.append(ring);
-      timers.push(setTimeout(() => ring.remove(), 1800)); } };
+    for (const k of [0, 1, 2]) { const ring = document.createElement('span'); ring.className = 'web-wave'; ring.style.cssText = at(p) + `;animation-delay:${k * .2}s`; crew.append(ring); later(() => ring.remove(), 2000); }
+    burst(p, 12); };
   if (fresh.size) {
-    timers.push(setTimeout(() => fresh.forEach(wave), 180));
-    timers.push(setTimeout(() => {
-      fresh.forEach(i => { ropes[i].classList.remove('is-broken'); masks[i].style.strokeDasharray = WHOLE; });
-      sound();
-    }, 650));
-    timers.push(setTimeout(() => crew.querySelectorAll('.is-away').forEach(el => el.classList.remove('is-away')), 1350));
+    later(() => fresh.forEach(wave), 160);
+    later(() => crew.querySelectorAll('.web-prop').forEach(el => { if (fresh.has(Number(el.dataset.zone))) { el.classList.add('is-leaving'); later(() => el.remove(), 900); } }), 380);
+    later(() => fresh.forEach(i => ropes[i].classList.add('is-tying')), 520);
+    later(() => { fresh.forEach(i => { ropes[i].classList.remove('is-broken', 'is-tying'); ropes[i].classList.add('is-tied'); burst(mids[i], 10, ['sparkle', 'sparkles'], 6); }); sound(); }, 900);
+    later(() => crew.querySelectorAll('.web-critter.is-away').forEach((el, k) => later(() => { el.classList.remove('is-away'); el.classList.add('is-landing');
+      burst({ x: parseFloat(el.style.left) / 100 * W, y: parseFloat(el.style.top) / 100 * H - 8 }, 5, ['sparkle', 'leaf-green'], 5); }, k * 180)), 1400);
     let start = null;
     const frame = t => { if (gone) return; start ??= t; const p = clamp((t - start - 200) / 1300); paintDry(p); if (p < 1) raf = requestAnimationFrame(frame); };
     raf = requestAnimationFrame(frame);
   } else paintDry(1);
 
+  // Tap feedback on a place medal (app.js handles the walk itself).
+  const onTap = event => { const node = event.target.closest?.('.place-node'); if (!node || node.classList.contains('is-locked')) return;
+    const i = [...root.querySelectorAll('.place-node')].indexOf(node); if (i >= 0) burst(door(i), 7, ['sparkle', 'sparkles'], 5); };
+  root.addEventListener('click', onTap);
+
+  // One thing at a spot: a speech bubble, the attack button or a HUD button wins over a medal's name, and a HUD button
+  // over the whole medal (same rule as the old name tags).
+  const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const boxes = sel => [...document.querySelectorAll(sel)].filter(el => el.getClientRects().length).map(el => el.getBoundingClientRect());
+  function tidy() {
+    const hud = boxes('.topbar button,.topbar a,.map-next-control button,.map-repair summary,.preview-banner');
+    const talk = boxes('.map-encounter-say:not([hidden]),.map-encounter-attack:not([hidden]),.map-doto-bubble,.map-encounter-clear:not([hidden])');
+    for (const node of root.querySelectorAll('.place-node')) {
+      const medal = node.querySelector('.place-medal')?.getBoundingClientRect(), name = node.querySelector('.place-name')?.getBoundingClientRect();
+      if (!medal) continue;
+      const covered = hud.some(r => hit(r, medal));
+      node.classList.toggle('is-covered', covered && node !== document.activeElement);
+      node.classList.toggle('is-tucked', !covered && !!name && [...hud, ...talk].some(r => hit(r, name)));
+    }
+  }
+  const tidying = setInterval(tidy, 200); tidy();
+
   return {
     sync,
-    dispose() { gone = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); },
+    dispose() { gone = true; cancelAnimationFrame(raf); timers.forEach(clearTimeout); clearInterval(tidying); root.removeEventListener('click', onTap); },
   };
-}
-
-function line(i) {
-  return routeLine(i).map((p, k) => `${k ? 'L' : 'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('');
 }

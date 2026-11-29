@@ -140,24 +140,21 @@ function mapPage() {
   return `<main id="main" class="map-page map-screen"><h1 class="sr-only">탐험 지도</h1>${nextControl}<div class="map-viewport" role="region" aria-label="탐험 지도. 둥근 장소 점을 누르면 그곳까지 걸어가. 방향키·W A S D로도 걸을 수 있어. 끌어서 지도를 움직일 수 있어.">\
 <div class="map-world"><canvas id="map-canvas" aria-hidden="true"></canvas>${webNodes(next)}<canvas class="map-actor map-moa" width="64" height="72" aria-hidden="true"></canvas>\
 <canvas class="map-actor map-doto" width="64" height="72" aria-hidden="true"></canvas>${btn('<span aria-hidden="true">…</span>','map-hint','','map-companion',
-  'aria-label="도토에게 다음 탐험 묻기" aria-expanded="false" aria-controls="map-doto-bubble"')}${chapters.map((c,i)=>{const p=mapScreen.markerPosition(i),open=accessible(state,activities[i*2].id);
-  const restored=chapterDone(state,i);
-  return btn(`<span class="marker-num">${icon(restored?'check':open?'pin':'lock')}</span><b>${c.place}</b>`,'chapter',i,
-  `map-marker ${mapChapter===i?'selected':''} ${open?'':'locked'} ${restored?'done':''}`,`style="left:${p.left}%;top:${p.top}%" tabindex="-1" aria-hidden="true"`);}).join('')}</div></div></main>`;
+  'aria-label="도토에게 다음 탐험 묻기" aria-expanded="false" aria-controls="map-doto-bubble"')}</div></div></main>`;
 }
-// 2026-11-30 node map: a big round node on each walkway end. Tap → the explorer walks there and the place opens ('chapter').
-// The name tags above the buildings stay as labels; the nodes are the keyboard and screen-reader targets. No on-screen arrows.
+// 2026-11-30 node map: one drawn medal on each walkway end. Tap → the explorer walks there and the place opens ('chapter').
+// The medal carries the place's one name and one state badge (the old name tags above the buildings are gone). No on-screen arrows.
 function webNodes(next) {
+  const art=mapScreen.nodeArt;
   return chapters.map((c,i)=>{const p=mapScreen.doorPosition(i),open=accessible(state,activities[i*2].id),restored=chapterDone(state,i);
     const status=restored?'복구 완료':open?'갈 수 있어':'잠김';
-    return btn(`${icon(c.icon)}${restored||!open?`<span class="place-node-badge">${icon(restored?'check':'lock')}</span>`:''}`,'chapter',i,
+    return btn(`<img class="place-medal" src="${art.medal(i)}" alt="" draggable="false">${restored||!open?`<img class="place-badge" src="${restored?art.check:art.lock}" alt="" draggable="false">`:''}<span class="place-name">${c.place}</span>`,'chapter',i,
       `place-node ${restored?'is-done':open?'is-open':'is-locked'}${i===next&&open&&!restored&&!state.reduced?' is-next':''}${mapChapter===i?' selected':''}`,
       `style="left:${p.left}%;top:${p.top}%" aria-label="${c.place} · ${status}. 누르면 그곳까지 걸어가."`);}).join('');
 }
 function selectChapter(i) {
   mapChapter=(i+chapters.length)%chapters.length;
   mapView?.select(mapChapter);
-  document.querySelectorAll('.map-marker').forEach((b,k)=>b.classList.toggle('selected',k===mapChapter));
   document.querySelectorAll('.place-node').forEach((b,k)=>b.classList.toggle('selected',k===mapChapter));
 }
 function showReport(){
@@ -264,6 +261,7 @@ function render(focusHeading = false) {
     patch)=>mapScreen.awardRewardCards(before,patch,{hits:()=>state.mapHits,stage:rewardStage,speaking:()=>narration.state.status==='playing',settled:()=>mapWeb?.sync()}),cardTurn:mapScreen.rewardCardTurn,reduced:state.reduced||
     matchMedia('(prefers-reduced-motion: reduce)').matches,selected:mapChapter,restoredSites,onStep:playStep,onArrive:i=>{if(i!==mapChapter)selectChapter(i);},onTravel:busy=>{const b=document.querySelector('.map-go');
     if(!b)return;b.disabled=busy;if(busy)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');b.innerHTML=busy?'길을 따라 이동 중…':`${mapTargetLabel()} ${icon('next')}`;}});
+    mapScreen.guideRestored(chapters.map((_,i)=>chapterDone(state,i)));
     mapWeb=mapScreen.mountWeb(main,{state,restoredSites,reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
       sound:()=>{if(narration.state.status!=='playing'){configureAudio(state);playSound('connect');}}});
     if(!studentState){pendingRestoration.clear();const now=openPlaces(state),fresh=now.some((open,i)=>open&&!heardOpen[i]);heardOpen=now;if(fresh)announceOpening();}

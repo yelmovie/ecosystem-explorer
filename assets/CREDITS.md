@@ -129,3 +129,12 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 - `map-web/dragonfly.webp`, `butterfly.webp`, `fish.webp`, `heron.webp`, `squirrel.webp`: 복구된 구역에 돌아오는 생물(장식, 학습 입력 아님).
 - `map-web/pedestal.webp`: 생물 도감(성취 카드 5장)을 다 모으면 광장 옆에 생기는 황금 잎 쉼터.
 - 개구리는 기존 `learning-v2/frog.webp`를 그대로 쓴다.
+
+## 2026-11-30 지도 고도화 2차: 메달·밧줄·메마른 소품·도감 책
+
+사용자 지시(눈에 보이는 요소는 그림으로)에 따라 `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지)로 투명 배경 그림 4장을 더 만들고 물체별로 잘라 쓴다. 참고 그림은 지도 캡처 `ref-14.png`와 시안 `p14-sample.png`다. 글자는 넣지 않았다. 원본 시트는 외장 SSD `asset-bank/map-web-20261130/`에 보존했다(`medals-sheet.png` 88a0d2d77c37fdf8… `rope-sheet.png` b8d78aa0791a5d76… `book-sheet.png` 9ee29fe4ba91989c… `dry-sheet.png` d2ec06f442cdb11e… ).
+
+- 메달 시트 → `map-web/medal-0…4.webp`(장소 노드), `badge-check.webp`, `badge-lock.webp`(상태 배지), `ribbon.webp`(이름 띠).
+- 밧줄 시트 → `rope.webp`(이음매 없는 타일), `knot.webp`, `fray-r.webp`, `fray-l.webp`, `sparkle.webp`, `sparkles.webp`, `leaf-green.webp`, `leaf-gold.webp`.
+- 메마른 소품 시트 → `dry-crack`, `dry-grass`, `dry-shrub`, `dry-reeds`, `dry-sunflower`, `dry-leaves`(.webp).
+- 책 → `book.webp`(생물 도감 바탕).

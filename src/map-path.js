@@ -15,6 +15,13 @@ export const door = i => routes[i]?.at(-1);
 export const markerPosition = i => ({ left:markers[i].x/W*100, top:markers[i].y/H*100 });
 // The plaza-to-door walkway of a place (map-web.js lays its food-web rope along it).
 export const routeLine = i => routes[i];
+// A point on a place's walkway, `dist` map units back from its door towards the plaza (never past the walkway's middle).
+export function beforeDoor(i, dist) {
+  const path=routes[i].slice().reverse(), total=path.slice(1).reduce((n,p,k)=>n+Math.hypot(p.x-path[k].x,p.y-path[k].y),0);
+  let left=Math.min(dist,total/2);
+  for(let k=1;k<path.length;k++){const a=path[k-1],b=path[k],len=Math.hypot(b.x-a.x,b.y-a.y);if(left<=len)return {x:a.x+(b.x-a.x)*left/len,y:a.y+(b.y-a.y)*left/len};left-=len;}
+  return {...path.at(-1)};
+}
 const segments = routes.flatMap((path,branch)=>path.slice(1).map((b,i)=>({a:path[i],b,branch,i})));
 const radius = s => s.branch===2&&s.i>=2&&s.i<=4 ? 12 : 15;
 const pointOnSegment = (p,{a,b}) => {

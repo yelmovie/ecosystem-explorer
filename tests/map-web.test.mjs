@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { door, PLAZA, routeLine, walkable } from '../src/map-path.js';
+import { door, PLAZA, routeLine, walkable, beforeDoor } from '../src/map-path.js';
 import { doorPosition } from '../src/map-web.js';
 import { ownedRewardCards } from '../src/map-reward-cards.js';
 
@@ -19,4 +19,13 @@ test('the plaza decoration depends only on the existing hit record', () => {
   assert.equal(ownedRewardCards({}).every(Boolean), false);
   assert.equal(ownedRewardCards({ 0: 3, 1: 3, 2: 3, 3: 3, 4: 2 }).every(Boolean), false);
   assert.equal(ownedRewardCards({ 0: 3, 1: 3, 2: 3, 3: 3, 4: 3 }).every(Boolean), true);
+});
+
+test('villains wait on the walkway, clear of the place medal and never past the middle', () => {
+  for (let i = 0; i < 5; i++) {
+    const spot = beforeDoor(i, 58), gap = Math.hypot(spot.x - door(i).x, spot.y - door(i).y);
+    assert.ok(walkable(spot), `villain ${i} stands on the path`);
+    assert.ok(gap > 30 && gap <= 58.01, `villain ${i} is ${gap.toFixed(0)} units from the door`);
+    assert.ok(Math.hypot(spot.x - PLAZA.x, spot.y - PLAZA.y) > 30, `villain ${i} leaves the plaza free`);
+  }
 });

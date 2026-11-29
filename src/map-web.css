@@ -1,62 +1,71 @@
-/* 2026-11-30 map upgrade (map-web.js): food-web ropes, place nodes, dry zones, returning animals, guide book. */
+/* 2026-11-30 map upgrade (map-web.js): food-web ropes, place medals, dry zones, returning animals, guide book.
+   Everything you can see is drawn artwork from assets/map-web; this file only places it, moves it and adds light. */
 
-/* Dry zones: a sepia colour blend over the landscape only (map-world is its own stacking group). */
-.map-screen .web-dry { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: color; }
+/* Dry zones: a sepia colour blend and a thin dust haze over the landscape only (map-world is its own stacking group). */
+.map-screen :is(.web-dry, .web-dust) { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.map-screen .web-dry { mix-blend-mode: color; }
 .map-screen .web-ropes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.web-mask { fill: none; stroke: #fff; stroke-width: 18; stroke-linecap: butt; transition: stroke-dasharray .75s cubic-bezier(.3, 1.3, .5, 1); }
-.web-rope path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.web-rope-shade { stroke: #6d4319; stroke-width: 7.2; }
-.web-rope-core { stroke: #e79a3c; stroke-width: 5; }
-.web-rope-twist { stroke: #ffd790; stroke-width: 1.6; stroke-dasharray: 2.6 3.2; }
-.web-knot circle { fill: #e79a3c; stroke: #6d4319; stroke-width: 1.5; }
-.web-knot path { stroke: #6d4319; stroke-width: 1.1; stroke-linecap: round; }
-.web-knot-mid, .web-fray { transition: opacity .4s ease .35s; }
-.web-rope.is-broken .web-knot-mid { opacity: 0; transition-delay: 0s; }
-.web-rope:not(.is-broken) .web-fray { opacity: 0; transition-delay: 0s; }
-.web-fray path { fill: none; stroke: #c98a3b; stroke-width: 2; stroke-linecap: round; }
-.web-rope.is-broken .web-rope-core { stroke: #c9925a; }
 
-/* Place nodes on the walkway end: tap one and the explorer walks there (app.js 'chapter'). */
+/* Ropes: a broken rope has no middle and shows two frayed ends; tying stretches the ends, then a new knot pops in. */
+.web-rope image { transform-box: fill-box; transform-origin: center; }
+.web-rope.is-broken :is(.web-rope-mid, .web-tie) { opacity: 0; }
+.web-rope.is-broken .web-rope-end { opacity: .82; }
+.web-rope:not(.is-broken) .web-fray { opacity: 0; }
+.web-fray image { transition: transform .38s cubic-bezier(.4, 0, .2, 1); }
+.web-rope.is-tying .web-fray-a { transform: translateX(11px) scaleX(1.25); }
+.web-rope.is-tying .web-fray-b { transform: translateX(-11px) scaleX(1.25); }
+.web-rope.is-tied .web-rope-mid { animation: web-mid-in .28s ease-out both; }
+.web-rope.is-tied .web-tie-knot { animation: web-knot-in .7s cubic-bezier(.3, 1.7, .5, 1) both; }
+@keyframes web-mid-in { from { opacity: 0; } }
+@keyframes web-knot-in { 0% { transform: scale(.1) rotate(-70deg); opacity: 0; } 55% { transform: scale(1.45) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+
+/* Place medals on the walkway end: tap one and the explorer walks there (app.js 'chapter'). One state badge, one name. */
+.map-screen { --node: clamp(64px, 10.6vh, 96px); }
 .map-screen .place-node {
-  position: absolute; z-index: 3; display: grid; place-items: center;
-  width: 60px; height: 60px; min-width: 60px; min-height: 60px; padding: 0; transform: translate(-50%, -50%);
-  border-radius: 50%; border: 4px solid #f6d27a; background: radial-gradient(circle at 40% 32%, #fffdf0, #f4e5b6 70%, #d8b766);
-  color: #2b5a3e; box-shadow: 0 4px 0 #8a6224, 0 8px 14px #1a2c1c66; cursor: pointer;
+  position: absolute; z-index: 3; width: var(--node); height: var(--node); min-width: 0; min-height: 0; padding: 0; margin: 0;
+  transform: translate(-50%, -50%); border: 0; border-radius: 50%; background: none; box-shadow: none; cursor: pointer; overflow: visible;
+  transition: opacity .2s ease;
 }
-.map-screen .place-node .icon { width: 28px; height: 28px; stroke-width: 2.1; }
-.map-screen .place-node .place-node-badge {
-  position: absolute; right: -6px; top: -6px; display: grid; place-items: center; width: 24px; height: 24px;
-  border-radius: 50%; background: #2a6a4c; color: #fff; border: 2px solid #fff8dc;
+.map-screen .place-node .place-medal { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 5px 4px #14261a88); transition: transform .12s ease; pointer-events: none; }
+.map-screen .place-node .place-badge { position: absolute; right: -8%; top: -8%; width: 40%; height: auto; filter: drop-shadow(0 2px 2px #14261a77); pointer-events: none; }
+.map-screen .place-node .place-name {
+  position: absolute; left: 50%; top: 88%; translate: -50% 0; display: grid; place-items: center; width: max-content; min-width: 150%; padding: 6px 30px 12px;
+  background: url('../assets/map-web/ribbon.webp') center / 100% 100% no-repeat; color: #3f2a12; font-size: 17px; font-weight: 850; line-height: 1.2; white-space: nowrap;
+  filter: drop-shadow(0 3px 2px #14261a55); transition: opacity .2s ease; pointer-events: none;
 }
-.map-screen .place-node .place-node-badge .icon { width: 15px; height: 15px; stroke-width: 2.8; }
-.map-screen .place-node.is-done { border-color: #ffd65c; color: #1f5a3d; }
-.map-screen .place-node.is-locked { border-color: #8b917f; background: radial-gradient(circle at 40% 32%, #d9d8cc, #a9ab9c 75%); color: #4c5348; box-shadow: 0 4px 0 #5b5e52, 0 6px 10px #0004; }
-.map-screen .place-node.is-locked .place-node-badge { background: #5b6257; }
+.map-screen .place-node.is-locked .place-medal { filter: grayscale(.92) brightness(.78) drop-shadow(0 4px 3px #14261a88); }
+.map-screen .place-node.is-locked .place-name { filter: grayscale(.7) brightness(.92) drop-shadow(0 3px 2px #14261a55); color: #4d4a42; }
 .map-screen .place-node.is-next::before {
-  content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 3px solid #ffe27a; box-shadow: 0 0 16px #ffd34f;
-  animation: web-pulse 1.6s ease-out infinite; pointer-events: none;
+  content: ""; position: absolute; inset: -6%; border-radius: 50%; box-shadow: 0 0 0 4px #ffe27acc, 0 0 22px 8px #ffd34f; animation: web-pulse 1.7s ease-out infinite; pointer-events: none;
 }
-.map-screen .place-node.selected { border-color: #ffffff; }
-.map-screen .place-node:focus-visible { outline: 4px solid #165fba; outline-offset: 4px; }
-@media (hover: hover) and (pointer: fine) { .map-screen .place-node:not(.is-locked):hover { filter: brightness(1.06); } }
-.map-screen .place-node:active { transform: translate(-50%, -50%) scale(.94); }
-.map-screen .overview .place-node { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-width: 3px; }
-.map-screen .overview .place-node .icon { width: 20px; height: 20px; }
-@keyframes web-pulse { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.35); opacity: 0; } }
+.map-screen .place-node.is-next .place-medal { animation: web-bob 1.7s ease-in-out infinite; }
+.map-screen .place-node:focus-visible { outline: 4px solid #165fba; outline-offset: 5px; }
+@media (hover: hover) and (pointer: fine) { .map-screen .place-node:not(.is-locked):hover .place-medal { transform: translateY(-3px) scale(1.05); } }
+.map-screen .place-node:active .place-medal { transform: translateY(3px) scale(.93); animation: none; }
+.map-screen .place-node.is-tucked .place-name { opacity: 0; }
+.map-screen .place-node.is-covered { opacity: 0; pointer-events: none; }
+.map-screen .overview { --node: clamp(48px, 7.4vh, 64px); }
+.map-screen .overview .place-name { font-size: 15px; padding: 5px 20px 7px; }
+@media (max-height: 520px), (max-width: 760px) { .map-screen .place-node .place-name { font-size: 15px; padding: 5px 20px 7px; } }
+@keyframes web-pulse { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+@keyframes web-bob { 0%, 100% { transform: none; } 50% { transform: translateY(-5%); } }
 
-/* Returning animals: transform/opacity only, slow loops with staggered starts. */
+/* Props and animals: transform/opacity only, slow loops with staggered starts. */
 .map-screen .web-critters { position: absolute; inset: 0; pointer-events: none; }
-.map-screen .web-critter, .map-screen .web-deco {
-  position: absolute; height: auto; transform: translate(-50%, -100%); image-rendering: pixelated;
-  filter: drop-shadow(0 2px 1.5px #17291866); transition: opacity .7s ease, translate .7s ease;
+.map-screen :is(.web-critter, .web-prop, .web-deco) {
+  position: absolute; height: auto; transform: translate(-50%, -100%); image-rendering: pixelated; filter: drop-shadow(0 2px 1.5px #17291866);
 }
 .map-screen .web-critter.web-frog { image-rendering: auto; }
-.map-screen .web-critter.is-away { opacity: 0; translate: 0 -30%; }
-.web-dragonfly { animation: web-hover 6.5s ease-in-out var(--delay) infinite; }
-.web-butterfly { animation: web-flutter .42s ease-in-out infinite alternate, web-drift 8s ease-in-out var(--delay) infinite; }
-.web-fish { animation: web-leap 7s ease-out var(--delay) infinite; }
-.web-squirrel, .web-frog { animation: web-hop 5.5s ease-out var(--delay) infinite; }
-.web-heron { transform-origin: 50% 100%; animation: web-sway 6s ease-in-out var(--delay) infinite; }
+.map-screen .web-prop { transition: opacity .6s ease, scale .6s ease, translate .6s ease; transform-origin: 50% 100%; }
+.map-screen .web-prop.is-leaving { opacity: 0; scale: .5; translate: 0 -30%; }
+.map-screen .web-critter.is-away { opacity: 0; scale: .1; }
+.map-screen .web-critter.is-landing { animation: web-land .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+.web-dragonfly:not(.is-away, .is-landing) { animation: web-hover 6.5s ease-in-out var(--delay) infinite; }
+.web-butterfly:not(.is-away, .is-landing) { animation: web-flutter .42s ease-in-out infinite alternate, web-drift 8s ease-in-out var(--delay) infinite; }
+.web-fish:not(.is-away, .is-landing) { animation: web-leap 7s ease-out var(--delay) infinite; }
+:is(.web-squirrel, .web-frog):not(.is-away, .is-landing) { animation: web-hop 5.5s ease-out var(--delay) infinite; }
+.web-heron:not(.is-away, .is-landing) { transform-origin: 50% 100%; animation: web-sway 6s ease-in-out var(--delay) infinite; }
+@keyframes web-land { 0% { opacity: 0; scale: .1; translate: 0 -60%; } 60% { opacity: 1; scale: 1.18; translate: 0 0; } 100% { scale: 1; } }
 @keyframes web-hover { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 30% -25%; rotate: -6deg; } 60% { translate: -20% 10%; rotate: 5deg; } }
 @keyframes web-flutter { to { scale: .62 1; } }
 @keyframes web-drift { 0%, 100% { translate: 0 0; } 50% { translate: 40% -35%; } }
@@ -69,55 +78,102 @@
 @keyframes web-hop { 0%, 88%, 100% { translate: 0 0; } 93% { translate: 0 -28%; } }
 @keyframes web-sway { 0%, 100% { rotate: 0deg; } 50% { rotate: 2.5deg; } }
 
-/* Golden restoration wave from a place's door. */
+/* Sparkle and leaf pieces flying out of a point. */
+.map-screen .web-bit { position: absolute; width: 2.1%; height: auto; translate: -50% -50%; opacity: 0; image-rendering: pixelated; animation: web-fly .95s cubic-bezier(.2, .7, .3, 1) forwards; }
+@keyframes web-fly { 0% { transform: scale(.2); opacity: 0; } 18% { opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(1.1); opacity: 0; } }
+
+/* Golden restoration wave from a place's door (light only). */
 .map-screen .web-wave {
-  position: absolute; width: 34%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; scale: .05; opacity: 0;
-  border: 3px solid #ffd862; box-shadow: 0 0 22px #ffd35bcc, inset 0 0 26px #ffe9a199; animation: web-wave 1.4s ease-out forwards;
+  position: absolute; width: 40%; aspect-ratio: 1.6; border-radius: 50%; translate: -50% -50%; scale: .05; opacity: 0;
+  border: 4px solid #ffe07a; box-shadow: 0 0 30px 6px #ffd35bcc, inset 0 0 40px 8px #fff0b199; animation: web-wave 1.5s ease-out forwards;
 }
 @keyframes web-wave { 0% { scale: .05; opacity: 1; } 100% { scale: 1; opacity: 0; } }
 
 /* The completed-guide decoration. */
-.map-screen .web-deco { width: 4.6%; filter: drop-shadow(0 0 6px #ffe28acc) drop-shadow(0 2px 1.5px #17291866); }
-.map-screen .web-deco.is-new { animation: web-deco-in 1.1s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes web-deco-in { from { scale: .1; opacity: 0; } 60% { opacity: 1; } to { scale: 1; } }
+.map-screen .web-deco { width: 6.4%; filter: drop-shadow(0 0 7px #ffe28acc) drop-shadow(0 3px 2px #17291877); }
+.map-screen .web-deco.is-new { animation: web-deco-in 1.1s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 100%; }
+.map-screen .web-deco-glint { position: absolute; width: 2%; height: auto; translate: -50% -50%; image-rendering: pixelated; animation: web-twinkle 2.6s ease-in-out infinite; }
+@keyframes web-deco-in { 0% { scale: .1; opacity: 0; translate: 0 -80%; } 55% { opacity: 1; scale: 1.2; translate: 0 0; } 100% { scale: 1; } }
+@keyframes web-twinkle { 0%, 100% { scale: .3; opacity: 0; rotate: 0deg; } 50% { scale: 1; opacity: 1; rotate: 40deg; } }
+
+/* The repair workbench folds to one icon button under the home buttons; it opens to its panel as before. */
+#app .map-screen .map-repair:not([open]) { left: max(16px, env(safe-area-inset-left)); right: auto; top: 86px; width: 52px; overflow: hidden; border-radius: 16px; }
+#app .map-screen .map-repair:not([open]) summary { justify-content: center; width: 52px; height: 52px; padding: 0; list-style: none; }
+#app .map-screen .map-repair:not([open]) summary::-webkit-details-marker { display: none; }
+#app .map-screen .map-repair:not([open]) summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#app .map-screen .map-repair:not([open]) summary .repair-mark { width: 26px; height: 26px; flex-basis: 26px; }
+#app .map-screen .map-repair[open] { left: max(16px, env(safe-area-inset-left)); right: auto; top: 86px; }
+
+/* A dialog, the card layer or the guide book over the map: the map's names and chips step back. */
+body[data-route="map"] dialog#modal.map-activity-modal::backdrop { background: #0b2a2199; }
+body:has(dialog[open], .rc-layer) .map-screen .place-name,
+body:has(dialog[open], .rc-layer) .map-screen .map-repair:not([open]),
+body:has(dialog[open], .rc-layer) .map-screen .map-companion { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .map-screen :is(.web-critter, .web-deco, .place-node::before) { animation: none !important; }
+  .map-screen :is(.web-critter, .web-deco, .web-deco-glint, .place-node::before, .place-medal, .web-bit, .web-wave) { animation: none !important; }
   .map-screen .web-fish { opacity: 1; }
-  .web-mask, .map-screen .web-critter { transition: none; }
+  .map-screen :is(.web-critter, .web-prop), .web-fray image { transition: none; }
+  .web-rope :is(.web-rope-mid, .web-tie-knot) { animation: none !important; }
 }
-.reduced-motion .map-screen :is(.web-critter, .web-deco, .place-node.is-next::before) { animation: none; }
-.reduced-motion .web-mask, .reduced-motion .map-screen .web-critter { transition: none; }
+.reduced-motion .map-screen :is(.web-critter, .web-deco, .web-deco-glint, .place-node.is-next::before, .place-medal, .web-bit, .web-wave) { animation: none; }
+.reduced-motion .map-screen :is(.web-critter, .web-prop), .reduced-motion .web-fray image { transition: none; }
+.reduced-motion .web-rope :is(.web-rope-mid, .web-tie-knot) { animation: none; }
 
-/* Guide book (the card album, reward-cards.js albumClass 'rc-book'): cover page on the left, cards on the right. */
+/* Guide book (the card album, reward-cards.js albumClass 'rc-book'): a drawn open book; cover notes on the left page,
+   cards on the right page. */
+.rc-book .rc-scrim { background: #0b2a21b3; }
 .rc-book .rc-album-panel {
-  --album-width: min(96vw, 980px);
-  display: grid; grid-template-columns: minmax(200px, .8fr) 1.6fr; grid-template-areas: "head head" "cover row" "cover note"; column-gap: 22px; align-content: start;
-  border: 10px solid #6b4a2b; border-radius: 18px; padding: clamp(12px, 1.6vw, 22px);
-  background: linear-gradient(90deg, #fbf3dc 0 calc(33% - 6px), #d9c79c calc(33% - 2px), #8d6b43 33%, #d9c79c calc(33% + 2px), #fbf6e6 calc(33% + 6px));
-  box-shadow: inset 0 0 0 2px #c9a25a, 0 18px 36px #142b2566; transform-origin: 0 50%;
+  --book-w: min(96vw, 1040px, (100dvh - 12px) * 1.521);
+  --album-width: var(--book-w); --album-pad: 0px; --album-gap: calc(var(--book-w) * .012);
+  width: var(--book-w); height: calc(var(--book-w) / 1.521); max-height: none; overflow: visible; box-sizing: border-box;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr auto; grid-template-areas: "head close" "cover row" "cover note";
+  column-gap: calc(var(--book-w) * .065); padding: calc(var(--book-w) * .048) calc(var(--book-w) * .078) calc(var(--book-w) * .118);
+  border: 0; border-radius: 0; background: url('../assets/map-web/book.webp') center / 100% 100% no-repeat; box-shadow: none;
+  filter: drop-shadow(0 18px 22px #0b1f1899); transform-origin: 50% 60%; color: #3a2a14;
 }
-.rc-book .rc-album-head { grid-area: head; }
-.rc-book .rc-album-row { grid-area: row; --cols: 3; --album-width: calc(min(96vw, 980px) * .64); align-self: start; }
-.rc-book .rc-album-note { grid-area: note; }
-.rc-book .rc-book-cover { grid-area: cover; display: grid; align-content: start; gap: 10px; padding-right: 14px; }
-.rc-book-cover p { margin: 0; font-size: 18px; line-height: 1.45; }
-.rc-book-leaves { display: flex; gap: 6px; }
-.rc-book-leaves svg { width: 30px; height: 30px; fill: #ddd6bd; stroke: #9a9178; stroke-width: 1.4; }
-.rc-book-leaves svg.on { fill: #6faa52; stroke: #2f5e2c; }
-.rc-book-reward { padding: 10px 12px; border-radius: 12px; background: #f1e5bd; font-weight: 800; color: #4d3a15; }
+.rc-book .rc-album-head { display: contents; }
+.rc-book .rc-album-head h2 { grid-area: head; align-self: center; font-size: clamp(20px, calc(var(--book-w) * .032), 30px); }
+.rc-book .rc-album-head > span { grid-area: head; justify-self: end; align-self: center; background: #e9d9ac; }
+.rc-book .rc-album-close { grid-area: close; justify-self: end; background: #5a3d2022; }
+.rc-book .rc-album-row {
+  grid-area: row; --cols: 3; align-self: center;
+  --mh: min(calc(var(--book-w) * .2), calc((var(--book-w) * .385 - 2 * var(--album-gap)) / 3 * 1.5));
+}
+.rc-book .rc-album-note { grid-area: note; margin: 0; font-size: clamp(14px, calc(var(--book-w) * .018), 18px); }
+.rc-book .rc-book-cover { grid-area: cover; display: grid; align-content: start; gap: calc(var(--book-w) * .014); padding-top: calc(var(--book-w) * .012); }
+.rc-book-cover p { margin: 0; font-size: clamp(14px, calc(var(--book-w) * .019), 19px); line-height: 1.45; }
+.rc-book-leaves { display: flex; gap: 4px; }
+.rc-book-leaves img { width: calc(var(--book-w) * .042); height: auto; image-rendering: pixelated; }
+.rc-book-leaves img:not(.on) { filter: grayscale(1) brightness(1.25) opacity(.4); }
+.rc-book-critters strong { display: block; margin-bottom: 4px; font-size: clamp(14px, calc(var(--book-w) * .019), 19px); }
+.rc-book-critters ul { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+.rc-book-critters li { display: grid; justify-items: center; align-content: end; gap: 2px; min-width: 0; }
+.rc-book-critters img { width: 100%; max-width: calc(var(--book-w) * .052); aspect-ratio: 1; object-fit: contain; image-rendering: pixelated; }
+.rc-book-critters li:not(.on) img { filter: brightness(0) opacity(.2); }
+.rc-book-critters span { font-size: clamp(12px, calc(var(--book-w) * .014), 15px); font-weight: 700; white-space: nowrap; }
+.rc-book-reward { display: grid; justify-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; background: #ead9a8aa; font-weight: 800; color: #4d3a15; text-align: center; }
+.rc-book-reward img { width: calc(var(--book-w) * .11); height: auto; image-rendering: pixelated; }
+.rc-book-reward:not(.is-complete) img { filter: brightness(0) opacity(.22); }
 .rc-book-reward.is-complete { background: linear-gradient(135deg, #ffe58a, #f6c447); color: #3b2a07; box-shadow: 0 0 0 2px #fff4c4 inset; }
-.rc-book-reward img { display: block; width: 72px; margin: 0 auto 6px; image-rendering: pixelated; }
-.rc-book .rc-locked { position: relative; overflow: hidden; background: #efe6c9; border-color: #b5a27a; }
+.rc-book .rc-locked { position: relative; overflow: hidden; background: #e9dcb8; border-color: #b5a27a; }
+.rc-book .rc-locked strong { font-size: clamp(13px, calc(var(--book-w) * .017), 18px); }
 .rc-book .rc-locked .rc-book-shadow { position: absolute; inset: 8%; width: 84%; height: 84%; object-fit: cover; border-radius: 8px; filter: grayscale(1) blur(5px) opacity(.38); }
 .rc-book .rc-locked > :not(.rc-book-shadow) { position: relative; }
-.rc-book:not(.has-zoom) .rc-album-panel { animation: rc-book-open .55s cubic-bezier(.2, .8, .2, 1) both; }
-@keyframes rc-book-open { from { transform: perspective(1400px) rotateY(-70deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 720px), (max-height: 560px) {
-  .rc-book .rc-album-panel { grid-template-columns: 1fr; grid-template-areas: "head" "cover" "row" "note"; background: #fbf3dc; }
-  .rc-book .rc-book-cover { padding: 0; grid-template-columns: auto 1fr; align-items: center; }
-  .rc-book .rc-book-cover > p:first-child { display: none; }
-  .rc-book .rc-album-row { --cols: 5; --album-width: min(96vw, 980px); }
+.rc-book:not(.has-zoom) .rc-album-panel { animation: rc-book-open .6s cubic-bezier(.2, .9, .2, 1) both; }
+.rc-book:not(.has-zoom) :is(.rc-album-item, .rc-locked) { animation: rc-book-card .45s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(.32s + var(--k, 0) * .06s); }
+@keyframes rc-book-open { 0% { transform: perspective(1400px) rotateX(55deg) scale(.6); opacity: 0; } 60% { transform: perspective(1400px) rotateX(-4deg) scale(1.03); opacity: 1; } 100% { transform: none; } }
+@keyframes rc-book-card { from { transform: translateY(18px) scale(.7); opacity: 0; } }
+/* Short screens: the five cards run across the spread in one row and the left page folds to one strip. */
+@media (max-height: 470px) {
+  .rc-book .rc-album-panel { grid-template-columns: 1fr auto; grid-template-rows: auto auto 1fr; grid-template-areas: "head close" "cover cover" "row row"; column-gap: 8px; row-gap: 4px; }
+  .rc-book .rc-album-head > span { margin-right: 8px; }
+  .rc-book .rc-book-cover { display: flex; align-items: center; gap: 14px; padding: 0; }
+  .rc-book .rc-book-cover > p:first-child, .rc-book .rc-album-note, .rc-book-critters :is(strong, span), .rc-book-reward:not(.is-complete), .rc-book-reward img { display: none; }
+  .rc-book-critters ul { grid-template-columns: repeat(6, calc(var(--book-w) * .05)); }
+  .rc-book .rc-book-cover:has(.is-complete) .rc-book-critters { display: none; }
+  .rc-book-reward.is-complete { padding: 2px 10px; font-size: 15px; }
+  .rc-book .rc-album-row { --cols: 5; align-self: start; --mh: min(calc(var(--book-w) * .26), calc((var(--book-w) * .84 - 4 * var(--album-gap)) / 5 * 1.5)); }
 }
-@media (prefers-reduced-motion: reduce) { .rc-book .rc-album-panel { animation: none !important; } }
-.reduced-motion .rc-book .rc-album-panel { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rc-book .rc-album-panel, .rc-book :is(.rc-album-item, .rc-locked) { animation: none !important; } }
+.reduced-motion .rc-book .rc-album-panel, .reduced-motion .rc-book :is(.rc-album-item, .rc-locked) { animation: none; }

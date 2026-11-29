@@ -157,3 +157,4 @@
 | 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
 |---|---|---|---|---|---|
 | **IMG-15** `map-web/` 6장(`dragonfly`·`butterfly`·`fish`·`heron`·`squirrel`·`pedestal`, 각 6–14KB webp) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림: 지도 캡처 `_scratch/map-ideas-20261129/refs/ref-14.png` | 2026-11-30, `docs/MAP-UPGRADE-20261130.md` | IMG-04와 같음(ChatGPT 요금제의 이미지 생성 결과물) | 원본 시트 `asset-bank/map-web-20261130/critters-sheet.png` SHA-256 `1abc8ac5493fca79cb944cbc7670a17e6f1c610162fe7e44d4104566925480c5` | 적용·화면 확인 |
+| **IMG-16** `map-web/` 23장(메달 5·배지 2·이름 띠·밧줄 타일·매듭·풀린 올 2·반짝이 2·잎 2·메마른 소품 6·도감 책) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림: `ref-14.png`, `p14-sample.png` | 2026-11-30, `docs/MAP-UPGRADE-20261130.md` 2차 | IMG-04와 같음 | 원본 시트 4장 `asset-bank/map-web-20261130/*-sheet.png`, 해시는 `assets/CREDITS.md` 「2차」 | 적용·화면 확인 |
