@@ -13,6 +13,8 @@ const routes = artRoutes.map(path=>path.map(artPoint));
 const markers = [[322,449],[623,112],[1191,170],[1340,472],[815,705]].map(artPoint);
 export const door = i => routes[i]?.at(-1);
 export const markerPosition = i => ({ left:markers[i].x/W*100, top:markers[i].y/H*100 });
+// The plaza-to-door walkway of a place (map-web.js lays its food-web rope along it).
+export const routeLine = i => routes[i];
 const segments = routes.flatMap((path,branch)=>path.slice(1).map((b,i)=>({a:path[i],b,branch,i})));
 const radius = s => s.branch===2&&s.i>=2&&s.i<=4 ? 12 : 15;
 const pointOnSegment = (p,{a,b}) => {

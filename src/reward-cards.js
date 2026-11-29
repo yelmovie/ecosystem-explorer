@@ -29,6 +29,8 @@ const setInert = (root, on) => { if (!root) return; root.inert = on; if (on) roo
  * @param {string} [config.emblem]     Inline SVG for the card back.
  * @param {(name:'whoosh'|'reveal'|'epic'|'slot'|'complete')=>void} [config.sound]
  * @param {()=>HTMLElement|null} [config.inertRoot]  Made inert while a card is open (pauses the map).
+ * @param {string} [config.albumTitle]  Album heading (default '성취 카드'). [config.albumClass] extra class on the album layer.
+ * @param {(layer:HTMLElement, owned:boolean[])=>void} [config.onAlbumOpen]  Adds project decoration to the open album.
  */
 export function createRewardCards(config) {
   const cards = config.cards;
@@ -304,7 +306,7 @@ export function createRewardCards(config) {
     const wasInert = !!root?.hasAttribute('inert');
     const focusBefore = document.activeElement;
     const layer = document.createElement('div');
-    layer.className = 'rc-layer rc-album is-open is-revealed';
+    layer.className = `rc-layer rc-album is-open is-revealed ${config.albumClass ?? ''}`;
     layer.style.cssText = themeStyle();
     layer.setAttribute('role', 'dialog');
     layer.setAttribute('aria-modal', 'true');
@@ -312,13 +314,14 @@ export function createRewardCards(config) {
     const count = owned.filter(Boolean).length;
     layer.innerHTML = `<div class="rc-scrim" data-album-close></div>
       <div class="rc-album-panel">
-        <div class="rc-album-head"><h2 id="rc-album-title">성취 카드</h2><span aria-label="${total}장 중 ${count}장 수집">${count}/${total}</span><button type="button" class="rc-album-close" data-album-close aria-label="보관함 닫기">${closeIcon}</button></div>
+        <div class="rc-album-head"><h2 id="rc-album-title">${esc(config.albumTitle ?? '성취 카드')}</h2><span aria-label="${total}장 중 ${count}장 수집">${count}/${total}</span><button type="button" class="rc-album-close" data-album-close aria-label="보관함 닫기">${closeIcon}</button></div>
         <div class="rc-album-row" style="--n:${total}">${cards.map((card, i) => owned[i]
           ? `<button type="button" class="rc-album-item" data-album-card="${i}" aria-label="${esc(card.title)} 크게 보기">${cardHtml(i, 'is-mini')}</button>`
           : `<div class="rc-locked"><span class="rc-sr">아직 못 얻은 카드</span>${lockIcon}<strong>${esc(card.stage)}</strong></div>`).join('')}</div>
         ${count<total?'<p class="rc-album-note">지도에서 악당을 물리치면 열려요.</p>':''}
       </div>`;
     document.body.append(layer);
+    try { config.onAlbumOpen?.(layer, owned.slice()); } catch { /* Decoration must never block the album. */ }
     setInert(root, true);
     const close = () => {
       layer.remove();

@@ -78,7 +78,7 @@ let feedbackEvent;
 let timeSweep=false,sweepFrame=0;
 let selectedSpecimen='', selectedRole='', hintLevel=0, hintOpen=false, designTab='elements', chainedSource='';
 let playback={running:false,speed:1,cursor:0,message:'',finished:false}, simulatedPlayback=false;
-let route = '', mapView, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
+let route = '', mapView, mapWeb, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
 let mapScreen, mapAssets, activityScreen, activityView, interactions, failure;
 let screenRequest, extraRequest;
 const missionEntry = () => btn('생태 설계 미션', 'play-mission', '', 'play-mission-entry');
@@ -129,7 +129,6 @@ function showMapActivities(i) {
 }
 function mapPage() {
   const done=chapters.filter((_,i)=>chapterDone(state,i)).length, next=nextChapter();
-  const dirs=[['ArrowUp','위로','up'],['ArrowLeft','왼쪽으로','left'],['ArrowDown','아래로','down'],['ArrowRight','오른쪽으로','right']];
   const label=mapTargetLabel(done);
   const nextControl=`<div class="map-next-control">${btn(`${label} ${icon('next')}`,'map-enter',next,
     `button golden map-go${done<chapters.length&&!state.reduced?' map-next-cue':''}`,`aria-label="${label} · ${chapters[next].place}"`)}
@@ -138,18 +137,28 @@ function mapPage() {
       <button class="map-tool" data-map-toggle="pan" aria-label="손으로 지도 이동" title="손으로 지도 이동" aria-pressed="false">${icon('hand')}</button>
     </div>
   </div>`;
-  return `<main id="main" class="map-page map-screen"><h1 class="sr-only">탐험 지도</h1>${nextControl}<div class="map-viewport" role="region" aria-label="탐험 지도. 땅을 누르거나 방향키·W A S D로 걸어. 끌어서 지도를 움직일 수 있어.">\
-<div class="map-world"><canvas id="map-canvas" aria-hidden="true"></canvas><canvas class="map-actor map-moa" width="64" height="72" aria-hidden="true"></canvas>\
+  return `<main id="main" class="map-page map-screen"><h1 class="sr-only">탐험 지도</h1>${nextControl}<div class="map-viewport" role="region" aria-label="탐험 지도. 둥근 장소 점을 누르면 그곳까지 걸어가. 방향키·W A S D로도 걸을 수 있어. 끌어서 지도를 움직일 수 있어.">\
+<div class="map-world"><canvas id="map-canvas" aria-hidden="true"></canvas>${webNodes(next)}<canvas class="map-actor map-moa" width="64" height="72" aria-hidden="true"></canvas>\
 <canvas class="map-actor map-doto" width="64" height="72" aria-hidden="true"></canvas>${btn('<span aria-hidden="true">…</span>','map-hint','','map-companion',
   'aria-label="도토에게 다음 탐험 묻기" aria-expanded="false" aria-controls="map-doto-bubble"')}${chapters.map((c,i)=>{const p=mapScreen.markerPosition(i),open=accessible(state,activities[i*2].id);
   const restored=chapterDone(state,i);
   return btn(`<span class="marker-num">${icon(restored?'check':open?'pin':'lock')}</span><b>${c.place}</b>`,'chapter',i,
-  `map-marker ${mapChapter===i?'selected':''} ${open?'':'locked'} ${restored?'done':''}`,`style="left:${p.left}%;top:${p.top}%" aria-label="${c.place}${restored?' · 복구 완료':open?'':' · 잠김'}"`);}).join('')}</div></div><div class="map-controls"><div class="map-dpad" role="group" aria-label="탐험가 이동">${dirs.map(([key,label,cls])=>`<button class="map-dir ${cls}" data-map-dir="${key}" aria-label="${label} 이동">${icon('next')}</button>`).join('')}</div></div></main>`;
+  `map-marker ${mapChapter===i?'selected':''} ${open?'':'locked'} ${restored?'done':''}`,`style="left:${p.left}%;top:${p.top}%" tabindex="-1" aria-hidden="true"`);}).join('')}</div></div></main>`;
+}
+// 2026-11-30 node map: a big round node on each walkway end. Tap → the explorer walks there and the place opens ('chapter').
+// The name tags above the buildings stay as labels; the nodes are the keyboard and screen-reader targets. No on-screen arrows.
+function webNodes(next) {
+  return chapters.map((c,i)=>{const p=mapScreen.doorPosition(i),open=accessible(state,activities[i*2].id),restored=chapterDone(state,i);
+    const status=restored?'복구 완료':open?'갈 수 있어':'잠김';
+    return btn(`${icon(c.icon)}${restored||!open?`<span class="place-node-badge">${icon(restored?'check':'lock')}</span>`:''}`,'chapter',i,
+      `place-node ${restored?'is-done':open?'is-open':'is-locked'}${i===next&&open&&!restored&&!state.reduced?' is-next':''}${mapChapter===i?' selected':''}`,
+      `style="left:${p.left}%;top:${p.top}%" aria-label="${c.place} · ${status}. 누르면 그곳까지 걸어가."`);}).join('');
 }
 function selectChapter(i) {
   mapChapter=(i+chapters.length)%chapters.length;
   mapView?.select(mapChapter);
   document.querySelectorAll('.map-marker').forEach((b,k)=>b.classList.toggle('selected',k===mapChapter));
+  document.querySelectorAll('.place-node').forEach((b,k)=>b.classList.toggle('selected',k===mapChapter));
 }
 function showReport(){
   const evidence=id=>state.evidence[id]||state.drafts[id];
@@ -182,7 +191,7 @@ function loadRoute(isMap) {
   const request = screenRequest = new AbortController();
   const { signal } = request;
   // The card styles load with the map; a failed stylesheet must not keep the map from opening.
-  const code = isMap ? (mapScreen || Promise.all([loadScreen.map(), loadStyle('./reward-cards.css').catch(() => {})]).then(([module]) => module)) : Promise.all([
+  const code = isMap ? (mapScreen || Promise.all([loadScreen.map(), loadStyle('./reward-cards.css').catch(() => {}), loadStyle('./map-web.css').catch(() => {})]).then(([module]) => module)) : Promise.all([
     loadScreen.activity(),
     loadStyle('./concept-focus.css', document.getElementById('experience-style')),
     loadStyle('./stage-layout.css', document.getElementById('glass-style')),
@@ -228,7 +237,7 @@ function render(focusHeading = false) {
   narration.stop(); voiceControls.forEach(cleanup => cleanup()); voiceControls = [];
   hintVoiceCleanup(); hintVoiceCleanup = () => {}; mapVoiceCleanup(); mapVoiceCleanup = () => {}; hintOpen = false;
   const active=document.activeElement;const focusAction=active?.dataset?.action,focusValue=active?.dataset?.value;
-  mapView?.dispose();mapView=null;
+  mapView?.dispose();mapView=null;mapWeb?.dispose();mapWeb=null;
   document.documentElement.classList.toggle('reduced-motion',state.reduced);
   configureAudio(state);
   setMusic(route==='p10'&&['ending','certificate'].includes(state.drafts.p10.phase)?'final':'main');
@@ -252,9 +261,11 @@ function render(focusHeading = false) {
     main.querySelector('.map-world').prepend(landscape);
     const restoredSites=studentState?[]:[...pendingRestoration];
     mapView=mapScreen.mountMap(main,state,{assets:mapAssets,save,preview:!!studentState,tone:(kind,hits)=>{configureAudio(state);playMapCue(kind,hits);},say:villainVoice,onEncounterSave:(before,
-    patch)=>mapScreen.awardRewardCards(before,patch,{hits:()=>state.mapHits,stage:rewardStage,speaking:()=>narration.state.status==='playing'}),cardTurn:mapScreen.rewardCardTurn,reduced:state.reduced||
+    patch)=>mapScreen.awardRewardCards(before,patch,{hits:()=>state.mapHits,stage:rewardStage,speaking:()=>narration.state.status==='playing',settled:()=>mapWeb?.sync()}),cardTurn:mapScreen.rewardCardTurn,reduced:state.reduced||
     matchMedia('(prefers-reduced-motion: reduce)').matches,selected:mapChapter,restoredSites,onStep:playStep,onArrive:i=>{if(i!==mapChapter)selectChapter(i);},onTravel:busy=>{const b=document.querySelector('.map-go');
     if(!b)return;b.disabled=busy;if(busy)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');b.innerHTML=busy?'길을 따라 이동 중…':`${mapTargetLabel()} ${icon('next')}`;}});
+    mapWeb=mapScreen.mountWeb(main,{state,restoredSites,reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
+      sound:()=>{if(narration.state.status!=='playing'){configureAudio(state);playSound('connect');}}});
     if(!studentState){pendingRestoration.clear();const now=openPlaces(state),fresh=now.some((open,i)=>open&&!heardOpen[i]);heardOpen=now;if(fresh)announceOpening();}
     if(studentState||chapters.some((_,i)=>chapterDone(state,i)))mapScreen.mountRepair(main,{state,save,sound:kind=>{configureAudio(state);playSound(kind);},kind:'clean',preview:!!studentState,available:chapters.map((c,
     i)=>({id:i,label:c.title||c.name||`${i+1}번 구역`})).filter(c=>studentState||chapterDone(state,c.id))});

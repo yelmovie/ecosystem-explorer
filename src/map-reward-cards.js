@@ -15,6 +15,23 @@ export const ownedRewardCards = hits => REWARD_CARDS.map(({ id }) => hits?.[id] 
 // Card indexes won by this save patch: only the hit that takes a villain from under three to three.
 export const newRewardCards = (before, patch) => REWARD_CARDS.flatMap(({ id }, index) => before?.[id] !== HITS && patch?.[id] === HITS ? [index] : []);
 
+const leaf = on => `<svg viewBox="0 0 24 24" class="${on ? 'on' : ''}" aria-hidden="true"><path d="M5 19C-1 7 9 2 21 3c1 12-5 20-16 16Z"/></svg>`;
+function guideCover(layer, owned) {
+  const count = owned.filter(Boolean).length, total = owned.length, complete = count === total;
+  const cover = document.createElement('div');
+  cover.className = 'rc-book-cover';
+  cover.innerHTML = `<p>지도에서 악당을 물리치고 모은 생명의 그물 기록이에요.</p><div class="rc-book-leaves" role="img" aria-label="${total}장 중 ${count}장">${owned.map(leaf).join('')}</div>`
+    + `<p class="rc-book-reward${complete ? ' is-complete' : ''}">${complete ? '<img src="./assets/map-web/pedestal.webp" alt="">도감 완성! 광장 옆에 황금 잎 쉼터가 생겼어요.' : '다 모으면 지도 광장에 기념 장식이 생겨요.'}</p>`;
+  layer.querySelector('.rc-album-head')?.after(cover);
+  const row = layer.querySelector('.rc-album-row');
+  [...(row?.children || [])].forEach((cell, i) => {
+    if (!cell.classList.contains('rc-locked')) return;
+    const shade = document.createElement('img');
+    shade.className = 'rc-book-shadow'; shade.src = REWARD_CARDS[i].thumb; shade.alt = ''; shade.draggable = false;
+    cell.prepend(shade);
+  });
+}
+
 let cue = () => {};
 // app.js hands over the card cue of audio.js, so the cards follow the sound switch and the effects volume.
 export function bindRewardSound(play) { cue = play; }
@@ -32,6 +49,10 @@ function rewards() {
     emblem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C-1 7 9 2 21 3c1 12-5 20-16 16Zm0 0L16 8"/></svg>',
     sound: name => cue(name),
     inertRoot: () => document.querySelector('#app'),
+    // 2026-11-30: the album opens as a guide book; the left page shows the count and the plaza decoration it unlocks.
+    albumTitle: '생물 도감',
+    albumClass: 'rc-book',
+    onAlbumOpen: guideCover,
   });
 }
 
@@ -54,7 +75,7 @@ export function rewardCardTurn(now = performance.now()) {
 // for 300 ms, at most 7 s after the hit. Without a voice (none, or effects off) the card keeps its 760 ms.
 // The waiting card stays pending, so rewardCardTurn() still holds the map finale until it sits in its slot.
 const QUIET = 300, PATIENCE = 7000;
-export function awardRewardCards(before, patch, { hits, stage, speaking = () => false }) {
+export function awardRewardCards(before, patch, { hits, stage, speaking = () => false, settled = () => {} }) {
   const won = newRewardCards(before, patch);
   if (!won.length) return;
   const calm = globalThis.document?.documentElement.classList.contains('reduced-motion')
@@ -74,7 +95,7 @@ export function awardRewardCards(before, patch, { hits, stage, speaking = () => 
       // The card flies in from the villain while its spot is still on screen.
       const foe = document.querySelector(`.map-encounter-foe[data-encounter="${REWARD_CARDS[index].id}"]`);
       const spot = foe?.getClientRects().length ? foe.getBoundingClientRect() : null;
-      rewards().reveal(index, spot ? { x: spot.left, y: spot.top - 28 } : undefined, ownedRewardCards(hits())).finally(() => pending.delete(index));
+      rewards().reveal(index, spot ? { x: spot.left, y: spot.top - 28 } : undefined, ownedRewardCards(hits())).finally(() => { pending.delete(index); settled(); });
     };
     setTimeout(show, delay);
   }

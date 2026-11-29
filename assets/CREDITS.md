@@ -121,3 +121,11 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 ## 2026-11-22 인증서
 
 - `web/cert-frame.webp`: 인증서 종이 테두리 그림. `gpt-imagegen`(GPT 이미지)으로 2026-11-22에 1회 생성, 앱의 수채 그림체에 맞춤(참새·애벌레·개구리·메뚜기·버섯, 글자 없음). 원본 `asset-bank/certificate/cert-frame-20261122.png`. 인증서 글자·받는 사람 밑줄 빈칸·도장은 그림에 굽지 않고 화면 글자로 얹는다. PNG 저장은 화면 배치를 읽어 캔버스로 그린다(새 의존성 없음).
+
+## 2026-11-30 지도 고도화: 돌아오는 생물과 도감 완성 장식
+
+`gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지)로 투명 배경 스프라이트 한 장(3×2칸)을 만들고 칸별로 잘라 쓴다. 참고 그림은 이 게임의 지도 캡처(`_scratch/map-ideas-20261129/refs/ref-14.png`)다. 글자는 넣지 않았다. 원본 시트는 외장 SSD `asset-bank/map-web-20261130/critters-sheet.png`(SHA-256 `1abc8ac5…80c5`)에 보존했다.
+
+- `map-web/dragonfly.webp`, `butterfly.webp`, `fish.webp`, `heron.webp`, `squirrel.webp`: 복구된 구역에 돌아오는 생물(장식, 학습 입력 아님).
+- `map-web/pedestal.webp`: 생물 도감(성취 카드 5장)을 다 모으면 광장 옆에 생기는 황금 잎 쉼터.
+- 개구리는 기존 `learning-v2/frog.webp`를 그대로 쓴다.

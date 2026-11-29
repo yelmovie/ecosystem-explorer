@@ -151,3 +151,9 @@
 | 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
 |---|---|---|---|---|---|
 | **IMG-14** `web/cert-frame.webp`(1800×1273, 131KB, 인증서 종이 테두리) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림: 이야기 영상 시작 그림 `frames/i1.png`(그림체), 05번 인증서 테두리(배치 참고만). 생성 1회 | 2026-11-22 17:52. 프롬프트 요지: Wide landscape 3:2 certificate border frame, soft watercolor storybook style of the project art (reference: story frame i1.png; 05 certificate frame used only for layout idea), leafy vines, ferns, wildflowers, corner vignettes: sparrow on reed, caterpillar on oak leaf, frog on stream stone, grasshopper and orange mushrooms; empty cream paper center; no text, no letters, no logos, no people. 원본 `asset-bank/certificate/cert-frame-20261122.png`(1536×1024)를 A4 가로 비율로 늘려 webp 변환 | GPT 이미지 생성물(사용자 유료 요금제, 다른 GPT 그림 줄과 같음) | `asset-bank/certificate/`, `assets/CREDITS.md` 「2026-11-22 인증서」 | 확인됨 |
+
+## 2026-11-30 추가: 지도 고도화 스프라이트
+
+| 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
+|---|---|---|---|---|---|
+| **IMG-15** `map-web/` 6장(`dragonfly`·`butterfly`·`fish`·`heron`·`squirrel`·`pedestal`, 각 6–14KB webp) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림: 지도 캡처 `_scratch/map-ideas-20261129/refs/ref-14.png` | 2026-11-30, `docs/MAP-UPGRADE-20261130.md` | IMG-04와 같음(ChatGPT 요금제의 이미지 생성 결과물) | 원본 시트 `asset-bank/map-web-20261130/critters-sheet.png` SHA-256 `1abc8ac5493fca79cb944cbc7670a17e6f1c610162fe7e44d4104566925480c5` | 적용·화면 확인 |

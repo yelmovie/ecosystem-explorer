@@ -8,7 +8,7 @@ for (const file of ['index.html', 'favicon.svg', 'sw.js']) await copyFile(resolv
 await cp(resolve(root, 'src'), resolve(root, 'dist/src'), { recursive: true, filter: src => !/[\\/]\._/.test(src) });
 let bytes = 0, files = 0;
 // Only web-ready copies ship; the original PNGs stay in the repository as sources.
-for (const dir of ['web', 'og', 'concepts', 'audio', 'learning-v2', 'learning-v3', 'fonts', 'map-encounters', 'reward-cards']) {
+for (const dir of ['web', 'og', 'concepts', 'audio', 'learning-v2', 'learning-v3', 'fonts', 'map-encounters', 'reward-cards', 'map-web']) {
   for (const name of await readdir(resolve(root, 'assets', dir))) {
     if (name.startsWith('._') || !/\.(mp4|jpg|png|webp|vtt|mp3|m4a|txt|md|woff2)$/.test(name)) continue;
     const dest = resolve(root, 'dist/assets', dir, name);
@@ -56,7 +56,7 @@ async function walk(dir) {
     const rel = posix.join(dir, entry.name);
     if (entry.name.startsWith('._') || entry.name === '.DS_Store') continue;
     if (entry.isDirectory()) await walk(rel);
-    else if (/^src\/.*\.(js|css)$/.test(rel) || /^assets\/(fonts\/.*\.woff2|(web|learning-v2|learning-v3|reward-cards|map-encounters)\/.*\.(webp|png)|audio\/sfx\/.*\.mp3)$/.test(rel)) shell.push('/' + rel);
+    else if (/^src\/.*\.(js|css)$/.test(rel) || /^assets\/(fonts\/.*\.woff2|(web|learning-v2|learning-v3|reward-cards|map-encounters|map-web)\/.*\.(webp|png)|audio\/sfx\/.*\.mp3)$/.test(rel)) shell.push('/' + rel);
   }
 }
 await walk('src'); await walk('assets');
