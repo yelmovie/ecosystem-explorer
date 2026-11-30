@@ -21,7 +21,9 @@ export const observations = [
   { id: 'plant', name: '물가의 풀', emoji: '🌱', x: 22, y: 63, text: '잎 사이에서 작은 새잎이 올라왔어.', choices: ['자라면서 새잎이 생겨.', '햇빛처럼 스스로 빛나.'], correct: 0 },
   { id: 'water', name: '흐르는 물', emoji: '💧', x: 58, y: 68, text: '돌 사이로 물이 흐르고, 물가에 풀이 자라고 있어.', choices: ['흐르니까 동물이야.', '생물이 살아가는 데 필요한 환경이야.'], correct: 1 },
   { id: 'sun', name: '햇빛', emoji: '☀️', x: 60, y: 18, text: '밝은 곳에서 풀잎이 빛을 받고 있어.', choices: ['식물이 양분을 만드는 데 쓰여.', '빛이 밝으니 살아 있어.'], correct: 0 },
-  { id: 'mushroom', name: '그루터기의 버섯', emoji: '🍄', x: 86, y: 57, text: '버섯이 자란 그루터기에는 잘게 부서지는 죽은 나무가 보여.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.'], correct: 1 },
+  { id: 'mushroom', name: '그루터기의 버섯', emoji: '🍄', x: 86, y: 57, text: '버섯이 자란 그루터기에는 잘게 부서지는 죽은 나무가 보여.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.'], correct: 1,
+    // A wrong pick points back to what was seen (this scene shows the grass and the mushroom, not a living tree).
+    retry: '풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 그루터기를 다시 살펴봐.' },
 ];
 export const specimens = [
   { id: 'tree', name: '나무', emoji: '🌳', type: 'living' }, { id: 'frog', name: '개구리', emoji: '🐸', type: 'living' },
@@ -51,6 +53,8 @@ export const organisms = [
 ];
 export const foodEdges = ['plants>grasshopper', 'plants>caterpillar', 'grasshopper>frog', 'caterpillar>frog', 'grasshopper>sparrow', 'caterpillar>sparrow', 'frog>snake', 'sparrow>snake'];
 export const chainEdges = ['plants>grasshopper', 'grasshopper>frog', 'frog>snake'];
+// P06: a prediction made before one organism is taken out (everything else stays the same). Both say "can", not "will".
+export const pathPredictions = [['A', 'A에서만 뱀까지 가는 먹이 길이 끊길 수 있어.'], ['both', 'A와 B 모두 뱀까지 가는 먹이 길이 끊길 수 있어.']];
 export const strategies = [
   { id: 'source', name: '오염원 줄이기', emoji: '🚰', cost: 2, desc: '오염 물질이 물가로 들어오는 원인을 줄여.', effect: [35, 0, 0] },
   { id: 'clean', name: '하천 청소', emoji: '💧', cost: 2, desc: '물가에 쌓인 쓰레기를 수거해.', effect: [25, 5, 0] },
@@ -64,6 +68,9 @@ export const practiceActions = [
   {id:'share', text:'가족에게 물가를 지키는 방법 알리기', reason:'생태계를 돌보는 일에 함께 참여할 수 있어.'}
 ];
 export const causes = [
-  { id: 'pollution', title: '물가의 단서', clue: '배수구 아래에서 물이 흐려졌고, 물고기가 줄었어.', action: ['오염 물질 흘려보내기', '쓰레기 수거하기'], change: ['물의 오염', '서식처 보호'], impact: ['물속 생물이 살기 어려워짐', '나무가 더 많이 자람'] },
-  { id: 'habitat', title: '숲의 단서', clue: '나무를 베어 낸 곳에서 새가 숨거나 둥지를 지을 곳이 줄었어.', action: ['나무 베어 내기', '보호 구역 만들기'], change: ['서식처 감소', '깨끗한 물 증가'], impact: ['새가 살아갈 공간이 줄어듦', '모든 생물이 즉시 늘어남'] },
+  { id: 'pollution', title: '물가의 단서', clue: '배수구 아래에서 물이 흐려졌고, 물고기가 줄었어.', action: ['오염 물질 흘려보내기', '쓰레기 수거하기'], change: ['물의 오염', '서식처 보호'], impact: ['물속 생물이 살기 어려워짐', '나무가 더 많이 자람'],
+    // +1: the food-web organism this activity may reach first, with the relation that supports it.
+    web: { organism: 'frog', reason: '개구리는 물가에서 지내. 물이 오염되면 개구리와 이어진 먹이 연결이 영향을 받을 수 있어.' } },
+  { id: 'habitat', title: '숲의 단서', clue: '나무를 베어 낸 곳에서 새가 숨거나 둥지를 지을 곳이 줄었어.', action: ['나무 베어 내기', '보호 구역 만들기'], change: ['서식처 감소', '깨끗한 물 증가'], impact: ['새가 살아갈 공간이 줄어듦', '모든 생물이 즉시 늘어남'],
+    web: { organism: 'sparrow', reason: '참새는 숨고 둥지를 지을 곳이 필요해. 그런 곳이 줄면 참새와 이어진 먹이 연결이 영향을 받을 수 있어.' } },
 ];

@@ -346,6 +346,11 @@ body:has(.teacher-skip) .activity-page{padding-bottom:24px}
   flex-direction: row;
   margin: 0;
 }
+/* Small landscape (667×375): the stacked tools sat on the 시간의 습지 medal and its name, so the node hid itself.
+   There the tools sit left of the gold button on the bottom strip instead. */
+@media (max-width: 760px), (max-height: 560px) {
+  #app .map-screen .map-tools { right: calc(100% + 8px); bottom: 0; }
+}
 #app .map-screen .map-tools .map-tool {
   background: #fff6dc;
   color: #233e33;

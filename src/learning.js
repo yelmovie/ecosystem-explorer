@@ -121,6 +121,8 @@ export function activityGuidance(id, d, context = {}) {
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
     case 'p06': {
       const next = ['grasshopper','frog'].find(value => !d.tested.includes(value));
+      // Predict first: one organism leaves, every other condition stays the same.
+      if (next && !d.predict?.[next]) return options(`다른 조건은 그대로 두고 ${next==='grasshopper'?'메뚜기':'개구리'}만 뺀다면? 먼저 예상해 봐.`,'[data-action="compare-predict"]');
       return next
         ? options(`${next==='grasshopper'?'메뚜기':'개구리'}를 빼고 두 먹이 길을 비교해.`,`[data-action="compare-remove"][data-value="${next}"]`)
         : options('두 모형의 변화가 다른 까닭을 골라.','[data-action="compare-answer"]');

@@ -215,8 +215,11 @@ async function main() {
     assert.equal((await saved()).drafts.p05.edges.length, 8, 'duplicate relation cannot inflate progress');
     await next('p05', 'p06');
 
+    // Since 2026-11-30 each first removal waits for the student's prediction.
+    await click('compare-predict', 'grasshopper:A');
     await click('compare-remove', 'grasshopper');
     assert.equal(await pick('compare-answer', 'paths').count(), 0, 'question waits for both trials');
+    await click('compare-predict', 'frog:A');
     await click('compare-remove', 'frog');
     await reloadReady();
     assert.ok(await pick('compare-answer', 'paths').count(), 'both trials and inline reflection survive reload');

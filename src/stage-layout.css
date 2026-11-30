@@ -226,6 +226,8 @@ body:has(#app.activity-shell){overflow:hidden;overscroll-behavior:none}
 #app.activity-shell .stage-page [data-stage="p06"]:has(.compare-reflection .reflection)>.compare-tools{grid-column:1/-1}
 #app.activity-shell .stage-page [data-stage="p06"]:has(.compare-reflection .reflection)>.compare-grid{grid-column:1;grid-row:2}
 #app.activity-shell .stage-page [data-stage="p06"]:has(.compare-reflection .reflection)>.compare-reflection{grid-column:2;grid-row:2}
+#app.activity-shell .stage-page .compare-prediction{margin:0 0 8px;font-size:var(--support-size);line-height:1.4;word-break:keep-all}
+#app.activity-shell .stage-page .compare-prediction:last-child{margin-bottom:0}
 #app.activity-shell .compare-reflection .work-footer{flex-direction:column;align-items:stretch}
 #app.activity-shell .compare-reflection .completion-actions{justify-content:flex-end}
 
@@ -245,6 +247,13 @@ body:has(#app.activity-shell){overflow:hidden;overscroll-behavior:none}
 #app.activity-shell .stage-page .cause-findings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;min-height:0}
 #app.activity-shell .stage-page .cause-findings article{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:16px;padding:24px}
 #app.activity-shell .stage-page .cause-findings p{font-size:var(--body-size);line-height:1.5}
+/* +1 note: one summary row under the two findings; its panel opens upward like the other stage notes. */
+#app.activity-shell .stage-page .cause-findings .cause-plus{grid-column:1/-1}
+#app.activity-shell .stage-page .cause-plus>div{display:grid;gap:8px}
+#app.activity-shell .stage-page .cause-plus>div p{margin:0;font-size:var(--support-size);line-height:1.5}
+#app.activity-shell .stage-page .cause-plus-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#app.activity-shell .stage-page .cause-links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+#app.activity-shell .stage-page .cause-links li{padding:4px 12px;border:2px dashed #8b7767;border-radius:8px;font-size:var(--support-size);font-weight:800;white-space:nowrap}
 
 /* P08: keep the scene large; the slider and jumps use one compact controls row. */
 #app.activity-shell .stage-page [data-stage="p08"]{grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr);grid-template-rows:44px minmax(0,1fr);gap:8px 16px}

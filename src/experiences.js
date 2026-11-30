@@ -1,4 +1,4 @@
-import { roles, predictions, decomposerExplanation, finalElements, organisms, strategies, causes, chainEdges, foodEdges } from './data.js';
+import { roles, predictions, decomposerExplanation, finalElements, organisms, strategies, causes, chainEdges, foodEdges, pathPredictions } from './data.js';
 import { finalCheck, strategyCost, reachable, recovery } from './engine.js';
 import { specimenArt, riverArt, restorationBoard, clueArt } from './visuals.js';
 import { experimentLabels, experimentSummary } from './metrics.js';
@@ -27,11 +27,20 @@ ${explained?btn('다른 역할 실험','remove-role',roles[(roles.indexOf(role)+
   d.step===2&&d.restored&&d.answer===role.prediction,'실험 기록하기')}`;
 }
 
+// P06 before both trials: the student's own prediction stays beside the models, then the next prediction is asked.
+function predictionBox(d,choice) {
+  const predict=d.predict||{},name=id=>organisms.find(o=>o.id===id).name;
+  const next=['grasshopper','frog'].find(id=>!d.tested.includes(id)),shown=next&&predict[next]?next:d.removed;
+  const mine=predict[shown]?`<p class="compare-prediction" role="status"><b>내 예상</b> ${pathPredictions.find(([id])=>id===predict[shown])[1]} ${shown===d.removed?'두 모형에 남은 길과 비교해 봐.':`이제 ${name(shown)}를 빼서 확인해 봐.`}</p>`:'';
+  const ask=next&&!predict[next]?`<div class="choices" role="group" aria-label="${name(next)}를 빼기 전 내 예상">${pathPredictions.map(([id,text])=>choice(text,'compare-predict',`${next}:${id}`)).join('')}</div>`:'';
+  return mine||ask?`<div class="reflection inline-reflection">${mine}${ask}</div>`:'';
+}
+
 export function compareView(d,ui) {
   const {btn,choice,icon,webGraph,completedFooter}=ui;
   const simple=['plants','grasshopper','frog','snake'];
   const reflection=d.tested.length===2?`<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="두 모형의 반응이 다른 까닭">${choice('B에는 사라진 생물을 거치지 않는 다른 먹이 길이 있어.','compare-answer','paths',
-  d.answer==='paths')}${choice('생물의 종류가 많으면 어떤 변화에도 항상 안전해.','compare-answer','always',d.answer==='always')}</div></div>`:'';
+  d.answer==='paths')}${choice('생물의 종류가 많으면 어떤 변화에도 항상 안전해.','compare-answer','always',d.answer==='always')}</div></div>`:predictionBox(d,choice);
   return `<div class="compare-grid">${[['A','한 갈래 먹이사슬',chainEdges,simple],['B','여러 갈래 먹이그물',foodEdges,organisms.map(o=>o.id)]].map(([id,title,edges,active])=>{const hasPath=!d.removed||reachable(edges,active,
   d.removed).has('snake');return `<section class="compare-panel"><h3><span>${id}</span>${title}</h3>${webGraph(edges,{active,removed:d.removed,action:null,small:true,graphId:id,tap:['grasshopper','frog'],
   tapAction:'compare-remove'})}<p class="comparison-result ${d.removed?(hasPath?'path-remains':'path-lost'):''}"><span>뱀까지 남은 먹이 길</span><b>${d.removed?(hasPath?'✓ 있음':'× 없음'):'제거 전'}</b></p></section>`;}).join('')}</div>\
@@ -84,10 +93,22 @@ ${d.shock?'<b class="design-stage-label">메뚜기 없이 시험</b>':''}${envir
   'final-finish','','button golden'):btn('메뚜기 없이 시험','final-shock','','button golden')):btn(`${icon('play')} ${d.shock?'수정안 시험':'생태계 시험'}`,'final-run','','button primary')}</div></div>`;
 }
 
+// P07 +1: pick one human activity and see which food links it may reach, with the clue and the relation behind it.
+// Text only, no motion and no numbers: it marks links that may be affected, not how many animals remain.
+function impactNote(d,ui) {
+  const picked=causes.find(c=>c.id===d.impact),name=id=>organisms.find(o=>o.id===id).name;
+  const pick=(c,on)=>ui.btn(`${on?ui.icon('check'):''}<span>${c.action[0]}</span>`,'cause-impact',c.id,`cause-token ${on?'selected':''}`,`aria-pressed="${on}"`);
+  return `<details class="stage-note cause-plus"${picked?' open':''}><summary>+1 사람의 활동과 먹이 연결</summary><div><p>사람의 활동 하나를 골라 봐. 어떤 먹이 연결이 영향을 받을 수 있을까?</p>\
+<div class="cause-plus-picks" role="group" aria-label="사람의 활동">${causes.map(c=>pick(c,c===picked)).join('')}</div>${picked?`<p><b>영향을 받을 수 있는 연결</b> <small>화살표: 먹히는 생물 → 먹는 생물</small></p>\
+<ul class="cause-links">${foodEdges.filter(e=>e.split('>').includes(picked.web.organism)).map(e=>`<li>${e.split('>').map(name).join(' → ')}</li>`).join('')}</ul>\
+<p><b>관찰한 근거</b> ${picked.clue}</p><p><b>관계로 본 근거</b> ${picked.web.reason}</p>\
+<p>표시한 것은 영향을 받을 수 있는 연결이야. 생물의 수가 얼마나 달라지는지는 이 모형으로 알 수 없어. 다른 조건에 따라 달라져.</p>`:''}</div></details>`;
+}
+
 export function causeView(d,ui) {
   const {btn,icon,completedFooter}=ui,c=causes[d.row];
   if(d.solved.length===2)return `<div class="cause-findings">${causes.map(c=>`<article><h3>${icon('check')}${c.title}</h3><ol class="cause-finding-path">${[['사람의 행동',c.action[0]],['환경 변화',c.change[0]],['생물의 영향',
-  c.impact[0]]].map(([label,text])=>`<li><small>${label}</small><b>${text}</b></li>`).join('')}</ol></article>`).join('')}</div>${completedFooter('p07',true,'원인 추적 마치기')}`;
+  c.impact[0]]].map(([label,text])=>`<li><small>${label}</small><b>${text}</b></li>`).join('')}</ol></article>`).join('')}${impactNote(d,ui)}</div>${completedFooter('p07',true,'원인 추적 마치기')}`;
   const keys=['action','change','impact'];
   const tokens=keys.flatMap((key,i)=>c[key].map((t,j)=>({key,j,t,sort:(i*2+j*3)%7}))).sort((a,b)=>a.sort-b.sort);
   return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><small>현장 ${d.solved.length+1}/2</small><h3>${c.title}</h3><p>${c.clue}</p></div></div><div class="cause-board">\

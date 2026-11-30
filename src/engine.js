@@ -8,7 +8,7 @@ export function initialState() {
   return { version: 1, mapRepairs: [], mapHits: {}, evidence: {}, completed: [], unlocked: false, muted: false, music: true, sfx: true, voice: true, musicVolume: 30, sfxVolume: 100, reduced: false, last: 'map', drafts: {
     p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {} },
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
-    p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [] }, p07: { row: 0, picks: {}, solved: [] },
+    p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
     p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], ran: false, reason: '', history: [] },
     p10: { phase: 'report', elements: [], edges: [], selected: '', strategies: [], initialized: false, shock: false, tested: false, trials: [], practice: '', doneOn: '' }
   } };
@@ -66,6 +66,8 @@ export function restoreState(raw) {
   for(const key of ['prediction','answer'])if(!['food','plants','leaves'].includes(base.drafts.p04[key]))base.drafts.p04[key]='';
   if(!['grasshopper','frog'].includes(base.drafts.p06.removed))base.drafts.p06.removed='';
   base.drafts.p06.tested=[...new Set(base.drafts.p06.tested.filter(x=>['grasshopper','frog'].includes(x)))];
+  base.drafts.p06.predict=Object.fromEntries(Object.entries(base.drafts.p06.predict).filter(([k,v])=>['grasshopper','frog'].includes(k)&&['A','both'].includes(v)));
+  if(!['pollution','habitat'].includes(base.drafts.p07.impact))base.drafts.p07.impact='';
   base.drafts.p09.history=base.drafts.p09.history.slice(-3).filter(x=>{try{const ids=JSON.parse(x);return Array.isArray(ids)&&ids.length<=3&&ids.every(id=>strategies.some(s=>s.id===id));}catch{return false;}});
   base.drafts.p07.row = Math.max(0, Math.min(1, Math.floor(base.drafts.p07.row)));
   base.drafts.p07.solved=[...new Set(base.drafts.p07.solved.filter(x=>['0','1'].includes(x)))];

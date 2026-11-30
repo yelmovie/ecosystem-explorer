@@ -118,7 +118,11 @@ ${started?btn(`이어 하기 ${icon('next')}`,'go',state.last,'button golden her
 const nextChapter = () => { const first=chapters.findIndex((_,i)=>!chapterDone(state,i)); return first<0?4:first; };
 const chapterTarget = i => { const acts=activities.slice(i*2,i*2+2); return acts.find(a=>accessible(state,a.id)&&!state.completed.includes(a.id))||acts.find(a=>accessible(state,a.id)); };
 const mapTarget = i => chapters.every((_, n) => chapterDone(state, n)) ? activities.at(-1) : chapterTarget(i);
-const mapTargetLabel=(done=chapters.filter((_,i)=>chapterDone(state,i)).length)=>done===chapters.length?'최종 보고':state.completed.length?'다음 조사로':'첫 조사 시작';
+// The button names its destination in visible words: 「다음: 양분의 정원」, or 「이어서: …」 while a place is half done.
+const mapTargetLabel=(done=chapters.filter((_,i)=>chapterDone(state,i)).length)=>{
+  if(done===chapters.length)return '최종 보고';if(!state.completed.length)return '첫 조사 시작';
+  const i=nextChapter();return `${state.completed.includes(activities[i*2].id)?'이어서':'다음'}: ${chapters[i].place}`;
+};
 function showMapActivities(i) {
   const c=chapters[i], links=activities.slice(i*2,i*2+2);
   const next=chapterTarget(i);
@@ -131,7 +135,7 @@ function mapPage() {
   const done=chapters.filter((_,i)=>chapterDone(state,i)).length, next=nextChapter();
   const label=mapTargetLabel(done);
   const nextControl=`<div class="map-next-control">${btn(`${label} ${icon('next')}`,'map-enter',next,
-    `button golden map-go${done<chapters.length&&!state.reduced?' map-next-cue':''}`,`aria-label="${label} · ${chapters[next].place}"`)}
+    `button golden map-go${done<chapters.length&&!state.reduced?' map-next-cue':''}`,`aria-label="${label.includes(chapters[next].place)?label:`${label} · ${chapters[next].place}`}"`)}
     <div class="map-tools" role="group" aria-label="지도 보기">
       <button class="map-tool" data-map-toggle="overview" aria-label="지도 전체 보기" title="지도 전체 보기" aria-pressed="false">${icon('fit')}</button>
       <button class="map-tool" data-map-toggle="pan" aria-label="손으로 지도 이동" title="손으로 지도 이동" aria-pressed="false">${icon('hand')}</button>
@@ -147,7 +151,7 @@ function mapPage() {
 function webNodes(next) {
   const art=mapScreen.nodeArt;
   return chapters.map((c,i)=>{const p=mapScreen.doorPosition(i),open=accessible(state,activities[i*2].id),restored=chapterDone(state,i);
-    const status=restored?'복구 완료':open?'갈 수 있어':'잠김';
+    const status=restored?'복구 완료':open?'갈 수 있어':`잠김 · ${chapters[i-1]?.place||'앞 장소'}의 두 활동을 마치면 열려`;
     return btn(`<img class="place-medal" src="${art.medal(i)}" alt="" draggable="false">${restored||!open?`<img class="place-badge" src="${restored?art.check:art.lock}" alt="" draggable="false">`:''}<span class="place-name">${c.place}</span>`,'chapter',i,
       `place-node ${restored?'is-done':open?'is-open':'is-locked'}${i===next&&open&&!restored&&!state.reduced?' is-next':''}${mapChapter===i?' selected':''}`,
       `style="left:${p.left}%;top:${p.top}%" aria-label="${c.place} · ${status}. 누르면 그곳까지 걸어가."`);}).join('');
@@ -794,7 +798,7 @@ document.addEventListener('click',e=>{
   if(action==='restore-backup'){if(studentState)return;const restored=recordStore.restoreBackup();if(!restored){toast(recordStore.message,true);return;}state=restored;saveError=false;closeModal();historyRoutes=[];go('home');return;}
   if(action==='completion-next'){if(modal.open)closeModal();go(value);return;}
   if(action==='chapter'){
-    const i=Number(value);if(!chapterTarget(i)){toast('앞 장소의 두 활동을 먼저 마쳐 줘.',true);return;}
+    const i=Number(value);if(!chapterTarget(i)){toast(i>0?`${chapters[i].place}: 아직 잠긴 곳이야. ${chapters[i-1].place}의 두 활동을 마치면 열려.`:'앞 장소의 두 활동을 먼저 마쳐 줘.',true);return;}
     selectChapter(i);sound();if(mapView&&!mapView.travel(i,()=>showMapActivities(i)))toast('이곳까지 갈 길을 찾지 못했어.',true);return;
   }
   if(action==='map-enter'){
@@ -814,7 +818,7 @@ document.addEventListener('click',e=>{
     case'role-pick':selectedRole=selectedRole===value?'':value;break;
     case'role-place':if(!selectedRole){toast('관찰 카드를 고르면 역할을 바꿀 수 있어.');return;}d.roles[selectedRole]=value;selectedRole=activityScreen.nextUnplaced(roles,d.roles);playSound('connect');break;
     case'observe':d.current=value;break;
-    case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);playSound('discover');}else toast('눈으로 확인한 특징과 이어지는 설명을 다시 골라 봐.',true);break;}
+    case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);playSound('discover');}else toast(o.retry||'눈으로 확인한 특징과 이어지는 설명을 다시 골라 봐.',true);break;}
     case'transfer':d.transfer=value;break;
     case'remove-role':if(d.removed===value)return;d.removed=value;d.ran=false;d.restored=false;d.step=0;d.answer='';d.prediction='';break;
     case'prediction':if(d.ran)return;d.prediction=value;d.ran=true;d.restored=false;d.step=0;d.answer='';playback.running=true;playback.cursor=0;playSound('experiment');break;
@@ -826,7 +830,13 @@ document.addEventListener('click',e=>{
       if(!d.restored){d.restored=true;playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;}
     case'edge':connect(d,value);break;
     case'undo-edge':d.edges.pop();d.selected='';chainedSource='';break;
-    case'compare-remove':if(d.removed===value)return;d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
+    case'compare-predict':{const[target,guess]=value.split(':');if(!['grasshopper','frog'].includes(target)||d.tested.includes(target))return;d.predict[target]=guess;break;}
+    case'cause-impact':if(d.solved.length<2)return;d.impact=d.impact===value?'':value;break;
+    case'compare-remove':if(d.removed===value)return;
+      // A first removal waits for the student's prediction (the teacher auto-play demonstrates without one).
+      if(value&&!d.tested.includes(value)&&!d.predict[value]&&!simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
+        toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
+      d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
     case'compare-answer':d.answer=value;if(value==='always')toast('먹이가 이어져도 물이나 서식처가 달라지면 영향을 받아. 남아 있는 경로에 주목해 봐.',true);break;
     case'time-policy':d.policy=value;d.position=0;recordTime(d);timeSweep=true;playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;
