@@ -9,7 +9,7 @@ export function initialState() {
     p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {} },
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
     p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
-    p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], ran: false, reason: '', history: [] },
+    p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], ran: false, reason: '', history: [], need: '' },
     p10: { phase: 'report', elements: [], edges: [], selected: '', strategies: [], initialized: false, shock: false, tested: false, trials: [], practice: '', doneOn: '' }
   } };
 }
@@ -69,6 +69,7 @@ export function restoreState(raw) {
   base.drafts.p06.predict=Object.fromEntries(Object.entries(base.drafts.p06.predict).filter(([k,v])=>['grasshopper','frog'].includes(k)&&['A','both'].includes(v)));
   if(!['pollution','habitat'].includes(base.drafts.p07.impact))base.drafts.p07.impact='';
   base.drafts.p09.history=base.drafts.p09.history.slice(-3).filter(x=>{try{const ids=JSON.parse(x);return Array.isArray(ids)&&ids.length<=3&&ids.every(id=>strategies.some(s=>s.id===id));}catch{return false;}});
+  if(!['water','habitat','forest','none'].includes(base.drafts.p09.need))base.drafts.p09.need='';
   base.drafts.p07.row = Math.max(0, Math.min(1, Math.floor(base.drafts.p07.row)));
   base.drafts.p07.solved=[...new Set(base.drafts.p07.solved.filter(x=>['0','1'].includes(x)))];
   base.drafts.p07.picks=Object.fromEntries(Object.entries(base.drafts.p07.picks).filter(([k,v])=>['action','change','impact'].includes(k)&&[0,1].includes(v)));
@@ -106,6 +107,11 @@ export function recovery(ids) {
   for (const s of strategies.filter(s => ids.includes(s.id))) s.effect.forEach((v, i) => values[i] = Math.min(100, values[i] + v));
   return values;
 }
+// P09: the result bars a student has to read. A bar under 40 still says 「돌봄 필요」 (metrics.js).
+const careKeys = ['water', 'habitat', 'forest'];
+export function careNeeds(ids) { const values = recovery(ids); return careKeys.filter((_, i) => values[i] < 40); }
+// The student's reading of the bars is right when it names a place that still needs care, or 'none' when no place does.
+export function needRight(d) { const needs = careNeeds(d.selected); return needs.length ? needs.includes(d.need) : d.need === 'none'; }
 export function reachable(edges, selected = organisms.map(o => o.id), removed = '') {
   const live = new Set(selected.filter(id => id !== removed));
   const reached = new Set(live.has('plants') ? ['plants'] : []);
@@ -125,7 +131,7 @@ export function finalCheck(draft) {
     { name: '환경 요소', ok: ['light', 'water', 'soil'].every(x => draft.elements.includes(x)), hint: '「1 요소」를 눌러. 그림에 놓은 환경 요소를 카드의 특징과 비교해 봐.' },
     { name: '생물의 역할', ok: ['plants', 'fungi'].every(x => draft.elements.includes(x)), hint: '「1 요소」를 눌러. 지금 모형의 생물들이 어떤 역할을 하는지 비교해 봐.' },
     { name: '먹이 길', ok: ['frog', 'sparrow', 'snake'].every(x => reached.has(x)), hint: draft.shock ? '「2 먹이 길」을 눌러. 끊긴 선과 남은 선을 비교하고 먹이 수첩에서 다른 길의 단서를 찾아봐.' : '「2 먹이 길」을 눌러. 화살표를 따라가며 어디에서 길이 끊기는지 찾아봐.' },
-    { name: '보전 대책', ok: draft.strategies.includes('source') && draft.strategies.includes('habitat') && strategyCost(draft.strategies) <= 6, hint: '「3 보전 대책」을 눌러. 고른 카드가 어떤 문제를 바꾸는지 점검 결과와 비교해 봐.' },
+    { name: '보전 대책', ok: draft.strategies.includes('source') && draft.strategies.includes('habitat') && strategyCost(draft.strategies) <= 6, hint: '「3 보전 대책」을 눌러. 시간의 습지에서 물가가 나아졌던 두 가지를 떠올려 봐. 새로 들어오는 오염을 막는 카드와 생물이 사는 곳을 지키는 카드가 있어?' },
   ];
   return { checks, success: checks.every(c => c.ok), reached: [...reached] };
 }

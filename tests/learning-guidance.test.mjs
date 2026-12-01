@@ -95,7 +95,7 @@ test('role experiment hints point to evidence without exposing the observed outc
     const draft = { ...initialState().drafts.p04, removed: role.id, ran: true, step: 2 };
     for (const completed of [false, true]) {
       const hint = activityHint('p04', draft, { completed }, 2);
-      assert.match(hint, /양분 공급/);
+      assert.match(hint, /세 막대/);
       assert.doesNotMatch(hint, /처음부터|처음보다|늘어난|올랐|올라야|증가|감소|낙엽/);
     }
     draft.restored = true;

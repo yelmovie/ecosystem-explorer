@@ -1,5 +1,5 @@
 import { specimens, roles, foodEdges, organisms } from './data.js';
-import { strategyCost } from './engine.js';
+import { strategyCost, needRight } from './engine.js';
 
 // Readiness is shared by automatic recording and explicit review. It never mutates a draft.
 export function readyToRecord(id, d) {
@@ -13,7 +13,7 @@ export function readyToRecord(id, d) {
     case 'p06': return ['grasshopper', 'frog'].every(id => d.tested.includes(id)) && d.answer === 'paths';
     case 'p07': return ['0', '1'].every(id => d.solved.includes(id));
     case 'p08': return ['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].every(id => d.seen.includes(id)) && d.answer === 'evidence';
-    case 'p09': return d.ran && d.selected.includes(d.reason) && strategyCost(d.selected) <= 6;
+    case 'p09': return d.ran && needRight(d) && d.selected.includes(d.reason) && strategyCost(d.selected) <= 6;
     default: return false;
   }
 }

@@ -1,6 +1,6 @@
 import { learningNotes } from './teaching-content.js';
 export { learningNotes, curriculum } from './teaching-content.js';
-import { finalCheck } from './engine.js';
+import { finalCheck, careNeeds, needRight } from './engine.js';
 import { activities, specimens, seawaterFeedback, roles } from './data.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
@@ -52,8 +52,8 @@ export function activityHint(id, d, context = {}, level = 0) {
     if (d.restored) return '역할을 되돌린 지금은 세 막대가 처음 상태와 같아. 되돌리기 전 관찰 기록과 비교해.';
     if (!d.ran) return '없앨 역할을 하나 눌러. 그 역할을 빼면 무엇이 달라질지 아래 예상 보기와 비교해.';
     if (d.step < 2) return '막대가 바뀌는 모습을 봐. 곧 마지막 모습이 나와.';
-    if (level === 1) return '짙은 세로선은 처음 상태야. 지금 막대의 끝과 비교하고 그림의 변화도 살펴봐.';
-    return '짙은 세로선과 지금 막대를 비교해. 양분 공급, 소비자, 분해 활동 중 무엇이 달라졌는지 보고 설명을 골라.';
+    if (level === 1) return '모형 그림에서 처음과 달라진 곳을 찾아봐. 짙은 세로선은 처음 상태야.';
+    return '짙은 세로선과 지금 막대를 비교해. 세 막대 가운데 무엇이 달라졌는지 보고 설명을 골라.';
   }
   if (context.completed || !hint) return guidance.text || hint || '';
   if (level === 0) {
@@ -114,8 +114,8 @@ export function activityGuidance(id, d, context = {}) {
     }
     case 'p04':
       if (!d.ran) return options(`${roles.find(role => role.id===d.removed).name}가 사라질 때를 예상해 봐.`,'[data-action="prediction"]');
-      if (d.step<2) return action('모형의 막대가 어떻게 바뀌는지 봐.','');
-      return options('막대의 변화와 맞는 설명을 골라.','[data-action="experiment-answer"]');
+      if (d.step<2) return action('모형 그림과 막대가 어떻게 달라지는지 지켜봐.','');
+      return options('모형에서 달라진 것과 맞는 설명을 골라.','[data-action="experiment-answer"]');
     case 'p05': return d.selected
       ? options('이 생물을 먹는 쪽을 골라.',`.web-node:not([data-value="${d.selected}"])`)
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
@@ -143,7 +143,9 @@ export function activityGuidance(id, d, context = {}) {
     }
     case 'p09': {
       const showingResult = context.strategyReflect ?? d.ran;
-      if (showingResult) return options('먼저 해결하려 한 문제를 골라.','[data-action="strategy-reason"]');
+      if (showingResult) return needRight(d)
+        ? options('이 작전으로 먼저 해결하려 한 문제를 골라.','[data-action="strategy-reason"]')
+        : options('결과 막대를 보고, 아직 돌봄이 필요한 곳을 골라.','[data-action="strategy-need"]');
       return d.selected.length
         ? action('고른 대책을 시험해 봐.','[data-action="strategy-run"]')
         : options('동전을 쓸 대책을 골라.','[data-action="strategy"]');
@@ -173,3 +175,25 @@ export function activityGuidance(id, d, context = {}) {
 export function nextCue(id, d, context) {
   return activityGuidance(id,d,context).text;
 }
+
+// Wrong tries, in three steps: 1 where to look again, 2 a clue to compare, 3 half of it worked together.
+// None of them names the answer. A function takes what the try showed (a count, a role, the draft).
+export const retryNotes = {
+  p02: n => [`${n}장이 기준과 달라서 돌아왔어. 돌아온 카드를 다시 살펴봐.`, '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
+  p03: n => [`${n}장이 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 잡아먹는 생물은 하나뿐이야. 그 카드부터 자리를 찾아 주자.'],
+  p04: role => ['모형 그림에서 처음과 달라진 곳을 찾아봐.', '짙은 세로선(처음)보다 길어지거나 짧아진 막대는 어느 것이야?',
+    { producer: '풀이 사라진 뒤 동물이 어떻게 됐는지 봐. 동물은 무엇을 먹고 살지?', consumer: '동물이 사라진 뒤 풀이 어떻게 됐는지 봐. 풀을 먹던 것은 누구였지?', decomposer: '풀과 동물은 그대로야. 바닥에 무엇이 늘었는지 봐.' }[role]],
+  p05: ['화살표는 먹히는 생물에서 먹는 생물 쪽으로 가. 먹히는 생물부터 다시 골라 봐.', '먹이 수첩을 열어 방금 고른 두 생물의 기록을 견줘 봐. 누가 누구를 먹는다고 적혀 있어?'],
+  p06: ['A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.', 'B에서 메뚜기를 빼도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 길이 있는지를 말하는 보기를 봐.'],
+  p07: (n, keys) => [`세 칸 가운데 ${n}칸이 단서와 맞아. 단서를 다시 읽고 바꿔 봐.`, keys, '첫 칸은 함께 놓았어. 이 행동 때문에 무엇이 달라졌는지 단서에서 찾아봐.'],
+  p08: ['두 대책 카드를 다시 눌러 배수구 아래의 물을 견줘 봐.', '대책 없이 지낸 물가의 「변화 후」에서 물 색과 쓰레기는 어떻게 됐어?', '대책 없이 지낸 쪽은 저절로 나아지지 않았어. 나아진 쪽에서는 무엇을 했는지 떠올려 봐.'],
+  p09: ids => { const needs = careNeeds(ids), names = { water: '물 상태', habitat: '서식처', forest: '숲 상태' };
+    return ['막대 세 줄의 길이를 견줘 봐.', '막대 오른쪽에 적힌 말을 읽어 봐. 「돌봄 필요」가 적힌 줄이 있어?',
+      needs.length ? `가장 짧은 막대는 「${names[needs.at(-1)]}」 줄이야. 그 줄에 적힌 말을 읽어 봐.` : '세 줄 모두 「개선 중」이거나 「좋아짐」이야. 그러면 어떤 보기가 맞을까?']; },
+};
+// Said back after a right answer: the evidence the student just saw.
+export const proofNotes = {
+  p02: '생물은 스스로 자라고 살아가. 물·햇빛·흙은 자라지 않지만 생물이 살아가는 데 꼭 필요해.',
+  p03: '풀은 햇빛을 받아 자라고, 개구리는 메뚜기를 잡아먹고, 버섯은 죽은 나무에 붙어 자랐지.',
+  p08: '대책 없이 지낸 물가는 더 흐려졌고, 오염원을 줄이고 서식처를 지킨 물가는 맑아지고 풀이 자랐지.',
+};

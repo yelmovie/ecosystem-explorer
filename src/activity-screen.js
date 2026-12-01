@@ -11,7 +11,7 @@ export { mountConceptRecall } from './concept-recall.js';
 export { emphasizeConcept } from './concept-focus.js';
 export { timeReflection } from './experiences.js';
 export { mountInteractions } from './interactions.js';
-export { concepts, foodEvidence, learningNotes } from './learning.js';
+export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { playbackStep, playbackDelay } from './playback.js';
 export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb } from './progress.js';
 export { playFeedback } from './feedback.js';
@@ -79,8 +79,9 @@ export function createActivityView(context) {
     const found=o&&d.found.includes(o.id);
     return `<div class="observation-layout${o?' is-inspecting':''}"><div class="scene observe-scene"><div class="observe-lens" data-drag="lens" data-item="lens" aria-hidden="true"><span></span></div>${observations.map(o=>
     btn(`<span class="observation-target">${specimenArt(o.id)}</span>${d.found.includes(o.id)?icon('check'):`<span class="observation-pin" aria-hidden="true">${icon('search')}</span>`}<b>${o.name}</b>`,'observe',o.id,`hotspot ${d.found.includes(o.id)?'found':''}`,
-    `data-drop="lens" data-group="${o.id}" style="left:${o.x}%;top:${o.y}%" aria-label="${o.name} 관찰" aria-pressed="${d.current===o.id}"`)).join('')}</div><aside class="observation-note">${o?`<h3>${o.name}</h3>\
-<p>${o.text}</p>${found?'':o.choices.map((text,i)=>choice(text,'observe-answer',i)).join('')}`:''}<div class="observation-progress" role="status" aria-label="발견한 곳 ${d.found.length}/${observations.length}">
+    `data-drop="lens" data-group="${o.id}" style="--px:${o.x/100};--py:${o.y/100}" aria-label="${o.name} 관찰" aria-pressed="${d.current===o.id}"`)).join('')}</div><aside class="observation-note">${o?`<figure class="observation-look">\
+<img src="./assets/learning-v3/${o.look}.webp" alt="돋보기로 크게 본 ${o.name}" width="640" height="640" decoding="async" draggable="false"><figcaption>돋보기로 본 모습</figcaption></figure><h3>${o.name}</h3>\
+<p>${o.text}</p>${found?`<p class="observation-proof">${icon('check')}<span>${o.proof}</span></p>`:o.choices.map((text,i)=>choice(text,'observe-answer',i)).join('')}`:''}<div class="observation-progress" role="status" aria-label="발견한 곳 ${d.found.length}/${observations.length}">
 <span>${icon('book')} 발견 <b>${d.found.length}/${observations.length}</b></span><div aria-hidden="true">${observations.map(v=>`<span class="${d.found.includes(v.id)?'found':''}">${d.found.includes(v.id)?icon('check'):''}</span>`).join('')}</div>
 </div></aside></div>${completedFooter('p01',d.found.length===observations.length,'관찰 마치기')}`;
   }
@@ -91,8 +92,8 @@ export function createActivityView(context) {
     const card=s=>btn(`<span>${specimenArt(s.id)}</span><b>${s.name}</b>`,'specimen-pick',s.id,`drag-card ${context.selectedSpecimen===s.id?'selected':''}`,`data-drag="classify" data-item="${s.id}" aria-pressed="${context.selectedSpecimen===s.id}" aria-label="${s.name} 카드 선택"`);
     return `<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
     '생물이 살아갈 환경이야.']].map(([id,name,desc])=>`<section class="sort-zone" data-drop="classify" data-group="${id}" aria-label="${name} 조사 상자">${btn(`<b>${name}</b><span>${desc}</span>`,'specimen-place',id,'zone-label',
-    `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>${Object.keys(d.groups).length===6?`<div class="transfer">\
-<div><p>바다의 <b>바닷물 자체</b>도 같은 기준으로 나눠 볼까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${d.transfer==='nonliving'?seawaterFeedback.success:seawaterFeedback.retry}</p>`:''}</div>${choice('생물','transfer','living',d.transfer==='living')}${choice('비생물','transfer','nonliving',d.transfer==='nonliving')}</div>`:''}${completedFooter('p02',
+    `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>${specimens.every(s=>d.groups[s.id]===s.type)?`<div class="transfer"><img class="transfer-art" src="./assets/learning-v3/seawater.webp" alt="바닷가에서 유리병에 담은 바닷물" width="640" height="640" decoding="async" draggable="false">\
+<div><p>바다의 <b>바닷물 자체</b>도 같은 기준으로 나눠 볼까?</p>${d.transfer==='nonliving'?`<p class="transfer-feedback" role="status">${seawaterFeedback.success}</p>`:''}</div>${choice('생물','transfer','living',false)}${choice('비생물','transfer','nonliving',d.transfer==='nonliving')}</div>`:''}${completedFooter('p02',
     specimens.every(s=>d.groups[s.id])&&!!d.transfer,'분류 확인하기')}`;
   }
   function renderRoles() {

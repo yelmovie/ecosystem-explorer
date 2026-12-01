@@ -45,7 +45,17 @@ export function configureAudio({ music: on = true, sfx = true, musicVolume = 30,
 }
 export function stopAudio() { effects.stop(); }
 export function mediaPriority(value) { mediaActive = value; sync(); }
-export function playSound(kind = 'tap') { effects.play(kind); }
+// Activity cues (2026-12-01): one short CC0 recording for each kind of handling (shared library, see assets/CREDITS.md),
+// so placing, finding, trying again, starting an experiment and opening a hint no longer share one tone.
+// They sound only on activity screens (the map keeps its own cues); the synthesized tone is the fallback.
+const act = name => `./assets/audio/sfx/act-${name}.mp3`;
+const activityCues = {
+  connect: [{ url: act('drop'), volume: .62 }], pick: [{ url: act('pick'), volume: .55 }], discover: [{ url: act('found'), volume: .42 }],
+  success: [{ url: act('complete'), volume: .42 }], error: [{ url: act('retry'), volume: .5 }], experiment: [{ url: act('whoosh'), volume: .55 }], hint: [{ url: act('page'), volume: .75 }],
+};
+let activityOn = false;
+export function setActivityCues(on) { if (on && !activityOn) effects.preload(Object.values(activityCues).flat().map(part => part.url)); activityOn = !!on; }
+export function playSound(kind = 'tap') { const cue = activityOn && activityCues[kind]; if (!cue || !effects.sample(cue, 'ui')) effects.play(kind); }
 // Map villain cues: local CC0 recordings (assets/audio/sfx, see assets/CREDITS.md), one cue per counted hit.
 // The swing starts on the input; the hit lands with the hero's strike frame (~75 ms; 2nd hit pitched lower); the exit follows the shrink.
 const sfx = name => `./assets/audio/sfx/${name}.mp3`;

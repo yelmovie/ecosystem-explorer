@@ -1,29 +1,42 @@
 import { roles, predictions, decomposerExplanation, finalElements, organisms, strategies, causes, chainEdges, foodEdges, pathPredictions } from './data.js';
-import { finalCheck, strategyCost, reachable, recovery } from './engine.js';
+import { finalCheck, strategyCost, reachable, recovery, careNeeds, needRight } from './engine.js';
 import { specimenArt, riverArt, restorationBoard, clueArt } from './visuals.js';
 import { experimentLabels, experimentSummary } from './metrics.js';
 import { foodEvidence } from './learning.js';
 const htmlText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// P04: the model picture itself shows what a missing role does (grass gone or spreading, animals weak, leaves piling up);
+// the bars repeat the same three things. --k (0 → 1) is how far the change has gone.
+const tankNames={producer:'풀',consumer:'메뚜기·개구리',decomposer:'버섯'};
 export function experimentView(d, ui) {
-  const {btn,choice,icon,metrics,completedFooter}=ui;
+  const {btn,choice,metrics,completedFooter}=ui;
   const role=roles.find(r=>r.id===d.removed);
-  const vals=d.ran&&!d.restored?role.metrics.map(v=>Math.round(65+(v-65)*d.step/2)):[65,65,65];
+  const live=d.ran&&!d.restored,k=live?d.step/2:0;
+  const vals=live?role.metrics.map(v=>Math.round(65+(v-65)*k)):[65,65,65];
   const phase=!d.ran?'prediction':d.step<2?'running':!d.restored?'restore':'reflection';
   const explained=d.restored&&d.answer===role.prediction;
+  const guess=predictions.find(([id])=>id===d.prediction)?.[1]||'';
+  const mine=guess?`<p class="experiment-prediction"><small>내 예상</small> ${guess}</p>`:'';
+  const answers=`<div class="choices" role="group" aria-label="모형에서 나타난 변화">${predictions.map(([id,t])=>choice(t,'experiment-answer',id,false)).join('')}</div>`;
   const control=!d.ran?
-    `<div class="choices" role="group" aria-label="내 예상">${predictions.map(([id,t])=>choice(t,'prediction',id,d.prediction===id)).join('')}</div>`:
+    `<p class="experiment-ask"><b>${tankNames[role.id]}(${role.name})</b>이 사라지면 어떻게 될까?</p><div class="choices" role="group" aria-label="내 예상">${predictions.map(([id,t])=>choice(t,'prediction',id,d.prediction===id)).join('')}</div>`:
     d.step<2?
-    `<p class="experiment-wait" role="status"><span class="experiment-spinner" aria-hidden="true"></span>실험 중</p>`:
-    `${explained?`<p class="experiment-prediction experiment-observed"><small>되돌리기 전 관찰 기록</small> ${experimentSummary(role.metrics)}</p>`:d.restored?`<div class="experiment-evidence"><h3>되돌리기 전</h3>${metrics(role.metrics,experimentLabels)}</div>`:''}${explained&&role.id==='decomposer'?`<p class="experiment-explanation">${decomposerExplanation}</p>`:''}${explained?'':`<div class="choices" role="group" aria-label="모형에서 나타난 변화">${predictions.map(([id,t])=>choice(t,'experiment-answer',id,d.answer===id)).join('')}</div>`}\
-${explained?btn('다른 역할 실험','remove-role',roles[(roles.indexOf(role)+1)%3].id,'text-button'):''}`;
+    `${mine}<p class="experiment-wait" role="status"><span class="experiment-spinner" aria-hidden="true"></span>실험 중</p>`:
+    explained?
+    `<div class="experiment-compare"><p><small>내 예상</small><span>${guess||'고르지 않았어.'}</span></p><p><small>모형에서 본 것</small><span>${role.result}</span></p>\
+<b class="${d.prediction===role.prediction?'match':'differ'}">${d.prediction===role.prediction?'예상과 같았어!':'예상과 달랐어. 그래서 직접 해 보고 확인하는 거야.'}</b></div>\
+${role.id==='decomposer'?`<p class="experiment-explanation">${decomposerExplanation}</p>`:''}${btn('다른 역할 실험','remove-role',roles[(roles.indexOf(role)+1)%3].id,'text-button')}`:
+    `${d.restored?`<div class="experiment-evidence"><h3>되돌리기 전</h3>${metrics(role.metrics,experimentLabels)}</div>`:mine}${answers}`;
+  const being=r=>`${r.id==='consumer'?`<span class="tank-pair">${specimenArt('grasshopper')}${specimenArt('frog')}</span>`:specimenArt(r.id)}<small>${tankNames[r.id]}<i>${r.name}</i></small>`;
+  const mood=r=>live&&r.id===d.removed?'removed':live&&d.removed==='producer'&&r.id==='consumer'?'hungry':live&&d.removed==='consumer'&&r.id==='producer'?'thriving':'';
+  const extras=live&&d.removed==='consumer'?[1,2,3].map(n=>`<span class="tank-extra grass-more g${n}">${specimenArt('plants')}</span>`).join(''):
+    live&&d.removed==='decomposer'?[1,2,3].map(n=>`<span class="tank-extra leaf-pile l${n}">${specimenArt('leaves')}</span>`).join(''):'';
   return `<div class="experiment-layout" data-phase="${phase}"><section class="experiment-controls">${control}</section><section class="experiment-tank"><div class="tank-heading"><b>생태계 모형</b>\
-<span class="experiment-state" role="status">${!d.ran?'처음 상태':d.restored?'✓ 복원한 상태':`관찰 ${d.step}/2`}</span></div><div class="tank-scene">\
+<span class="experiment-state" role="status">${!d.ran?'처음 상태':d.restored?'✓ 복원한 상태':`관찰 ${d.step}/2`}</span></div><div class="tank-scene" data-removed="${live?role.id:''}" style="--k:${k}">\
 <img class="experiment-backdrop" src="./assets/learning-v2/forest-floor-lab-v3.webp" alt="" width="1280" height="720" aria-hidden="true">\
-<span class="tank-sun">${specimenArt('sun')}</span>${roles.map(r=>!d.ran?btn(`${specimenArt(r.id)}<small>${r.name}</small>`,'remove-role',r.id,`tank-being pullable ${d.removed===r.id?'pulled':''}`,
-  `data-drag="pull" data-item="${r.id}" aria-pressed="${d.removed===r.id}" aria-label="${r.name} 모형에서 빼기"`):`<span class="tank-being ${d.ran&&!d.restored&&
-  d.removed===r.id?'removed':''}">${specimenArt(r.id)}<small>${r.name}</small></span>`).join('')}${!d.ran?`<div class="pull-bin" data-drop="pull" data-group="bin" aria-hidden="true"><span>${specimenArt(role.id)}</span>\
-<b>뺄 생물 · ${role.name}</b></div>`:''}${d.ran&&!d.restored&&d.removed==='decomposer'?`<span class="leaf-pile" style="opacity:${d.step/2}">${specimenArt('leaves')}</span>`:''}</div>${metrics(vals,experimentLabels)}<details class="stage-note"><summary>모형 안내</summary><p>다른 조건을 같게 두고 같은 역할의 생물을 모두 빼 본 모형이야. 짙은 세로선은 처음 상태야. 막대는 변화 방향을 나타내는 모형값이야. 실제 양분의 양·개체수·백분율을 잰 값은 아니야. 실제 변화의 크기와 걸리는 시간은 환경에 따라 달라.</p></details></section></div>${completedFooter('p04',
+<span class="tank-sun">${specimenArt('sun')}</span>${extras}${roles.map(r=>!d.ran?btn(being(r),'remove-role',r.id,`tank-being pullable ${d.removed===r.id?'pulled':''}`,
+  `data-drag="pull" data-item="${r.id}" aria-pressed="${d.removed===r.id}" aria-label="${tankNames[r.id]}(${r.name}) 모형에서 빼기"`):`<span class="tank-being ${mood(r)}">${being(r)}</span>`).join('')}${!d.ran?`<div class="pull-bin" data-drop="pull" data-group="bin" aria-hidden="true"><span>${specimenArt(role.id==='consumer'?'grasshopper':role.id)}</span>\
+<b>뺄 생물 · ${role.name}</b></div>`:''}</div>${metrics(vals,experimentLabels)}<details class="stage-note"><summary>모형 안내</summary><p>다른 조건을 같게 두고 같은 역할의 생물을 모두 빼 본 모형이야. 짙은 세로선은 처음 상태야. 막대는 변화 방향을 나타내는 모형값이야. 실제 양분의 양·개체수·백분율을 잰 값은 아니야. 실제 변화의 크기와 걸리는 시간은 환경에 따라 달라.</p></details></section></div>${completedFooter('p04',
   d.step===2&&d.restored&&d.answer===role.prediction,'실험 기록하기')}`;
 }
 
@@ -31,7 +44,7 @@ ${explained?btn('다른 역할 실험','remove-role',roles[(roles.indexOf(role)+
 function predictionBox(d,choice) {
   const predict=d.predict||{},name=id=>organisms.find(o=>o.id===id).name;
   const next=['grasshopper','frog'].find(id=>!d.tested.includes(id)),shown=next&&predict[next]?next:d.removed;
-  const mine=predict[shown]?`<p class="compare-prediction" role="status"><b>내 예상</b> ${pathPredictions.find(([id])=>id===predict[shown])[1]} ${shown===d.removed?'두 모형에 남은 길과 비교해 봐.':`이제 ${name(shown)}를 빼서 확인해 봐.`}</p>`:'';
+  const mine=predict[shown]?`<p class="compare-prediction" role="status"><b>내 예상</b> ${pathPredictions.find(([id])=>id===predict[shown])[1]} ${shown===d.removed?`<span class="prediction-verdict">${predict[shown]==='A'?'예상대로야. A만 뱀까지 가는 길이 끊겼어.':'예상과 달랐어. B에는 뱀까지 가는 길이 남았어.'}</span>`:`이제 ${name(shown)}를 빼서 확인해 봐.`}</p>`:'';
   const ask=next&&!predict[next]?`<div class="choices" role="group" aria-label="${name(next)}를 빼기 전 내 예상">${pathPredictions.map(([id,text])=>choice(text,'compare-predict',`${next}:${id}`)).join('')}</div>`:'';
   return mine||ask?`<div class="reflection inline-reflection">${mine}${ask}</div>`:'';
 }
@@ -112,7 +125,7 @@ export function causeView(d,ui) {
   const keys=['action','change','impact'];
   const tokens=keys.flatMap((key,i)=>c[key].map((t,j)=>({key,j,t,sort:(i*2+j*3)%7}))).sort((a,b)=>a.sort-b.sort);
   return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><small>현장 ${d.solved.length+1}/2</small><h3>${c.title}</h3><p>${c.clue}</p></div></div><div class="cause-board">\
-<div class="cause-token-tray">${tokens.map(({key,j,t})=>btn(`${d.picks[key]===j?icon('check'):''}<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
+<div class="cause-token-tray">${tokens.map(({key,j,t})=>btn(`<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
   `data-drag="cause" data-item="${key}:${j}" aria-pressed="${d.picks[key]===j}"`)).join('')}</div><div class="cause-drop-chain">${[['action','사람의 행동'],['change','환경 변화'],['impact','생물의 영향']].map(([key,label],
   i)=>`<section data-drop="cause" data-group="${key}"><div class="cause-slot ${d.picks[key]!==undefined?'filled':''}"><small><span>${i+1}</span>${label}</small><b>${d.picks[key]===undefined?'—':c[key][d.picks[key]]}</b>\
 </div></section>`).join(`<span class="chain-arrow">${icon('next')}</span>`)}</div></div></div>${completedFooter('p07',false,'원인 추적 마치기')}`;
@@ -122,10 +135,16 @@ export function strategyView(d,ui,reflect) {
   const {btn,choice,icon,tag,metrics,strategyCards,completedFooter}=ui,values=recovery(d.selected);
   if(!reflect)return `${strategyCards(d.selected)}<div class="work-footer">${btn(`${icon('play')} 작전 실행`,'strategy-run','','button primary',d.selected.length?'':'disabled')}</div>`;
   const previous=d.history.slice(0,-1).map(s=>{try{return JSON.parse(s);}catch{return [];}});
+  // Reading the result comes first: which place still needs care? Only then the reason for the plan.
+  const places=[['water','물 상태'],['habitat','서식처'],['forest','숲 상태']],needs=careNeeds(d.selected),read=needRight(d);
+  const needQuestion=`<div class="strategy-question"><h3>아직 「돌봄 필요」인 곳은?</h3><div class="choices" role="group" aria-label="아직 돌봄이 필요한 곳">${[...places,['none','없어. 세 곳 모두 나아졌어.']].map(([id,t])=>choice(t,'strategy-need',id,
+  read&&d.need===id)).join('')}</div></div>`;
+  const readBack=read?`<p class="strategy-read" role="status">${needs.length?`맞아. ${places.filter(([id])=>needs.includes(id)).map(([,t])=>t).join('·')} 막대가 아직 짧아. 「작전 바꾸기」로 대책을 바꿔 견줘 볼 수도 있어.`:'맞아. 세 곳 모두 처음보다 나아졌어.'}</p>\
+<div class="strategy-question"><h3>이 작전으로 먼저 해결하려 한 문제는?</h3><div class="choices" role="group" aria-label="먼저 해결하려 한 문제">${d.selected.map(id=>choice(strategies.find(s=>s.id===id).desc,'strategy-reason',id,
+  d.reason===id)).join('')}</div></div>`:'';
   return `<div class="workspace-label">${tag('작전 결과')}<span>${d.selected.map(id=>strategies.find(s=>s.id===id)?.name).join(' · ')}</span></div><div class="strategy-evaluation">\
-<section class="strategy-outcome">${metrics(values)}<details class="stage-note strategy-applied"><summary>실행한 대책 보기</summary><div>${restorationBoard(d.selected)}</div>\
-</details>${previous.length?`<details class="stage-note strategy-comparisons"><summary>이전 작전 ${previous.length}개 비교</summary><div>${previous.map((ids,i)=>`<section>\
+<section class="strategy-outcome">${metrics(values)}<div class="strategy-applied">${restorationBoard(d.selected)}</div>\
+${previous.length?`<details class="stage-note strategy-comparisons"><summary>이전 작전 ${previous.length}개 비교</summary><div>${previous.map((ids,i)=>`<section>\
 <b>작전 ${i+1}: ${ids.map(id=>strategies.find(s=>s.id===id)?.name).join(' · ')}</b>${metrics(recovery(ids))}</section>`).join('')}</div></details>`:''}${btn(`${icon('reset')} 작전 바꾸기`,'strategy-edit','',
-  'button secondary')}</section><section class="strategy-reflection"><div class="choices" role="group" aria-label="먼저 해결하려 한 문제">${d.selected.map(id=>choice(strategies.find(s=>s.id===id).desc,'strategy-reason',id,
-  d.reason===id)).join('')}</div></section></div>${completedFooter('p09',d.ran&&!!d.reason,'작전 기록하기')}`;
+  'button secondary')}</section><section class="strategy-reflection">${needQuestion}${readBack}</section></div>${completedFooter('p09',d.ran&&read&&!!d.reason,'작전 기록하기')}`;
 }

@@ -193,7 +193,7 @@ async function main() {
     await click('experiment-answer', 'food');
     assert.ok(!(await saved()).completed.includes('p04'), 'incorrect reflection does not complete the experiment');
     await click('experiment-answer', 'leaves');
-    if(studentPathOnly)assert.match(await page.locator('.experiment-explanation').innerText(),/무기 양분.*생산자는 햇빛.*스스로 양분/);
+    if(studentPathOnly)assert.match(await page.locator('.experiment-explanation').innerText(),/잘게 분해.*흙으로 돌아가/);
     if(studentPathOnly)for(const [role,answer,up] of [['producer','food',false],['consumer','plants',true]]){
       await click('remove-role',role);await click('prediction',answer);
       await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).drafts.p04.step===2,key);

@@ -24,9 +24,9 @@ function voiceControl(host, id, caption = false) {
 }
 import { loadScreen, loadStyle, waitForScreen, mapAssetsReady } from './screen-loaders.js';
 import { createRecordStore } from './storage.js';
-import { configureAudio, playSound, playMapCue, playCardCue, playStep, stopAudio, mediaPriority, startMusic, setMusic } from './audio.js';
+import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, playStep, stopAudio, mediaPriority, startMusic, setMusic } from './audio.js';
 import { chapters, activities, observations, specimens, seawaterFeedback, roles, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions } from './data.js';
-import { SAVE_KEY, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck } from './engine.js';
+import { SAVE_KEY, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck, needRight } from './engine.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
@@ -87,7 +87,24 @@ function save() {
   saveError = !recordStore.save(state);
   if (saveError) toast(recordStore.message);
 }
-function toast(text, error = false) { if(error){configureAudio(state);playSound('error');} notice.textContent = text; notice.className = `toast show ${error ? 'error' : ''}`; clearTimeout(toastTimer); toastTimer = setTimeout(() => notice.classList.remove('show'), 5200); }
+// Activity feedback is shown inside the guide line at the top, so it never covers the choices, slots or results it talks about.
+// It stays until the next tap (or 8 s). The map, the title and open dialogs keep the floating notice.
+let guideNote = null, guideTimer;
+const misses = {};
+function showGuideNote() {
+  const guide = app.querySelector('.mission-guide'), cue = guide?.querySelector('.next-cue span');
+  const on = !!(guideNote && cue && !modal.open);
+  guide?.classList.toggle('has-note', on); guide?.classList.toggle('note-error', on && guideNote.error);
+  if (on) cue.textContent = guideNote.text;
+  return on;
+}
+function clearGuideNote() { clearTimeout(guideTimer); if (!guideNote) return; guideNote = null; if (app.querySelector('.mission-guide.has-note')) markNextTargets(); }
+// Wrong tries step up: where to look again, then a clue to compare, then half of it worked together.
+function nudge(key, lines) { const n = misses[key] = (misses[key] || 0) + 1; toast(lines[Math.min(n, lines.length) - 1], true); return n; }
+function toast(text, error = false) { if(error){configureAudio(state);playSound('error');}
+  text = String(text).replace(/\s+/g, ' ');
+  if (!modal.open && app.querySelector('.mission-guide')) { notice.classList.remove('show'); guideNote = { text, error }; clearTimeout(guideTimer); guideTimer = setTimeout(clearGuideNote, 8000); showGuideNote(); return; }
+  notice.textContent = text; notice.className = `toast show ${error ? 'error' : ''}`; clearTimeout(toastTimer); toastTimer = setTimeout(() => notice.classList.remove('show'), 5200); }
 function sound(success=false) { configureAudio(state); playSound(success?'success':'tap'); }
 
 function go(next) { if(route === next) render(); else location.hash = next; }
@@ -196,6 +213,7 @@ function loadRoute(isMap) {
     loadScreen.activity(),
     loadStyle('./concept-focus.css', document.getElementById('experience-style')),
     loadStyle('./stage-layout.css', document.getElementById('glass-style')),
+    loadStyle('./activity-polish.css').catch(() => {}),
   ]).then(([module]) => module);
   const moduleReady = waitForScreen(Promise.resolve(code), signal).then(module => {
     if (isMap) { mapScreen = module; module.bindRewardSound(name => { configureAudio(state); playCardCue(name); }); }
@@ -244,6 +262,7 @@ function render(focusHeading = false) {
   setMusic(route==='p10'&&['ending','certificate'].includes(state.drafts.p10.phase)?'final':'main');
   document.body.dataset.route=route;
   const a=activities.find(a=>a.id===route), isMap=route==='map';
+  setActivityCues(!!a);
   const waiting = failure || (isMap && (!mapScreen || !mapAssets)) || (a && !activityView);
   syncStageViewport();
   if (!waiting && a) autoRecord();
@@ -281,6 +300,7 @@ function render(focusHeading = false) {
     (same||fallback)?.focus({preventScroll:true});
   }
   if (!waiting && a) markNextTargets();
+  placeObservationPins();
   updatePlaybackControls();scheduleExperiment();
   activityScreen?.playFeedback(feedbackEvent,state.reduced);feedbackEvent=undefined;
   if(timeSweep){timeSweep=false;sweepTime();}
@@ -295,6 +315,26 @@ function sweepTime(){
   const step=now=>{const t=Math.min(1,(now-start)/length);set(Math.round(100*(1-Math.cos(Math.PI*t))/2));if(route!=='p08')return;if(t<1)sweepFrame=requestAnimationFrame(step);else{save();render();}};
   sweepFrame=requestAnimationFrame(step);
 }
+// P01: each magnifier mark sits on the thing itself. The pond picture is the page background (cover, centred),
+// so a mark given as a fraction of the picture is worked out for the size the picture is drawn at now.
+function placeObservationPins(){
+  const scene=app.querySelector('.observe-scene'),page=app.querySelector('.stage-page');if(!scene||!page)return;
+  const m=page.getBoundingClientRect(),w=Math.max(m.width,m.height*16/9),h=w*9/16;
+  const at=pin=>[m.left+m.width/2+(Number(pin.style.getPropertyValue('--px'))-.5)*w,m.top+m.height/2+(Number(pin.style.getPropertyValue('--py'))-.5)*h];
+  // On small screens the scene is a small window beside the note: the marks keep fixed places inside it.
+  if(app.classList.contains('activity-flow')){const spot={plant:[22,63],water:[58,68],sun:[60,22],mushroom:[84,57]};
+    scene.querySelectorAll('.hotspot').forEach(pin=>{const [x,y]=spot[pin.dataset.value]||[50,50];pin.hidden=false;pin.style.left=`${x}%`;pin.style.top=`${y}%`;});return;}
+  // The note opens on the side away from the mark being looked at.
+  const now=scene.querySelector('.hotspot[aria-pressed="true"]');
+  scene.parentElement.classList.toggle('note-left',!!now&&(at(now)[0]-m.left)/m.width>.58);
+  const s=scene.getBoundingClientRect();
+  scene.querySelectorAll('.hotspot').forEach(pin=>{
+    const [x,y]=at(pin),left=x-s.left,top=Math.max(64,Math.min(s.height-64,y-s.top));
+    // A mark under the open note waits until the note closes; one that only touches the edge is kept inside.
+    pin.hidden=left<-8||left>s.width+8;
+    pin.style.left=`${Math.max(64,Math.min(s.width-64,left))}px`;pin.style.top=`${top}px`;
+  });
+}
 function routeChanged() {
   clearTimeout(experimentTimer);experimentTimer=undefined;
   playback.running=false;playback.cursor=0;playback.message='';playback.finished=false;
@@ -304,7 +344,7 @@ function routeChanged() {
   if(!['home','map',...activities.map(a=>a.id)].includes(next))next='home';
   if(next.startsWith('p')&&!accessible(state,next)){next='map';toast('앞 활동을 마치면 열려. 수업 시연은 설정에서 전체 해금할 수 있어.');history.replaceState(null,'','#map');}
   if(route&&route!==next&&!goingBack){historyRoutes.push(route);if(historyRoutes.length>40)historyRoutes.shift();}
-  if(route!==next){failure=undefined;screenRequest?.abort();screenRequest=undefined;extraRequest?.abort();hintOpen=false;hintLevel=0;selectedSpecimen='';selectedRole='';strategyReflect=next==='p09'&&state.drafts.p09.ran;}
+  if(route!==next){clearTimeout(guideTimer);guideNote=null;failure=undefined;screenRequest?.abort();screenRequest=undefined;extraRequest?.abort();hintOpen=false;hintLevel=0;selectedSpecimen='';selectedRole='';strategyReflect=next==='p09'&&state.drafts.p09.ran;}
   goingBack=false;route=next;
   if(route!=='home'){state.last=route;save();}
   if(route==='map')mapChapter=nextChapter();
@@ -325,6 +365,7 @@ function syncStageViewport(){
   app.style.setProperty('--stage-width',`${w}px`);app.style.setProperty('--stage-height',`${h}px`);app.style.setProperty('--stage-scale',1);
 }
 for(const event of ['resize','orientationchange'])window.addEventListener(event,syncStageViewport);
+window.addEventListener('resize',()=>requestAnimationFrame(placeObservationPins));
 window.visualViewport?.addEventListener('resize',syncStageViewport);
 matchMedia('(orientation: portrait)').addEventListener?.('change',syncStageViewport);
 function stopPlayback(message='',finished=playback.finished){
@@ -372,6 +413,7 @@ function markNextTargets(){
   });
   const cue=app.querySelector('.next-cue span');
   if(cue)cue.innerHTML=activityScreen.emphasizeConcept(guidance.text,activityScreen.learningNotes[route].terms);
+  showGuideNote();
   if(guidance.selector)app.querySelectorAll(guidance.selector).forEach(element=>{
     if(element.disabled)return;
     element.classList.add(guidance.group?'next-choice':'next-target');
@@ -633,13 +675,13 @@ function validateComplete(id) {
   switch(id){
     case'p01':return d.found.length===4;
     case'p02':{if(specimens.some(s=>d.groups[s.id]!==s.type)){toast('상자에 놓은 카드를 다시 눌러. 각 카드의 특징을 두 상자의 기준과 비교해 봐.',true);return false;}if(d.transfer!=='nonliving'){toast(seawaterFeedback.retry,true);return false;}return true;}
-    case'p03':{const wrong=roles.find(r=>d.roles[r.id]!==r.id);if(wrong){toast(`${wrong.target}의 흔적을 다시 읽어 봐. ${wrong.clue}`,true);return false;}return true;}
+    case'p03':{const wrong=roles.find(r=>d.roles[r.id]!==r.id);if(wrong){toast(`${wrong.target} 카드에 적힌 모습을 다시 읽어 봐.`,true);return false;}return true;}
     case'p04':return d.restored&&d.step===2&&d.answer===roles.find(r=>r.id===d.removed)?.prediction;
     case'p05':return foodEdges.every(e=>d.edges.includes(e));
     case'p06':return activityScreen.readyToRecord(id,d);
     case'p07':return d.solved.length===2;
     case'p08':return d.seen.length===4&&d.answer==='evidence';
-    case'p09':return d.ran&&d.selected.includes(d.reason)&&strategyCost(d.selected)<=6;
+    case'p09':return activityScreen.readyToRecord(id,d);
     default:return false;
   }
 }
@@ -651,11 +693,14 @@ function connect(d,id,final=false) {
     const active=final?d.elements:organisms.map(o=>o.id);
     const canStart=foodEdges.some(e=>e.startsWith(`${id}>`)&&!d.edges.includes(e)&&active.includes(e.split('>')[1]));
     if(chainedSource===d.selected&&canStart){d.selected=id;chainedSource='';return;}
-    toast('그 방향의 먹이 관계는 먹이 수첩에서 확인되지 않았어. 먹히는 생물부터 다시 골라 줘.',true);d.selected='';chainedSource='';return;
+    const name=v=>organisms.find(o=>o.id===v).name,open=foodEdges.find(e=>e.startsWith(`${d.selected}>`)&&!d.edges.includes(e)&&active.includes(e.split('>')[1]));
+    nudge(`${route}:edge`,[...activityScreen.retryNotes.p05,open?`${name(d.selected)}에서 시작한 건 좋아. 수첩에서 이 기록의 주인을 찾아봐: 「${activityScreen.foodEvidence[open.split('>')[1]]}」`
+      :`${name(d.selected)}에서 나가는 화살표는 더 없어. 다른 생물에서 시작해 봐.`]);d.selected='';chainedSource='';return;
   }
   if(d.edges.includes(edge)){d.selected=id;chainedSource='';return;}
   const from=d.selected;
-  d.edges.push(edge);if(final)d.tested=false;playSound('connect');
+  d.edges.push(edge);if(final)d.tested=false;playSound('connect');delete misses[`${route}:edge`];
+  if(!final)toast(`이었어! ${organisms.find(o=>o.id===from).name} → ${organisms.find(o=>o.id===id).name}. 양분이 먹히는 쪽에서 먹는 쪽으로 옮겨 가.`);
   feedbackEvent={type:'connect',value:id};
   d.selected=activityScreen.nextConnection(d.edges,from,id,final?d.elements:undefined);
   chainedSource=d.selected;
@@ -663,8 +708,11 @@ function connect(d,id,final=false) {
 function checkCause(d) {
   if(!['action','change','impact'].every(k=>d.picks[k]!==undefined))return;
   if(!['action','change','impact'].every(k=>d.picks[k]===0)){
-    toast('현장 단서와 연결되는 원인·변화·영향인지 다시 읽어 봐.',true);return;
+    const fit=['action','change','impact'].filter(k=>d.picks[k]===0).length,key=`p07:${d.row}`;
+    if(nudge(key,activityScreen.retryNotes.p07(fit,causes[d.row].keys))>=3)d.picks={action:0};
+    return;
   }
+  delete misses[`p07:${d.row}`];
   const row=String(d.row);
   if(d.solved.includes(row))return;
   d.solved.push(row);
@@ -690,6 +738,7 @@ document.addEventListener('click',e=>{
   if(interactions?.isSuppressed()){e.preventDefault();return;}
   const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
   const action=el.dataset.action,value=el.dataset.value,d=state.drafts[route];
+  if(guideNote&&!['hint','hint-more','hint-close','mute','settings'].includes(action)){clearTimeout(guideTimer);guideNote=null;}
   configureAudio(state);
   if(action==='skip'){const main=document.querySelector('#main');main?.setAttribute('tabindex','-1');main?.focus();return;}
   if(action==='story-skip'){closeModal();return;}
@@ -813,19 +862,22 @@ document.addEventListener('click',e=>{
   if(!d)return;
   switch(action){
     case'cause-pick':if(!placeCause(d,value,value.split(':')[0]))return;checkCause(d);break;
-    case'specimen-pick':selectedSpecimen=selectedSpecimen===value?'':value;break;
-    case'specimen-place':if(!selectedSpecimen){toast('옮길 카드를 고르면 분류를 바꿀 수 있어.');return;}d.groups[selectedSpecimen]=value;selectedSpecimen=activityScreen.nextUnplaced(specimens,d.groups);playSound('connect');break;
-    case'role-pick':selectedRole=selectedRole===value?'':value;break;
-    case'role-place':if(!selectedRole){toast('관찰 카드를 고르면 역할을 바꿀 수 있어.');return;}d.roles[selectedRole]=value;selectedRole=activityScreen.nextUnplaced(roles,d.roles);playSound('connect');break;
-    case'observe':d.current=value;break;
-    case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);playSound('discover');}else toast(o.retry||'눈으로 확인한 특징과 이어지는 설명을 다시 골라 봐.',true);break;}
-    case'transfer':d.transfer=value;break;
+    case'specimen-pick':selectedSpecimen=selectedSpecimen===value?'':value;playSound('pick');break;
+    case'specimen-place':if(!selectedSpecimen){toast('옮길 카드를 고르면 분류를 바꿀 수 있어.');return;}d.groups[selectedSpecimen]=value;selectedSpecimen=activityScreen.nextUnplaced(specimens,d.groups);playSound('connect');checkSort(d);break;
+    case'role-pick':selectedRole=selectedRole===value?'':value;playSound('pick');break;
+    case'role-place':if(!selectedRole){toast('관찰 카드를 고르면 역할을 바꿀 수 있어.');return;}d.roles[selectedRole]=value;selectedRole=activityScreen.nextUnplaced(roles,d.roles);playSound('connect');checkRoles(d);break;
+    case'observe':d.current=d.current===value?'':value;playSound('pick');break;
+    case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);d.current='';playSound('discover');delete misses[`p01:${o.id}`];toast(o.proof);}else nudge(`p01:${o.id}`,o.retry);break;}
+    case'transfer':if(!specimens.every(s=>d.groups[s.id]===s.type))return;
+      if(value==='nonliving'){d.transfer=value;playSound('discover');}else{d.transfer='';nudge('p02:sea',[seawaterFeedback.retry,seawaterFeedback.hint,seawaterFeedback.last]);}break;
     case'remove-role':if(d.removed===value)return;d.removed=value;d.ran=false;d.restored=false;d.step=0;d.answer='';d.prediction='';break;
     case'prediction':if(d.ran)return;d.prediction=value;d.ran=true;d.restored=false;d.step=0;d.answer='';playback.running=true;playback.cursor=0;playSound('experiment');break;
     case'experiment-skip':if(!d.ran||d.step>=2)return;d.step=2;break;
     case'experiment-restore':if(d.step===2&&!d.restored){d.restored=true;playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;
-    case'experiment-answer':{if(d.step<2)return;d.answer=value;const right=value===roles.find(r=>r.id===d.removed).prediction;
-      if(!right){toast('막대가 어떻게 달라졌는지 다시 보고 골라 봐.',true);break;}
+    case'experiment-answer':{if(d.step<2)return;const right=value===roles.find(r=>r.id===d.removed).prediction;
+      // A wrong pick is not kept, so it never looks chosen.
+      if(!right){d.answer='';nudge(`p04:${d.removed}`,activityScreen.retryNotes.p04(d.removed));break;}
+      d.answer=value;delete misses[`p04:${d.removed}`];
       // A correct explanation puts the role back, so the model returns to its first state.
       if(!d.restored){d.restored=true;playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;}
     case'edge':connect(d,value);break;
@@ -837,13 +889,15 @@ document.addEventListener('click',e=>{
       if(value&&!d.tested.includes(value)&&!d.predict[value]&&!simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
         toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
       d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
-    case'compare-answer':d.answer=value;if(value==='always')toast('먹이가 이어져도 물이나 서식처가 달라지면 영향을 받아. 남아 있는 경로에 주목해 봐.',true);break;
+    case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',activityScreen.retryNotes.p06);}break;
     case'time-policy':d.policy=value;d.position=0;recordTime(d);timeSweep=true;playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;
-    case'time-answer':d.answer=value;if(value==='automatic')toast('다른 대책을 눌러 같은 장소의 변화 전과 후를 다시 비교해 봐.',true);break;
-    case'strategy':if(toggleStrategy(d.selected,value)){d.ran=false;d.reason='';playSound('connect');}break;
-    case'strategy-run':if(d.selected.length){d.ran=true;strategyReflect=true;const record=JSON.stringify(d.selected);if(d.history.at(-1)!==record)d.history.push(record);d.history=d.history.slice(-3);playSound('experiment');}break;
-    case'strategy-reason':d.reason=value;break;
+    case'time-answer':if(value==='evidence'){d.answer=value;if(!state.completed.includes('p08'))toast(activityScreen.proofNotes.p08);}else{d.answer='';nudge('p08:why',activityScreen.retryNotes.p08);}break;
+    case'strategy':if(toggleStrategy(d.selected,value)){d.ran=false;d.reason='';d.need='';playSound('connect');}break;
+    case'strategy-run':if(d.selected.length){d.ran=true;strategyReflect=true;d.need='';d.reason='';delete misses['p09:need'];const record=JSON.stringify(d.selected);if(d.history.at(-1)!==record)d.history.push(record);d.history=d.history.slice(-3);playSound('experiment');}break;
+    case'strategy-need':{if(!d.ran)return;d.need=value;
+      if(needRight(d)){delete misses['p09:need'];playSound('discover');}else{d.need='';nudge('p09:need',activityScreen.retryNotes.p09(d.selected));}break;}
+    case'strategy-reason':if(!needRight(d))return;d.reason=value;break;
     case'final-start':d.phase='design';designTab='elements';
       // The food web was already built in P05; bring it in so the final mission focuses on new ideas.
       if(!d.edges.length&&activityScreen.importFoodWeb(state))toast('5단계에서 이은 먹이그물을 가져왔어! 이제 생물이 살아갈 조건을 더해 봐.');break;
@@ -888,12 +942,12 @@ document.addEventListener('input',e=>{
 const interactionHandlers = {app,
   applyDrop(kind,item,group){
     const d=state.drafts[route];if(!d)return;
-    if(kind==='classify'&&route==='p02'&&specimens.some(s=>s.id===item)&&['living','nonliving'].includes(group)){d.groups[item]=group;selectedSpecimen='';}
-    else if(kind==='role'&&route==='p03'&&roles.some(r=>r.id===item)&&roles.some(r=>r.id===group)){d.roles[item]=group;selectedRole='';}
+    if(kind==='classify'&&route==='p02'&&specimens.some(s=>s.id===item)&&['living','nonliving'].includes(group)){d.groups[item]=group;selectedSpecimen='';checkSort(d);}
+    else if(kind==='role'&&route==='p03'&&roles.some(r=>r.id===item)&&roles.some(r=>r.id===group)){d.roles[item]=group;selectedRole='';checkRoles(d);}
     else if(kind==='element'&&route==='p10'&&finalElements.some(e=>e.id===item)){if(!d.elements.includes(item))d.elements.push(item);d.tested=false;}
     else if(kind==='cause'&&route==='p07'){if(!placeCause(d,item,group))return;checkCause(d);}
-    else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roles.some(r=>r.id===group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roles,d.roles);}
-    else if(kind==='coin'&&route==='p09'&&strategies.some(s=>s.id===group)&&!d.selected.includes(group)){if(!toggleStrategy(d.selected,group))return;d.ran=false;d.reason='';}
+    else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roles.some(r=>r.id===group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roles,d.roles);checkRoles(d);}
+    else if(kind==='coin'&&route==='p09'&&strategies.some(s=>s.id===group)&&!d.selected.includes(group)){if(!toggleStrategy(d.selected,group))return;d.ran=false;d.reason='';d.need='';}
     else if(kind==='lens'&&route==='p01'&&observations.some(o=>o.id===group)){d.current=group;playSound('discover');autoRecord();save();render();return;}
     else if(kind==='pull'&&route==='p04'&&!d.ran&&roles.some(r=>r.id===item)){d.removed=item;d.restored=false;d.step=0;d.answer='';d.prediction='';}
     else return;
@@ -908,6 +962,20 @@ const interactionHandlers = {app,
     input.value=Math.round(Math.max(0,Math.min(100,(x-rect.left)/rect.width*100)));input.dispatchEvent(new Event('input',{bubbles:true}));
   }
 };
+function checkSort(d){
+  if(!specimens.every(s=>d.groups[s.id]))return;
+  const back=specimens.filter(s=>d.groups[s.id]!==s.type);
+  if(!back.length){if(!d.transfer){delete misses['p02:sort'];toast(activityScreen.proofNotes.p02);}return;}
+  for(const s of back)delete d.groups[s.id];
+  selectedSpecimen=back[0].id;nudge('p02:sort',activityScreen.retryNotes.p02(back.length));
+}
+function checkRoles(d){
+  if(!roles.every(r=>d.roles[r.id]))return;
+  const back=roles.filter(r=>d.roles[r.id]!==r.id);
+  if(!back.length){delete misses['p03:roles'];if(!state.completed.includes('p03'))toast(activityScreen.proofNotes.p03);return;}
+  for(const r of back)delete d.roles[r.id];
+  selectedRole=back[0].id;nudge('p03:roles',activityScreen.retryNotes.p03(back.length));
+}
 function placeCause(d,item,group){
   const [key,n]=item.split(':');
   if(key!==group){toast('사람의 행동인지, 환경 변화인지, 생물의 영향인지 살펴봐.',true);return false;}

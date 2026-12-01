@@ -17,13 +17,22 @@ export const activities = [
   ['6포인트로 복원 작전!', '모든 대책을 고를 수는 없어. 필요한 대책을 조합하고 결과를 확인해 봐.', '전략'],
   ['생명의 그물 지도를 완성해', '조사 기록을 바탕으로 새 생태계를 만들고, 변화를 견디는지 시험해 보자.', '최종 미션'],
 ].map(([title, desc, verb], i) => ({ id: `p${String(i + 1).padStart(2, '0')}`, title, desc, verb, chapter: Math.floor(i / 2) }));
+// x, y: where the thing sits in the pond picture itself (fractions of the picture, see .observe-scene in activity-polish.css).
+// look: what the magnifier shows. proof: the evidence said back after a right answer. retry: three steps that never give the answer.
 export const observations = [
-  { id: 'plant', name: '물가의 풀', emoji: '🌱', x: 22, y: 63, text: '잎 사이에서 작은 새잎이 올라왔어.', choices: ['자라면서 새잎이 생겨.', '햇빛처럼 스스로 빛나.'], correct: 0 },
-  { id: 'water', name: '흐르는 물', emoji: '💧', x: 58, y: 68, text: '돌 사이로 물이 흐르고, 물가에 풀이 자라고 있어.', choices: ['흐르니까 동물이야.', '생물이 살아가는 데 필요한 환경이야.'], correct: 1 },
-  { id: 'sun', name: '햇빛', emoji: '☀️', x: 60, y: 18, text: '밝은 곳에서 풀잎이 빛을 받고 있어.', choices: ['식물이 양분을 만드는 데 쓰여.', '빛이 밝으니 살아 있어.'], correct: 0 },
-  { id: 'mushroom', name: '그루터기의 버섯', emoji: '🍄', x: 86, y: 57, text: '버섯이 자란 그루터기에는 잘게 부서지는 죽은 나무가 보여.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.'], correct: 1,
-    // A wrong pick points back to what was seen (this scene shows the grass and the mushroom, not a living tree).
-    retry: '풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 그루터기를 다시 살펴봐.' },
+  { id: 'plant', name: '물가의 풀', emoji: '🌱', x: 74, y: 50, look: 'obs-plant', text: '잎 사이에서 작은 새잎이 올라왔어.', choices: ['자라면서 새잎이 생겨.', '햇빛처럼 스스로 빛나.'], correct: 0,
+    proof: '새잎이 올라온 건 풀이 자라고 있다는 증거야.',
+    retry: ['큰 그림에서 풀 한가운데를 다시 봐. 무엇이 새로 보여?', '어제는 없던 잎이 오늘 생겼다면, 풀에게 무슨 일이 일어난 걸까?', '풀은 빛을 내지 않아. 새잎이 생긴 까닭을 말하는 보기를 찾아봐.'] },
+  { id: 'water', name: '흐르는 물', emoji: '💧', x: 40, y: 62, look: 'obs-water', text: '돌 사이로 물이 흐르고, 물가에 풀이 자라고 있어.', choices: ['흐르니까 동물이야.', '생물이 살아가는 데 필요한 환경이야.'], correct: 1,
+    proof: '물은 흐르지만 자라지 않아. 물가의 풀은 이 물이 있어야 살아.',
+    retry: ['큰 그림에서 물과 물가의 풀을 함께 봐.', '물이 새잎을 내거나 자라는 모습이 보였어? 풀과 견줘 봐.', '움직인다고 모두 살아 있는 건 아니야. 물가의 풀에게 물이 어떤 것인지 생각해 봐.'] },
+  { id: 'sun', name: '햇빛', emoji: '☀️', x: 56, y: 36, look: 'obs-sun', text: '밝은 곳에서 풀잎이 빛을 받고 있어.', choices: ['식물이 양분을 만드는 데 쓰여.', '빛이 밝으니 살아 있어.'], correct: 0,
+    proof: '햇빛은 자라지 않아. 풀잎은 이 빛을 받아 양분을 만들어.',
+    retry: ['큰 그림에서 빛이 어디에 닿는지 봐.', '빛이 자라거나 새잎을 내는 모습이 보였어? 빛을 받는 풀잎과 견줘 봐.', '밝다고 살아 있는 건 아니야. 풀잎이 빛을 받아 무엇을 하는지 말하는 보기를 찾아봐.'] },
+  { id: 'mushroom', name: '죽은 나무의 버섯', emoji: '🍄', x: 85, y: 76, look: 'obs-mushroom', text: '죽은 나무에 버섯이 자라고, 나무는 잘게 부서지고 있어.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.'], correct: 1,
+    proof: '버섯은 움직이지 않아도 자라. 버섯이 자란 곳의 죽은 나무는 잘게 부서지고 있었지.',
+    // A wrong pick points back to what was seen: the grass and the mushroom, neither of which moves.
+    retry: ['풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 죽은 나무를 다시 살펴봐.', '풀도 움직이지 않았어. 그래도 풀에게서 무엇을 찾았는지 떠올려 봐.', '큰 그림에서 버섯 아래의 나무를 봐. 버섯이 없는 곳과 무엇이 달라?'] },
 ];
 export const specimens = [
   { id: 'tree', name: '나무', emoji: '🌳', type: 'living' }, { id: 'frog', name: '개구리', emoji: '🐸', type: 'living' },
@@ -31,18 +40,23 @@ export const specimens = [
   { id: 'sun', name: '햇빛', emoji: '☀️', type: 'nonliving' }, { id: 'soil', name: '흙', emoji: '⛰️', type: 'nonliving' },
 ];
 export const seawaterFeedback = {
-  retry: '지금 나누는 것은 바닷물 자체야.\n그 안에 사는 생물과 구분해 봐.\n물 자체가 자라거나 번식하는지 생각해 봐.',
+  retry: '지금 나누는 것은 바닷물 자체야. 그 안에 사는 생물과 구분해 봐.',
   hint: '앞에서 분류한 물 카드와 비교해. 바닷물 자체와 그 안에 사는 생물을 구분해서 생각해 봐.',
+  last: '물 카드를 어느 상자에 놓았는지 봐. 바닷물도 물이야. 물이 스스로 자라는지 떠올려 봐.',
   success: '바닷물 자체는 비생물 요소야.\n그 안에는 작은 생물이 살 수 있어.\n그 생물은 생물 요소로 나눠.'
 };
+// clue: what was seen, in words that are not the role's definition. metrics: [풀, 동물, 쌓인 낙엽] against a first state of 65.
 export const roles = [
-  { id: 'producer', name: '생산자', emoji: '🌿', clue: '풀은 햇빛을 이용해 스스로 양분을 만들어.', target: '풀', result: '새 양분의 공급이 끊겨 소비자의 먹이가 줄어들어.', prediction: 'food', metrics: [15, 30, 65] },
-  { id: 'consumer', name: '소비자', emoji: '🐸', clue: '개구리가 메뚜기를 먹고 양분을 얻어.', target: '개구리', result: '식물을 먹는 동물까지 소비자가 모두 사라져 식물이 먹히는 일이 줄어들어.', prediction: 'plants', metrics: [85, 0, 65] },
-  { id: 'decomposer', name: '분해자', emoji: '🍄', clue: '버섯이 죽은 나무를 분해하며 양분을 얻어.', target: '버섯', result: '죽은 생물의 분해가 느려져 낙엽 같은 것이 쌓여.', prediction: 'leaves', metrics: [55, 65, 15] },
+  { id: 'producer', name: '생산자', emoji: '🌿', clue: '햇빛을 받는 곳에서 푸른 잎을 펼쳐. 무언가를 먹는 모습은 볼 수 없어.', target: '풀', result: '풀이 사라져서 풀을 먹는 동물부터 먹이가 줄어들어.', prediction: 'food', metrics: [5, 30, 65],
+    proof: '풀은 아무것도 먹지 않고 햇빛을 받아 자랐지.' },
+  { id: 'consumer', name: '소비자', emoji: '🐸', clue: '긴 혀를 내밀어 메뚜기를 잡아 삼켰어.', target: '개구리', result: '풀을 먹는 동물이 사라져서 풀이 덜 먹히고 늘어나.', prediction: 'plants', metrics: [92, 0, 65],
+    proof: '개구리는 메뚜기를 잡아먹었지.' },
+  { id: 'decomposer', name: '분해자', emoji: '🍄', clue: '죽은 나무에 붙어 자라. 그 나무가 푸석하게 부서지고 있어.', target: '버섯', result: '낙엽과 죽은 나무가 분해되지 않고 쌓여.', prediction: 'leaves', metrics: [65, 65, 96],
+    proof: '버섯이 자란 죽은 나무는 푸석하게 부서지고 있었지.' },
 ];
 // Mineral nutrients return to the environment; producers still make their own food.
-export const decomposerExplanation = '분해자는 죽은 생물의 몸과 남은 물질을 분해해. 일부는 흙·물로 돌아가 식물이 다시 이용하는 양분(무기 양분)이 돼. 이 과정이 줄면 식물이 자라는 조건에도 영향을 줘. 생산자는 햇빛을 이용해 스스로 양분을 만들어.';
-export const predictions = [['food', '소비자의 먹이가 줄어들어.'], ['plants', '식물이 덜 먹혀.'], ['leaves', '낙엽 같은 것이 쌓여.']];
+export const decomposerExplanation = '분해자는 죽은 생물과 낙엽을 잘게 분해해. 분해된 것은 흙으로 돌아가 풀이 자라는 데 다시 쓰여. 분해자가 없으면 낙엽이 쌓이기만 해.';
+export const predictions = [['food', '소비자의 먹이가 줄어들어.'], ['plants', '풀이 덜 먹혀서 늘어나.'], ['leaves', '낙엽 같은 것이 쌓여.']];
 export const organisms = [
   { id: 'plants', name: '식물', emoji: '🌿', hint: '풀과 잎 · 스스로 양분을 만들어', x: 14, y: 50 },
   { id: 'grasshopper', name: '메뚜기', emoji: '🦗', hint: '풀과 잎을 먹어', x: 38, y: 23 },
@@ -67,10 +81,14 @@ export const practiceActions = [
   {id:'observe', text:'식물과 동물을 제자리에서 관찰하기', reason:'생물이 살아가는 곳을 지키며 관찰할 수 있어.'},
   {id:'share', text:'가족에게 물가를 지키는 방법 알리기', reason:'생태계를 돌보는 일에 함께 참여할 수 있어.'}
 ];
+// The second card of each kind is the other site's answer: both chains are true somewhere, so the clue decides.
+// keys: clue words for the second retry (they point at the clue, not at a card).
 export const causes = [
-  { id: 'pollution', title: '물가의 단서', clue: '배수구 아래에서 물이 흐려졌고, 물고기가 줄었어.', action: ['오염 물질 흘려보내기', '쓰레기 수거하기'], change: ['물의 오염', '서식처 보호'], impact: ['물속 생물이 살기 어려워짐', '나무가 더 많이 자람'],
+  { id: 'pollution', title: '물가의 단서', clue: '배수구 아래에서 물이 흐려졌고, 물고기가 줄었어.', action: ['오염 물질 흘려보내기', '나무 베어 내기'], change: ['물의 오염', '서식처 감소'], impact: ['물속 생물이 살기 어려워짐', '새가 살아갈 공간이 줄어듦'],
+    keys: '단서의 「배수구」, 「흐려졌고」, 「물고기」를 차례로 봐. 어느 카드가 이 낱말과 이어질까?',
     // +1: the food-web organism this activity may reach first, with the relation that supports it.
     web: { organism: 'frog', reason: '개구리는 물가에서 지내. 물이 오염되면 개구리와 이어진 먹이 연결이 영향을 받을 수 있어.' } },
-  { id: 'habitat', title: '숲의 단서', clue: '나무를 베어 낸 곳에서 새가 숨거나 둥지를 지을 곳이 줄었어.', action: ['나무 베어 내기', '보호 구역 만들기'], change: ['서식처 감소', '깨끗한 물 증가'], impact: ['새가 살아갈 공간이 줄어듦', '모든 생물이 즉시 늘어남'],
+  { id: 'habitat', title: '숲의 단서', clue: '나무를 베어 낸 곳에서 새가 숨거나 둥지를 지을 곳이 줄었어.', action: ['나무 베어 내기', '오염 물질 흘려보내기'], change: ['서식처 감소', '물의 오염'], impact: ['새가 살아갈 공간이 줄어듦', '물속 생물이 살기 어려워짐'],
+    keys: '단서의 「베어 낸」, 「숨거나 둥지를 지을 곳」, 「새」를 차례로 봐. 어느 카드가 이 낱말과 이어질까?',
     web: { organism: 'sparrow', reason: '참새는 숨고 둥지를 지을 곳이 필요해. 그런 곳이 줄면 참새와 이어진 먹이 연결이 영향을 받을 수 있어.' } },
 ];

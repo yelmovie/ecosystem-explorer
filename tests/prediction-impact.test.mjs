@@ -12,8 +12,8 @@ const ui = { btn: (label, action, value) => `<b data-action="${action}" data-val
 test('a wrong "it does not move" answer points back to what was observed', () => {
   const mushroom = observations.find(o => o.id === 'mushroom');
   assert.match(mushroom.choices[1 - mushroom.correct], /움직이지 않아/);
-  assert.match(mushroom.retry, /자리를 옮기지 않아도 어떤 변화가 보였지\?/);
-  assert.doesNotMatch(mushroom.retry, /분해|생물이야/, 'the retry asks, it does not give the answer');
+  assert.match(mushroom.retry[0], /자리를 옮기지 않아도 어떤 변화가 보였지\?/);
+  for (const o of observations) { assert.equal(o.retry.length, 3, 'three steps for a wrong try'); for (const line of o.retry) assert.ok(!o.choices.includes(line) && !/분해하는 생물|환경이야|양분을 만드는 데/.test(line), 'a retry asks, it does not give the answer'); }
   assert.match(seawaterFeedback.retry, /바닷물 자체/, 'the seawater transfer question stays');
 });
 
