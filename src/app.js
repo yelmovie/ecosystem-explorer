@@ -26,7 +26,8 @@ import { loadScreen, loadStyle, waitForScreen, mapAssetsReady } from './screen-l
 import { createRecordStore } from './storage.js';
 import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, playStep, stopAudio, mediaPriority, startMusic, setMusic } from './audio.js';
 import { chapters, activities, observations, specimens, seawaterFeedback, roles, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions } from './data.js';
-import { SAVE_KEY, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck, needRight } from './engine.js';
+import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck, needRight } from './engine.js';
+import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
@@ -82,9 +83,12 @@ let route = '', mapView, mapWeb, mapChapter = 0, historyRoutes = [], goingBack =
 let mapScreen, mapAssets, activityScreen, activityView, interactions, failure;
 let screenRequest, extraRequest;
 const missionEntry = () => btn('생태 설계 미션', 'play-mission', '', 'play-mission-entry');
+let replayKeep = null; // { id, drafts }: the finished answers set aside by 「다시 도전」
+function leaveReplay() { if (!replayKeep) return; const { id, drafts } = replayKeep; replayKeep = null; state.drafts[id] = drafts; if (state.achievement?.[id]) delete state.achievement[id].run; save(); }
 function save() {
   if (studentState) return;
-  saveError = !recordStore.save(state);
+  // While trying a finished activity again, the save keeps its finished answers until the new try is finished.
+  saveError = !recordStore.save(replayKeep ? { ...state, drafts: { ...state.drafts, [replayKeep.id]: replayKeep.drafts } } : state);
   if (saveError) toast(recordStore.message);
 }
 // Activity feedback is shown inside the guide line at the top, so it never covers the choices, slots or results it talks about.
@@ -100,7 +104,9 @@ function showGuideNote() {
 }
 function clearGuideNote() { clearTimeout(guideTimer); if (!guideNote) return; guideNote = null; if (app.querySelector('.mission-guide.has-note')) markNextTargets(); }
 // Wrong tries step up: where to look again, then a clue to compare, then half of it worked together.
-function nudge(key, lines) { const n = misses[key] = (misses[key] || 0) + 1; toast(lines[Math.min(n, lines.length) - 1], true); return n; }
+function nudge(key, lines) { const n = misses[key] = (misses[key] || 0) + 1; noteMiss(key.split(':')[0], Math.min(n, lines.length)); toast(lines[Math.min(n, lines.length) - 1], true); return n; }
+// The achievement record (achievement.js): a wrong try and the help step it got. The teacher's auto-play is not the student.
+function noteMiss(id, step = 1) { if (simulatedPlayback) return; noteTry(state, id, step); save(); }
 function toast(text, error = false) { if(error){configureAudio(state);playSound('error');}
   text = String(text).replace(/\s+/g, ' ');
   if (!modal.open && app.querySelector('.mission-guide')) { notice.classList.remove('show'); guideNote = { text, error }; clearTimeout(guideTimer); guideTimer = setTimeout(clearGuideNote, 8000); showGuideNote(); return; }
@@ -216,7 +222,7 @@ function loadRoute(isMap) {
     loadStyle('./activity-polish.css').catch(() => {}),
   ]).then(([module]) => module);
   const moduleReady = waitForScreen(Promise.resolve(code), signal).then(module => {
-    if (isMap) { mapScreen = module; module.bindRewardSound(name => { configureAudio(state); playCardCue(name); }); }
+    if (isMap) { mapScreen = module; module.bindRewardSound(name => { configureAudio(state); playCardCue(name); }); module.bindAchievementOpen(() => showAchievement()); }
     else {
       activityScreen = module;
       activityView ||= module.createActivityView({
@@ -344,6 +350,7 @@ function routeChanged() {
   if(!['home','map',...activities.map(a=>a.id)].includes(next))next='home';
   if(next.startsWith('p')&&!accessible(state,next)){next='map';toast('앞 활동을 마치면 열려. 수업 시연은 설정에서 전체 해금할 수 있어.');history.replaceState(null,'','#map');}
   if(route&&route!==next&&!goingBack){historyRoutes.push(route);if(historyRoutes.length>40)historyRoutes.shift();}
+  if(route!==next&&replayKeep?.id===route)leaveReplay();
   if(route!==next){clearTimeout(guideTimer);guideNote=null;failure=undefined;screenRequest?.abort();screenRequest=undefined;extraRequest?.abort();hintOpen=false;hintLevel=0;selectedSpecimen='';selectedRole='';strategyReflect=next==='p09'&&state.drafts.p09.ran;}
   goingBack=false;route=next;
   if(route!=='home'){state.last=route;save();}
@@ -626,7 +633,7 @@ function settings(focus = '') {
   <div class="science-settings-audio">${volumeRow('music','배경 음악',state.musicVolume)}${volumeRow('sfx','효과음',state.sfxVolume)}
   <div class="setting-row"><h3>목소리</h3>${soundSwitch('voice','목소리')}</div><div class="setting-row"><h3>움직임 줄이기</h3>${btn(state.reduced?'켜짐':'꺼짐','reduced','','button',
   `role="switch" aria-label="동작 줄이기" aria-checked="${state.reduced}" aria-pressed="${state.reduced}"`)}</div></div>
-  <div class="science-settings-actions">${btn(`${icon('leaf')} 생태 설계 미션`,'play-mission','','button secondary')}${studentState?'':btn('초기화 전 기록 복구','restore-confirm','','button secondary')}</div>
+  <div class="science-settings-actions">${btn(`${icon('leaf')} 생태 설계 미션`,'play-mission','','button secondary')}${btn('나의 성취 기록','achievement','','button secondary')}${studentState?'':btn('초기화 전 기록 복구','restore-confirm','','button secondary')}</div>
   <details><summary>영상과 탐험 안내</summary><div class="science-settings-actions">
   ${btn('모아의 탐험 안내','about','','button secondary')}${btn('안내 목소리 듣기','welcome-voice','','button secondary')}
   ${btn('처음 이야기 영상','story','intro','button secondary')}${state.completed.includes('p10')?btn('마무리 이야기 영상','story','finale','button secondary'):''}
@@ -636,7 +643,7 @@ function settings(focus = '') {
   <details><summary>학생용 가이드</summary><p>장소를 골라 두 활동을 마치고, 관찰한 증거를 모아요. 마지막에 생태계를 설계하고 조건을 바꿔 다시 살펴봐요.</p><p>지도에서 먹이 관계를 어지럽히는 악당을 만나면 원형 버튼이나 스페이스바로 공격해요.</p></details>
   <details><summary>교사용 가이드</summary><p>게임에서 기록한 설명은 수업에서 학생과 함께 확인해 주세요. 실제 생태계가 회복되는 시간을 예측하는 실험은 아니에요.</p><div class="setting-block">\
 <p>모든 장과 10개 활동을 한 번에 열어.<br>시연은 임시 공간에서 진행하며 학생 기록과 분리돼. 새로고침하면 학생 탐험으로 돌아와.</p>${btn(state.unlocked?`${icon('check')} 모든 활동이 열렸어`:`${icon('lock')} 모든 장·활동 한 번에 열기`,'unlock','','button secondary',
-  state.unlocked?'disabled':'')}</div>${btn('활동 목표·성취기준 보기','about','','button secondary')}</details>
+  state.unlocked?'disabled':'')}</div>${btn('활동 목표·성취기준 보기','about','','button secondary')}${btn('학생 성취 기록 보기·인쇄','achievement','teacher','button secondary')}</details>
   <details><summary>이미지·소리·저작권 고지</summary>\
 <p>배경·로고·캐릭터는 생성형 AI 이미지(GPT 이미지)이며, 모아와 도토의 안내는 ElevenLabs로 만든 AI 생성 음성이에요. 활동 효과음은 CC0 소리(Freesound·Kenney·VCSL)와 코드로 만든 소리, 지도 악당과 성취 카드 효과음은 Freesound의 CC0 소리, 성취 카드 그림은 생성형 AI 이미지, 배경 음악은 Suno로 만든 곡이에요. 개념 영상 속 효과음은 Kenney Interface Sounds(CC0)예요. 처음·마무리 이야기 영상은 생성형 AI 그림을 Veo(Google Flow·Gemini)로 움직인 영상이에요.</p>${btn('자료 출처와 제작 정보',
   'about','','button secondary')}</details></div>
@@ -655,12 +662,22 @@ function about({ curriculum }) { openModal(`<div class="modal-heading"><h2>모�
 Suno 생성 곡<br>개념 영상 속 효과음: <a href="https://kenney.nl/assets/interface-sounds" target="_blank" rel="noopener noreferrer">Kenney Interface Sounds · CC0</a>\
 </p><p>교육 참고: 미국 국립공원관리청 NPS (nps.gov), Craters Ecosystem / Create Your Own Marine Food Web.</p><p>생태계 변화는 학습을 위한 단순 모형이야. 실제 회복 시간과 개체수를 예측하지 않아.</p>\
 <p class="muted">에셋 권리는 각 권리자에게 있어. 화면 캡처와 제공 자료의 무단 복제·재배포·상업적 이용은 권리자의 허락이 필요해.</p></div>`); modalVoiceCleanup=mountNarrationControl(modal.querySelector('.about-voice'),'about',narration); }
+// 나의 성취 기록: the student's sheet, or the teacher's copy with the official wording and a one-page print.
+function showAchievement(teacher=false){
+  openModal(`<div class="modal-heading"><h2>${teacher?'학생 성취 기록 (교사용)':'나의 성취 기록'}</h2>${btn(icon('close'),'close','','icon-button','aria-label="성취 기록 닫기"')}</div>${achievementHtml(state,{teacher})}\
+<footer class="ach-actions">${teacher?btn('한 장으로 인쇄','print-achievement','','button secondary'):''}${btn('닫기','close','','button primary')}</footer>`,'achievement-modal');
+}
 // 인증서에 쓰는 완료 날짜 형식: 2026. 11. 22.
 function dotDate(t=new Date()){return `${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()}.`;}
 function markComplete(id) {
-  if(state.completed.includes(id))return;
+  if(state.completed.includes(id)){
+    // A finished try-again: keep the better run in the record. Rewards and the map stay as they were.
+    if(replayKeep?.id===id&&replaying(state,id)){const result=finishReplay(state,id);replayKeep=null;save();sound(true);toast(`다시 도전 끝! ${levelNames[result.level]}${result.better?' · 기록이 더 좋아졌어.':' · 앞의 좋은 기록을 그대로 둘게.'}`);}
+    return;
+  }
   clearTimeout(toastTimer);notice.classList.remove('show');
   state.evidence[id]=JSON.parse(JSON.stringify(state.drafts[id]));
+  if(!simulatedPlayback)noteDone(state,id);
   state.completed.push(id);
   const index=activities.findIndex(a=>a.id===id);
   if(index%2===1&&!studentState)pendingRestoration.add(Math.floor(index/2));
@@ -726,7 +743,7 @@ function runFinal(d) {
   if(d.trials.at(-1)!==record)d.trials.push(record);
   if(d.trials.length>30)d.trials.shift();
   if(result.success){sound(true);toast('이번 시험을 통과했어!');}
-  else toast('수정할 곳을 발견했어. 점검 기록을 읽어 봐.',true);
+  else{noteMiss('p10');toast('수정할 곳을 발견했어. 점검 기록을 읽어 봐.',true);}
 }
 function toggleStrategy(ids,id) {
   const i=ids.indexOf(id);if(i>=0){ids.splice(i,1);return true;}
@@ -827,6 +844,7 @@ document.addEventListener('click',e=>{
     if(action==='hint-close'){closeHint();return;}
     if(action==='hint'&&hintOpen&&app.querySelector('.hint-bubble')){closeHint();return;}
     hintLevel=action==='hint-more'?Math.min(2,hintLevel+1):0;
+    if(!simulatedPlayback){noteHint(state,route,hintLevel+1);save();}
     playSound('hint');showHint();return;
   }
   if(action==='report-details'){showReport();return;}
@@ -858,6 +876,15 @@ document.addEventListener('click',e=>{
   }
   if(action==='complete'){if(value===route&&validateComplete(value)){markComplete(value);render();}return;}
   if(action==='print'){window.print();return;}
+  if(action==='achievement'){showAchievement(value==='teacher');return;}
+  if(action==='replay-start'){
+    if(value!==route||!canReplay(state,value)||simulatedPlayback)return;
+    replayKeep={id:value,drafts:JSON.parse(JSON.stringify(state.drafts[value]))};startReplay(state,value);
+    state.drafts[value]=initialState().drafts[value];for(const key of Object.keys(misses))if(key.startsWith(value+':'))delete misses[key];
+    hintOpen=false;hintLevel=0;selectedSpecimen='';selectedRole='';save();render();window.scrollTo(0,0);
+    toast('다시 도전! 이번에는 도움을 덜 받고 해 볼까? 카드와 지도는 그대로야.');return;
+  }
+  if(action==='print-achievement'){const root=document.documentElement;root.classList.add('print-ach');addEventListener('afterprint',()=>root.classList.remove('print-ach'),{once:true});window.print();return;}
   if(action==='cert-png'){const paper=app.querySelector('.cert-paper');if(paper)saveCertificatePng(paper).then(()=>toast('인증서 PNG를 저장했어.')).catch(()=>{});return;}
   if(!d)return;
   switch(action){
@@ -978,7 +1005,7 @@ function checkRoles(d){
 }
 function placeCause(d,item,group){
   const [key,n]=item.split(':');
-  if(key!==group){toast('사람의 행동인지, 환경 변화인지, 생물의 영향인지 살펴봐.',true);return false;}
+  if(key!==group){noteMiss('p07');toast('사람의 행동인지, 환경 변화인지, 생물의 영향인지 살펴봐.',true);return false;}
   d.picks[group]=Number(n);playSound('connect');return true;
 }
 modal.addEventListener('close',()=>{narration.stop();modalVoiceCleanup();modalVoiceCleanup=()=>{};modalMediaCleanup();modalMediaCleanup=()=>{};hintOpen=false;

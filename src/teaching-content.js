@@ -1,4 +1,4 @@
-import { standards, curriculumSource } from './curriculum.js';
+import { standards, curriculumSource, standardIndexes } from './curriculum.js';
 
 export const learningNotes = {
   p01: {terms:['생물','생명 활동'], core:'생물은 양분을 얻고 자라는 등 여러 생명 활동을 해.', clarify:'움직임과 함께 자라는 특징도 살펴봐. 흐르는 물과 움직이지 않는 버섯을 비교할 수 있어.', question:'풀과 버섯이 생물이라는 것을 어떤 특징으로 알 수 있을까?', success:'살아가는 특징을 찾았어'},
@@ -31,6 +31,6 @@ export const curriculum = {
 
 for (const [id, item] of Object.entries(curriculum)) {
   const n = Number(id.slice(1));
-  const indexes = n === 10 ? [0, 1, 2] : n <= 2 ? [0] : n <= 4 ? [0, 1] : n <= 6 ? [1] : [2];
+  const indexes = standardIndexes(n);
   Object.assign(item, { standards: indexes.map(index => ({ code: standards[index][0], text: standards[index][1] })), source: curriculumSource.url, checkedAt: curriculumSource.checkedAt, reviewer: null, extension: n === 4, discussion: learningNotes[id].question });
 }

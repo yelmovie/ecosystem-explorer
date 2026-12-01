@@ -42,7 +42,7 @@ export const specimens = [
 export const seawaterFeedback = {
   retry: '지금 나누는 것은 바닷물 자체야. 그 안에 사는 생물과 구분해 봐.',
   hint: '앞에서 분류한 물 카드와 비교해. 바닷물 자체와 그 안에 사는 생물을 구분해서 생각해 봐.',
-  last: '물 카드를 어느 상자에 놓았는지 봐. 바닷물도 물이야. 물이 스스로 자라는지 떠올려 봐.',
+  last: '물 카드를 어느 상자에 놓았는지 봐. 바닷물도 물이니, 물이 스스로 자라는지 떠올려 봐.',
   success: '바닷물 자체는 비생물 요소야.\n그 안에는 작은 생물이 살 수 있어.\n그 생물은 생물 요소로 나눠.'
 };
 // clue: what was seen, in words that are not the role's definition. metrics: [풀, 동물, 쌓인 낙엽] against a first state of 65.

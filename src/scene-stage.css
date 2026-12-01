@@ -348,3 +348,6 @@ html body #modal.story-modal :is(.story-play,.story-skip){min-height:48px;paddin
 html body #modal.story-modal :is(.story-play,.story-skip) .icon{width:20px;height:20px}
 html body #modal.story-modal>.story-play{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%)}
 html body #modal.story-modal>.story-play[hidden]{display:none}
+
+/* 2026-12-01 120점: every button a student presses in an activity is at least 48px tall (was 44 on answers, hints and the guide summaries). */
+.activity-page :is(.choice, .button, .companion-button, summary), .activity-page .work-area :is(button, summary) { min-height: 48px; }

@@ -164,3 +164,14 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 | `learning-v3/obs-sun.webp` | P01 햇빛 | 햇살이 풀잎에 비침 |
 | `learning-v3/obs-mushroom.webp` | P01 죽은 나무의 버섯 | 썩어 부서지는 그루터기에 버섯이 무리 지어 자람 |
 | `learning-v3/seawater.webp` | P02 바닷물 질문 | 바닷가 모래 위 유리병에 담은 바닷물 |
+
+## 2026-12-01 성취 기록 배지 (GPT 이미지)
+
+`gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구)로 배지 네 개를 한 장(2172×724, 투명 배경)에 만들어 잘랐다. 참고 그림은 지도 메달 시트 `.tmp/map-upgrade-20261130/gen/medals.png`(그림체·테두리·빛 방향). 글자는 넣지 않았다. 원본 PNG는 `asset-bank/score-120-20261201/badges.png`(sha256 앞 16자 `7be6baa4a20fa3b5`), 프롬프트는 `.tmp/score-120-20261201/gen-badges.sh`.
+
+| 적용 파일 | 쓰임 | 그림 내용(직접 열어 확인) |
+|---|---|---|
+| `achievement/badge-solo.webp` | 혼자 해냈어요 | 금테 메달 위 금별과 잎 |
+| `achievement/badge-helped.webp` | 도움받아 해냈어요 | 은테 메달 위 아이 손과 고양이 발 하이파이브 |
+| `achievement/badge-done.webp` | 해냈어요(기록 전 완료) | 초록 테 메달 위 잎과 체크 |
+| `achievement/badge-open.webp` | 아직 도전 중 | 구릿빛 테 메달 위 흙에서 돋는 새싹 |

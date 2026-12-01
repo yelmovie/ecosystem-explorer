@@ -1,0 +1,48 @@
+/* 나의 성취 기록 (2026-12-01, achievement.js). The level is always a drawn badge plus words, never colour alone. */
+dialog.achievement-modal { width: min(760px, calc(100vw - 32px)); }
+.ach-sheet { display: grid; gap: 14px; color: var(--ink); }
+.ach-lead { margin: 0; font-size: 16px; line-height: 1.5; color: #46613f; }
+.ach-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: #46613f; }
+.ach-legend li { display: flex; align-items: center; gap: 6px; }
+.ach-badge { width: 76px; height: 76px; object-fit: contain; flex: none; }
+.ach-badge.small { width: 34px; height: 34px; }
+.ach-rows { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ach-row { display: flex; gap: 14px; align-items: flex-start; padding: 14px; border: 2px solid #d6e2c8; border-radius: 18px; background: #fbfcf4; }
+.ach-row.is-solo { border-color: #e3c25a; background: #fffaea; }
+.ach-row.is-open { border-style: dashed; }
+.ach-copy { min-width: 0; flex: 1; }
+.ach-copy h3 { margin: 0; font-size: 18px; line-height: 1.4; word-break: keep-all; }
+.ach-level { margin: 4px 0 0; font-size: 16px; font-weight: 800; color: #1f5a46; }
+.ach-standard { margin: 6px 0 0; font-size: 14px; color: #4d6248; line-height: 1.45; word-break: keep-all; }
+.ach-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 12px; margin: 10px 0 0; padding: 0; list-style: none; }
+.ach-act { display: flex; gap: 8px; align-items: center; font-size: 15px; line-height: 1.35; }
+.ach-act span { display: grid; min-width: 0; }
+.ach-act small { font-size: 14px; color: #5b6f55; }
+.ach-foot { margin: 0; font-size: 14px; line-height: 1.5; color: #55684f; }
+.ach-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.ach-actions .button { min-height: 48px; }
+.rc-book .rc-book-record { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 48px; padding: 6px 16px 6px 8px; font-size: 16px; }
+.rc-book .rc-book-record img { width: 36px; height: 36px; object-fit: contain; }
+
+/* The teacher's copy on one A4 landscape page: only the sheet is printed. */
+@media print {
+  html.print-ach body * { visibility: hidden !important; }
+  html.print-ach dialog.achievement-modal[open] { display: block !important; position: absolute; inset: 0; width: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; box-shadow: none; overflow: visible; background: #fff; }
+  html.print-ach .ach-sheet, html.print-ach .ach-sheet * { visibility: visible !important; }
+  html.print-ach .ach-sheet { position: absolute; left: 0; top: 0; width: 100%; gap: 6px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html.print-ach .ach-lead, html.print-ach .ach-foot { font-size: 11px; }
+  html.print-ach .ach-legend { font-size: 11px; }
+  html.print-ach .ach-row { padding: 6px 10px; gap: 10px; break-inside: avoid; }
+  html.print-ach .ach-badge { width: 44px; height: 44px; }
+  html.print-ach .ach-badge.small { width: 20px; height: 20px; }
+  html.print-ach .ach-copy h3 { font-size: 13px; }
+  html.print-ach .ach-level, html.print-ach .ach-standard { font-size: 11px; margin-top: 2px; }
+  html.print-ach .ach-acts { grid-template-columns: repeat(3, 1fr); gap: 2px 10px; margin-top: 4px; }
+  html.print-ach .ach-act { font-size: 10.5px; gap: 5px; }
+  html.print-ach .ach-act small { font-size: 9.5px; }
+  html.print-ach .certificate { display: none !important; }
+}
+
+/* 「n/m」 in the guide line: how far the student is inside this activity (progress.js activityProgress). */
+.mission-guide .activity-heading { display: flex; align-items: center; gap: 8px; }
+.mission-guide .step-chip { flex: none; padding: 2px 9px; border-radius: 999px; background: #1f5a46; color: #fffef5; font-size: 14px; font-weight: 800; line-height: 1.5; font-variant-numeric: tabular-nums; }

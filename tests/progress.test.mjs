@@ -67,3 +67,15 @@ test('P09 asks for a reading of the result before the reason counts', async () =
   const saved = restoreState({ version:1, drafts:{ p09:{ selected:['clean'], ran:true, reason:'clean', need:'<x>' } } });
   assert.equal(saved.drafts.p09.need, '', 'an unknown reading is dropped; an old save without one still opens');
 });
+
+test('the 「n/m」 chip counts the steps a draft has done and never goes past the end', async () => {
+  const { activityProgress } = await import('../src/progress.js');
+  const { initialState } = await import('../src/engine.js');
+  const fresh = initialState().drafts;
+  for (const id of Object.keys(fresh)) { const [n, m] = activityProgress(id, fresh[id]); assert.ok(m >= 1 && n >= 0 && n <= m, id); }
+  assert.deepEqual(activityProgress('p01', { found: ['plant', 'water'], current: '' }), [2, 4]);
+  assert.deepEqual(activityProgress('p10', fresh.p10), [1, 4]);
+  const { readFileSync } = await import('node:fs');
+  const done = JSON.parse(readFileSync(new URL('./fixtures/completed-save-v1.json', import.meta.url), 'utf8')).drafts;
+  for (const id of ['p01', 'p02', 'p03', 'p05', 'p07', 'p08']) { const [n, m] = activityProgress(id, done[id]); assert.equal(n, m, id); }
+});

@@ -18,6 +18,26 @@ export function readyToRecord(id, d) {
   }
 }
 
+// Where the student is inside an activity, for the 「n/m」 chip in the guide line: steps done out of all steps.
+// Counted from the draft only (nothing is saved for it). A wrong answer is never kept in a draft, so it never counts.
+export function activityProgress(id, d) {
+  if (!d) return [0, 1];
+  const n = list => [list.filter(Boolean).length, list.length];
+  switch (id) {
+    case 'p01': return [d.found.length, 4];
+    case 'p02': return n([...specimens.map(s => !!d.groups[s.id]), d.transfer === 'nonliving']);
+    case 'p03': return n(roles.map(r => !!d.roles[r.id]));
+    case 'p04': return n([!!d.prediction, d.ran, !!d.answer, d.restored && d.step === 2]);
+    case 'p05': return n(foodEdges.map(e => d.edges.includes(e)));
+    case 'p06': return n([d.tested.includes('grasshopper'), d.tested.includes('frog'), d.answer === 'paths']);
+    case 'p07': return n(['0', '1'].map(row => d.solved.includes(row)));
+    case 'p08': return n([...['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].map(k => d.seen.includes(k)), d.answer === 'evidence']);
+    case 'p09': return n([d.selected.length > 0, d.ran, d.ran && needRight(d), d.ran && needRight(d) && d.selected.includes(d.reason)]);
+    case 'p10': return [['report', 'design', 'ending', 'certificate'].indexOf(d.phase) + 1, 4];
+    default: return [0, 1];
+  }
+}
+
 export function nextUnplaced(items, placements) {
   return items.find(item => !placements[item.id])?.id || '';
 }

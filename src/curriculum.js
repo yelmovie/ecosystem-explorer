@@ -13,6 +13,8 @@ export const standards = [
     "인간 활동이 생태계에 미치는 영향을 조사하고, 생태계 보전을 위해 우리가 할 수 있는 일을 토의하여 실천할 수 있다."
   ]
 ];
+// Which standards (indexes into `standards`) activity n (1~10) works on. One rule for the teacher notes and the achievement record.
+export const standardIndexes = n => n === 10 ? [0, 1, 2] : n <= 2 ? [0] : n <= 4 ? [0, 1] : n <= 6 ? [1] : [2];
 export const curriculumSource = {
   "title": "교육부 고시 제2022-33호 별책 9 과학과 교육과정",
   "url": "https://www.moe.go.kr/boardCnts/viewRenew.do?boardID=141&boardSeq=93458&lev=0&search=",
