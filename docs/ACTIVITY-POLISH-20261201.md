@@ -85,3 +85,19 @@
 - 콘솔 오류 0, 4xx 0, 새 그림 5장과 새 스타일 요청 확인.
 - 소리는 끄고 작업해서 귀로 듣지 못했다. 재생 호출과 파일 응답으로만 확인했다.
 - 실제 태블릿 터치와 전자칠판은 확인하지 못했다.
+
+## 6. 배포 (2026-12-01)
+
+- 브랜치 `activity-polish-20261201`을 `main`에 빨리감기로 합쳐 푸시했다(`aed155f..9f085e6`). 앱 코드 커밋 `ec70411`, 기록·고지 커밋 `9f085e6`.
+- 배포: `deploy.sh 14 "14 environments" worker-cfg ecosystem-explorer` → Worker 버전 `5b8a7244-2fba-44b2-85ca-6dacf72cc286`, 배포 커밋 `9f085e6`. 직전 버전(되돌릴 대상)은 커밋 `aed155f`의 배포.
+- 운영 주소 https://ecosystem-explorer.yelsam.workers.dev/ 응답 200. 빌드와 운영의 SHA-256 앞 16자 일치: `index.html`, `src/app.js` `b18f644db47665b1`, `src/activity-polish.css` `1961a963cb903104`, `src/audio.js` `7c87c643bd1933e6`, `src/learning.js` `188bc360b6e95023`, `src/data.js` `9c39a71e8e4b507b`, `src/experiences.js` `aec16e4f2d26e23a`, `obs-plant.webp` `70317727912f6b4b`, `obs-mushroom.webp` `00dc7190ddab708e`, `seawater.webp` `5ccac11dee06d840`, `act-drop.mp3` `d695609843593d17`.
+- 운영에서 다시 눌러 본 것: 맞는 길 한 바퀴(1280×800, 타이틀 → 인증서 → 지도)와 틀린 길 전부(심각도 상 항목 p01·p03·p04·p07·p09 포함). 겹침·깨진 그림·콘솔 오류·4xx 0. 캡처 `.tmp/activity-polish-20261201/after-live/`.
+- 빌드 결과물(dist)로도 맞는 길 세 크기·틀린 길·저장 세 가지·연타를 통과시킨 뒤 배포했다.
+
+## 7. 남은 것
+
+- 실제 태블릿·전자칠판 터치와 스피커 소리(효과음 크기 균형)는 확인하지 못했다.
+- 운영 시트는 로그인 없이 열리지 않아 직접 읽지 못했다(1절). 시트의 14번 줄 주소를 한 번 눈으로 확인하면 된다.
+- `edu-final-check`·`game-final-check` 스킬의 전체 점검(성적표)은 돌리지 않았다. 위 자동 검증과 화면 확인으로 대신했다.
+- `docs/TEACHER-REVIEW-20261121.md`(11월 21일 문항 문장 기록)는 그날의 기록이라 고치지 않았다. 지금 문장은 `src/data.js`·`src/learning.js`와 이 문서가 기준이다.
+- p01·p06·p08의 보기 둘, p03의 카드 세 장은 그대로다(3절 「그대로 둔 것」).
