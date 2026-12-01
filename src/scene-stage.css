@@ -350,4 +350,12 @@ html body #modal.story-modal>.story-play{position:absolute;z-index:2;left:50%;to
 html body #modal.story-modal>.story-play[hidden]{display:none}
 
 /* 2026-12-01 120점: every button a student presses in an activity is at least 48px tall (was 44 on answers, hints and the guide summaries). */
-.activity-page :is(.choice, .button, .companion-button, summary), .activity-page .work-area :is(button, summary) { min-height: 48px; }
+/* The stage rules (stage-layout.css, this file) set 44px with ID selectors, so this minimum needs !important to win. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.choice, .button, .text-button, .drag-card, .zone-label, summary), html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area :is(button, summary) { min-height: 48px !important; }
+html body #app:is(.activity-shell,.activity-flow) .stage-page .mission-guide .companion-button { height: 48px !important; min-height: 48px !important; }
+
+/* 2026-12-01 120점 C9: p04 question line sat straight on the model picture (median 2.34) and the p06 model note on a 0.76 glass (4.13). Both get a near-solid paper behind. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-ask:not(#_) { width: fit-content; max-width: 100%; padding: 2px 10px; border-radius: 12px; background: rgba(255, 253, 244, .94); }
+html body #app:is(.activity-shell,.activity-flow) .stage-page .stage-note > p { background-color: rgba(251, 255, 247, .96) !important; }
+/* 2026-12-01 120점 마감: 「메뚜기·개구리 소비자」 was cut at 1024 wide (one-line label wider than its third of the model). The role word drops to a second line instead. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being small:not(#_):not(#__) { flex-wrap: wrap; justify-content: center; row-gap: 0; }
