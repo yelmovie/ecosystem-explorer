@@ -138,3 +138,29 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 - 밧줄 시트 → `rope.webp`(이음매 없는 타일), `knot.webp`, `fray-r.webp`, `fray-l.webp`, `sparkle.webp`, `sparkles.webp`, `leaf-green.webp`, `leaf-gold.webp`.
 - 메마른 소품 시트 → `dry-crack`, `dry-grass`, `dry-shrub`, `dry-reeds`, `dry-sunflower`, `dry-leaves`(.webp).
 - 책 → `book.webp`(생물 도감 바탕).
+
+## 2026-12-01 활동 효과음 (CC0)
+
+과학34 공용 효과음 라이브러리(`_shared/sfx-library-20261117`, 라이선스 재확인 완료)에서 조작 갈래마다 하나씩 골라 이름만 바꿔 복사했다(가공은 라이브러리에서 한 무음 제거·음량 정규화뿐). 활동 화면에서만 재생하고(`src/audio.js` `activityCues`), 음소거·효과음 크기·목소리 재생 중 무음·한 번에 한 소리 규칙은 기존과 같다(`src/theme-effects.js` `ui` 갈래). 파일을 읽지 못하면 기존 합성음이 대신 난다. 귀로 듣지는 못했고 라이브러리의 측정값(길이·LUFS)과 설명으로 골랐다.
+
+| 적용 파일 | 쓰임 | 라이브러리 파일 · 길이 · 크기 | 원본 제목 — 만든이 | 라이선스 · 출처 | SHA-256 앞 16자 |
+|---|---|---|---|---|---|
+| `audio/sfx/act-drop.mp3` | 카드·화살표·대책을 놓을 때 | `drop-03.mp3` · 0.392 s · -23.6 LUFS | Claves hit (place_wood) — Versilian Studios / Sam Gossner | CC0 · https://github.com/sgossner/VCSL | `d695609843593d17` |
+| `audio/sfx/act-pick.mp3` | 카드·돋보기 표시를 집을 때 | `pickup-02.mp3` · 0.104 s · -22.9 LUFS | Item or Material Pickup Pop 1 of 3 — el_boss | CC0 · https://freesound.org/people/el_boss/sounds/665183 | `e05abc891948889b` |
+| `audio/sfx/act-found.mp3` | 맞는 설명·관찰을 찾았을 때 | `correct-01.mp3` · 0.34 s · -18.4 LUFS | confirmation_001 — Kenney | CC0 · https://kenney.nl/assets/interface-sounds | `287d54966793603e` |
+| `audio/sfx/act-complete.mp3` | 활동을 마쳤을 때 | `reward-02.mp3` · 1.463 s · -18.4 LUFS | Fantasy_ui_Button_6.wav — ZenithInfinitiveStudios | CC0 · https://freesound.org/people/ZenithInfinitiveStudios/sounds/376748 | `87b0717f6b989428` |
+| `audio/sfx/act-retry.mp3` | 다시 살펴볼 때(틀린 답) | `retry-01.mp3` · 0.366 s · -20.4 LUFS | question_002 — Kenney | CC0 · https://kenney.nl/assets/interface-sounds | `c445e6e4a49c8cd2` |
+| `audio/sfx/act-whoosh.mp3` | 실험·작전·시간 변화를 시작할 때 | `wind-whoosh-03.mp3` · 0.575 s · -21.7 LUFS | Slow Swosh 40 — qubodup | CC0 · https://freesound.org/people/qubodup/sounds/60027 | `35286e952e795b77` |
+| `audio/sfx/act-page.mp3` | 도토의 힌트를 펼칠 때 | `page-01.mp3` · 0.47 s · -25.5 LUFS | paper flip 1.wav — gynation | CC0 · https://freesound.org/people/gynation/sounds/82377 | `ce598fe372a55a8c` |
+
+## 2026-12-01 활동 그림 (GPT 이미지)
+
+`gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구)로 다섯 장을 만들었다. 참고 그림은 P01 배경 `web/bg-pond.webp`(그림체·빛). 글자는 넣지 않았다. 원본 PNG(1254×1254)는 `asset-bank/activity-polish-20261201/`(Git 제외), 앱에는 640×640 webp(품질 82)로 넣었다.
+
+| 적용 파일 | 쓰임 | 그림 내용(직접 열어 확인) |
+|---|---|---|
+| `learning-v3/obs-plant.webp` | P01 물가의 풀을 돋보기로 본 모습 | 물가 풀 포기 한가운데에 연한 새잎이 올라옴 |
+| `learning-v3/obs-water.webp` | P01 흐르는 물 | 이끼 낀 돌 사이로 물이 흐르고 물가에 풀이 자람 |
+| `learning-v3/obs-sun.webp` | P01 햇빛 | 햇살이 풀잎에 비침 |
+| `learning-v3/obs-mushroom.webp` | P01 죽은 나무의 버섯 | 썩어 부서지는 그루터기에 버섯이 무리 지어 자람 |
+| `learning-v3/seawater.webp` | P02 바닷물 질문 | 바닷가 모래 위 유리병에 담은 바닷물 |

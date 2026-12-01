@@ -86,3 +86,4 @@ html body #app.activity-shell .stage-page [data-stage="p02"] .placed-cards .drag
 html body #app:is(.activity-shell,.activity-flow) .stage-page .observation-layout.is-inspecting>.observation-note:not(#_){background:#fffdf4f5}
 /* A long note wraps inside the guide line instead of reaching the corner buttons. */
 html body #app .stage-page .mission-guide.has-note:not(#_){max-width:min(calc(100% - 300px),920px)}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-status:not(#_){position:static;order:3;padding:0;background:none}

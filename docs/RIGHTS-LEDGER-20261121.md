@@ -158,3 +158,10 @@
 |---|---|---|---|---|---|
 | **IMG-15** `map-web/` 6장(`dragonfly`·`butterfly`·`fish`·`heron`·`squirrel`·`pedestal`, 각 6–14KB webp) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림: 지도 캡처 `_scratch/map-ideas-20261129/refs/ref-14.png` | 2026-11-30, `docs/MAP-UPGRADE-20261130.md` | IMG-04와 같음(ChatGPT 요금제의 이미지 생성 결과물) | 원본 시트 `asset-bank/map-web-20261130/critters-sheet.png` SHA-256 `1abc8ac5493fca79cb944cbc7670a17e6f1c610162fe7e44d4104566925480c5` | 적용·화면 확인 |
 | **IMG-16** `map-web/` 23장(메달 5·배지 2·이름 띠·밧줄 타일·매듭·풀린 올 2·반짝이 2·잎 2·메마른 소품 6·도감 책) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림: `ref-14.png`, `p14-sample.png` | 2026-11-30, `docs/MAP-UPGRADE-20261130.md` 2차 | IMG-04와 같음 | 원본 시트 4장 `asset-bank/map-web-20261130/*-sheet.png`, 해시는 `assets/CREDITS.md` 「2차」 | 적용·화면 확인 |
+
+## 2026-12-01 추가: 세부 활동 고도화 그림·효과음
+
+| 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
+|---|---|---|---|---|---|
+| **IMG-17** `learning-v3/obs-plant`·`obs-water`·`obs-sun`·`obs-mushroom`·`seawater`(각 640×640 webp, 59~141KB) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림: `web/bg-pond.webp`를 1024px PNG로 바꾼 것 | 2026-12-01 19:04~19:08 KST. 프롬프트와 실행 기록 `.tmp/activity-polish-20261201/gen/queue.sh`·`queue.log`, 원본 PNG `asset-bank/activity-polish-20261201/` | 기존 GPT 이미지 항목(IMG-14~16)과 같음. 요금제는 이번에 조회하지 않았다 | `assets/CREDITS.md` 「2026-12-01 활동 그림」, sha256 앞 16자: plant `70317727912f6b4b`, water `3e8ec3755928b633`, sun `75f6b5cb23197896`, mushroom `00dc7190ddab708e`, seawater `5ccac11dee06d840` | 확인 |
+| **SFX-03** `audio/sfx/act-*.mp3` 7개 | 과학34 공용 효과음 라이브러리 `_shared/sfx-library-20261117`(CC0, 2026-11-17 원본 페이지에서 재확인)에서 복사 | 2026-12-01, 고른 기준과 원본은 `assets/CREDITS.md` 「2026-12-01 활동 효과음」 | CC0 1.0(Freesound 4·Kenney 2·VCSL 1) | 라이브러리 `manifest.json`, `assets/CREDITS.md` | 확인 |
