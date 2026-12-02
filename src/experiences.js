@@ -53,7 +53,7 @@ export function compareView(d,ui) {
   const {btn,choice,icon,webGraph,completedFooter}=ui;
   const simple=['plants','grasshopper','frog','snake'];
   const reflection=d.tested.length===2?`<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="두 모형의 반응이 다른 까닭">${choice('B에는 사라진 생물을 거치지 않는 다른 먹이 길이 있어.','compare-answer','paths',
-  d.answer==='paths')}${choice('생물의 종류가 많으면 어떤 변화에도 항상 안전해.','compare-answer','always',d.answer==='always')}</div></div>`:predictionBox(d,choice);
+  d.answer==='paths')}${choice('B에서는 그 생물을 빼지 않아서 길이 남았어.','compare-answer','kept',false)}${choice('생물의 종류가 많으면 어떤 변화에도 항상 안전해.','compare-answer','always',false)}</div></div>`:predictionBox(d,choice);
   return `<div class="compare-grid">${[['A','한 갈래 먹이사슬',chainEdges,simple],['B','여러 갈래 먹이그물',foodEdges,organisms.map(o=>o.id)]].map(([id,title,edges,active])=>{const hasPath=!d.removed||reachable(edges,active,
   d.removed).has('snake');return `<section class="compare-panel"><h3><span>${id}</span>${title}</h3>${webGraph(edges,{active,removed:d.removed,action:null,small:true,graphId:id,tap:['grasshopper','frog'],
   tapAction:'compare-remove'})}<p class="comparison-result ${d.removed?(hasPath?'path-remains':'path-lost'):''}"><span>뱀까지 남은 먹이 길</span><b>${d.removed?(hasPath?'✓ 있음':'× 없음'):'제거 전'}</b></p></section>`;}).join('')}</div>\
@@ -66,7 +66,7 @@ export function timeReflection(d,ui) {
   if(d.seen.length<4)return `<div class="time-reading"><h3>관찰 지점</h3><div class="time-observation-points"><p><b>물:</b> <span>배수구 아래의 색과 쓰레기</span></p><p><b>숨을 곳:</b> <span>그루터기 주변의 풀</span></p></div>\
 <details class="stage-note"><summary>그림 안내</summary><p>변화의 방향을 보여 주는 그림이야. 실제 회복 시간을 뜻하지 않아.</p></details></div>`;
   return `<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="비교해서 알게 된 사실">${choice('오염원과 서식처를 돌본 쪽에서 생활 조건이 나아졌어.','time-answer','evidence',
-  d.answer==='evidence')}${choice('대책이 없어도 모든 생태계는 곧 똑같이 회복돼.','time-answer','automatic',d.answer==='automatic')}</div></div>${completedFooter('p08',d.answer==='evidence','시간 변화 기록하기')}`;
+  d.answer==='evidence')}${choice('대책 없이 지낸 물가도 시간이 지나 맑아졌어.','time-answer','clear',false)}${choice('대책이 없어도 모든 생태계는 곧 똑같이 회복돼.','time-answer','automatic',false)}</div></div>${completedFooter('p08',d.answer==='evidence','시간 변화 기록하기')}`;
 }
 
 export function timeView(d,ui) {

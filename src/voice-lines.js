@@ -464,8 +464,8 @@ export const voiceLines = [
   {
     "id": "hint-p01-3",
     "speaker": "도토",
-    "text": "돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 두 보기와 비교해.",
-    "src": "./assets/audio/voices/el-hint-p01-3.mp3"
+    "text": "돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 세 보기와 비교해.",
+    "src": "./assets/audio/voices/el-hint-p01-3-v2.mp3"
   },
   {
     "id": "hint-p02-2",
@@ -562,6 +562,12 @@ export const voiceLines = [
     "speaker": "도토",
     "text": "작전 바꾸기를 눌러 대책 하나만 바꿔 봐. 다시 실행하고 이전 작전과 같은 항목의 막대를 비교해.",
     "src": "./assets/audio/voices/el-hint-p09-3.mp3"
+  },
+  {
+    "id": "hint-p09-4",
+    "speaker": "도토",
+    "text": "막대 오른쪽 글자를 읽어 봐. 「돌봄 필요」가 적힌 줄을 고르고, 그런 줄이 없으면 맨 아래 보기를 골라.",
+    "src": "./assets/audio/voices/el-hint-p09-4.mp3"
   },
   {
     "id": "hint-p10-2",

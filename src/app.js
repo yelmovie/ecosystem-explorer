@@ -25,7 +25,7 @@ function voiceControl(host, id, caption = false) {
 import { loadScreen, loadStyle, waitForScreen, mapAssetsReady } from './screen-loaders.js';
 import { createRecordStore } from './storage.js';
 import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, playStep, stopAudio, mediaPriority, startMusic, setMusic } from './audio.js';
-import { chapters, activities, observations, specimens, seawaterFeedback, roles, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions } from './data.js';
+import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions } from './data.js';
 import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck, needRight } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
 
@@ -711,7 +711,7 @@ function connect(d,id,final=false) {
     const canStart=foodEdges.some(e=>e.startsWith(`${id}>`)&&!d.edges.includes(e)&&active.includes(e.split('>')[1]));
     if(chainedSource===d.selected&&canStart){d.selected=id;chainedSource='';return;}
     const name=v=>organisms.find(o=>o.id===v).name,open=foodEdges.find(e=>e.startsWith(`${d.selected}>`)&&!d.edges.includes(e)&&active.includes(e.split('>')[1]));
-    nudge(`${route}:edge`,[...activityScreen.retryNotes.p05,open?`${name(d.selected)}에서 시작한 건 좋아. 수첩에서 이 기록의 주인을 찾아봐: 「${activityScreen.foodEvidence[open.split('>')[1]]}」`
+    nudge(`${route}:edge`,[...activityScreen.retryNotes.p05(foodEdges.includes(`${id}>${d.selected}`)),open?`${name(d.selected)}에서 시작한 건 좋아. 수첩에서 이 기록의 주인을 찾아봐: 「${activityScreen.foodEvidence[open.split('>')[1]]}」`
       :`${name(d.selected)}에서 나가는 화살표는 더 없어. 다른 생물에서 시작해 봐.`]);d.selected='';chainedSource='';return;
   }
   if(d.edges.includes(edge)){d.selected=id;chainedSource='';return;}
@@ -725,8 +725,8 @@ function connect(d,id,final=false) {
 function checkCause(d) {
   if(!['action','change','impact'].every(k=>d.picks[k]!==undefined))return;
   if(!['action','change','impact'].every(k=>d.picks[k]===0)){
-    const fit=['action','change','impact'].filter(k=>d.picks[k]===0).length,key=`p07:${d.row}`;
-    if(nudge(key,activityScreen.retryNotes.p07(fit,causes[d.row].keys))>=3)d.picks={action:0};
+    const names={action:'사람의 행동',change:'환경 변화',impact:'생물의 영향'},wrong=['action','change','impact'].filter(k=>d.picks[k]!==0).map(k=>names[k]),key=`p07:${d.row}`;
+    if(nudge(key,activityScreen.retryNotes.p07(wrong,causes[d.row].keys))>=3)d.picks={action:0};
     return;
   }
   delete misses[`p07:${d.row}`];
@@ -813,7 +813,7 @@ document.addEventListener('click',e=>{
   if(action==='practice-choice'){
     const practice=practiceActions.find(item=>item.id===value);
     if(route!=='p10'||!state.completed.includes('p10')||!practice)return;
-    d.practice=value;save();
+    d.practice=value;playSound('pick');save();
     modal.querySelectorAll('[data-action="practice-choice"]').forEach(button=>{
       const selected=button.dataset.value===value;
       button.classList.toggle('selected',selected);button.setAttribute('aria-pressed',String(selected));
@@ -852,7 +852,7 @@ document.addEventListener('click',e=>{
     openModal(`<div class="modal-heading"><h2>먹이 수첩</h2>${btn(icon('close'),'close','','icon-button','aria-label="수첩 닫기"')}</div><div class="food-guide-list">${organisms.map(o=>`<article>${activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${activityScreen.foodEvidence[o.id]}</p></div></article>`).join('')}</div>`);return;
   }
   if(action==='strategy-edit'){strategyReflect=false;render();return;}
-  if(action==='design-tab'){designTab=value;render();return;}
+  if(action==='design-tab'){designTab=value;playSound('pick');render();return;}
   if(action==='mute'){const on=state.muted;setSound({music:on,sfx:on,voice:on});render();return;}
   if(action==='setting-music'||action==='setting-sfx'||action==='setting-voice'){const key=action.slice(8);setSound({[key]:!state[key]});render();settings(action);return;}
   if(action==='reduced'){state.reduced=!state.reduced;save();render();settings(action);return;}
@@ -894,7 +894,7 @@ document.addEventListener('click',e=>{
     case'role-pick':selectedRole=selectedRole===value?'':value;playSound('pick');break;
     case'role-place':if(!selectedRole){toast('관찰 카드를 고르면 역할을 바꿀 수 있어.');return;}d.roles[selectedRole]=value;selectedRole=activityScreen.nextUnplaced(roles,d.roles);playSound('connect');checkRoles(d);break;
     case'observe':d.current=d.current===value?'':value;playSound('pick');break;
-    case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);d.current='';playSound('discover');delete misses[`p01:${o.id}`];toast(o.proof);}else nudge(`p01:${o.id}`,o.retry);break;}
+    case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);d.current='';playSound('discover');delete misses[`p01:${o.id}`];toast(o.proof);}else nudge(`p01:${o.id}`,[o.why?.[value]||o.retry[0],o.retry[1],o.retry[2]]);break;}
     case'transfer':if(!specimens.every(s=>d.groups[s.id]===s.type))return;
       if(value==='nonliving'){d.transfer=value;playSound('discover');}else{d.transfer='';nudge('p02:sea',[seawaterFeedback.retry,seawaterFeedback.hint,seawaterFeedback.last]);}break;
     case'remove-role':if(d.removed===value)return;d.removed=value;d.ran=false;d.restored=false;d.step=0;d.answer='';d.prediction='';break;
@@ -903,28 +903,30 @@ document.addEventListener('click',e=>{
     case'experiment-restore':if(d.step===2&&!d.restored){d.restored=true;playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;
     case'experiment-answer':{if(d.step<2)return;const right=value===roles.find(r=>r.id===d.removed).prediction;
       // A wrong pick is not kept, so it never looks chosen.
-      if(!right){d.answer='';nudge(`p04:${d.removed}`,activityScreen.retryNotes.p04(d.removed));break;}
+      if(!right){d.answer='';nudge(`p04:${d.removed}`,activityScreen.retryNotes.p04(d.removed,value));break;}
       d.answer=value;delete misses[`p04:${d.removed}`];
       // A correct explanation puts the role back, so the model returns to its first state.
       if(!d.restored){d.restored=true;playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;}
     case'edge':connect(d,value);break;
     case'undo-edge':d.edges.pop();d.selected='';chainedSource='';break;
-    case'compare-predict':{const[target,guess]=value.split(':');if(!['grasshopper','frog'].includes(target)||d.tested.includes(target))return;d.predict[target]=guess;break;}
-    case'cause-impact':if(d.solved.length<2)return;d.impact=d.impact===value?'':value;break;
+    case'compare-predict':{playSound('pick');const[target,guess]=value.split(':');if(!['grasshopper','frog'].includes(target)||d.tested.includes(target))return;d.predict[target]=guess;break;}
+    case'cause-impact':if(d.solved.length<2)return;playSound('pick');d.impact=d.impact===value?'':value;break;
     case'compare-remove':if(d.removed===value)return;
       // A first removal waits for the student's prediction (the teacher auto-play demonstrates without one).
       if(value&&!d.tested.includes(value)&&!d.predict[value]&&!simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
         toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
       d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
-    case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',activityScreen.retryNotes.p06);}break;
+    case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',activityScreen.retryNotes.p06(value));}break;
     case'time-policy':d.policy=value;d.position=0;recordTime(d);timeSweep=true;playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;
-    case'time-answer':if(value==='evidence'){d.answer=value;if(!state.completed.includes('p08'))toast(activityScreen.proofNotes.p08);}else{d.answer='';nudge('p08:why',activityScreen.retryNotes.p08);}break;
+    case'time-answer':if(value==='evidence'){d.answer=value;if(!state.completed.includes('p08'))toast(activityScreen.proofNotes.p08);}else{d.answer='';nudge('p08:why',activityScreen.retryNotes.p08(value));}break;
     case'strategy':if(toggleStrategy(d.selected,value)){d.ran=false;d.reason='';d.need='';playSound('connect');}break;
     case'strategy-run':if(d.selected.length){d.ran=true;strategyReflect=true;d.need='';d.reason='';delete misses['p09:need'];const record=JSON.stringify(d.selected);if(d.history.at(-1)!==record)d.history.push(record);d.history=d.history.slice(-3);playSound('experiment');}break;
     case'strategy-need':{if(!d.ran)return;d.need=value;
-      if(needRight(d)){delete misses['p09:need'];playSound('discover');}else{d.need='';nudge('p09:need',activityScreen.retryNotes.p09(d.selected));}break;}
-    case'strategy-reason':if(!needRight(d))return;d.reason=value;break;
+      if(needRight(d)){delete misses['p09:need'];playSound('discover');}else{d.need='';nudge('p09:need',activityScreen.retryNotes.p09(d.selected,value));}break;}
+    case'strategy-reason':if(!needRight(d))return;d.reason=value;playSound('pick');break;
+    case'role-transfer':if(!roles.every(r=>d.roles[r.id]===r.id))return;
+      if(value===roleTransfer.answer){d.transfer=value;playSound('discover');delete misses['p03:transfer'];}else{d.transfer='';nudge('p03:transfer',[roleTransfer.why[value],roleTransfer.hint,roleTransfer.last]);}break;
     case'final-start':d.phase='design';designTab='elements';
       // The food web was already built in P05; bring it in so the final mission focuses on new ideas.
       if(!d.edges.length&&activityScreen.importFoodWeb(state))toast('5단계에서 이은 먹이그물을 가져왔어! 이제 생물이 살아갈 조건을 더해 봐.');break;
@@ -994,14 +996,14 @@ function checkSort(d){
   const back=specimens.filter(s=>d.groups[s.id]!==s.type);
   if(!back.length){if(!d.transfer){delete misses['p02:sort'];toast(activityScreen.proofNotes.p02);}return;}
   for(const s of back)delete d.groups[s.id];
-  selectedSpecimen=back[0].id;nudge('p02:sort',activityScreen.retryNotes.p02(back.length));
+  selectedSpecimen=back[0].id;nudge('p02:sort',activityScreen.retryNotes.p02(back,back.filter(s=>s.type==='nonliving').length));
 }
 function checkRoles(d){
   if(!roles.every(r=>d.roles[r.id]))return;
   const back=roles.filter(r=>d.roles[r.id]!==r.id);
   if(!back.length){delete misses['p03:roles'];if(!state.completed.includes('p03'))toast(activityScreen.proofNotes.p03);return;}
   for(const r of back)delete d.roles[r.id];
-  selectedRole=back[0].id;nudge('p03:roles',activityScreen.retryNotes.p03(back.length));
+  selectedRole=back[0].id;nudge('p03:roles',activityScreen.retryNotes.p03(back.map(r=>r.target)));
 }
 function placeCause(d,item,group){
   const [key,n]=item.split(':');

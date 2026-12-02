@@ -175,3 +175,10 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 | `achievement/badge-helped.webp` | 도움받아 해냈어요 | 은테 메달 위 아이 손과 고양이 발 하이파이브 |
 | `achievement/badge-done.webp` | 해냈어요(기록 전 완료) | 초록 테 메달 위 잎과 체크 |
 | `achievement/badge-open.webp` | 아직 도전 중 | 구릿빛 테 메달 위 흙에서 돋는 새싹 |
+
+## 2026-12-02 활동 마무리 그림·음성
+
+- `learning-v3/moldy-bread.webp`(640×640, P03 「처음 보는 곳」 질문): `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지), 참고 그림 `web/bg-pond.webp`. 나무 탁자 위 오래된 빵에 푸른·흰 곰팡이가 피고 그 자리가 물러진 모습(직접 열어 확인). 원본 PNG `asset-bank/activity-finish-20261202/moldy-bread.png`(Git 제외). SHA-256 앞 16자 `15e4be34d641de05`.
+- 도토 힌트 음성 2줄: ElevenLabs Creator(계정 조회 2026-12-02 `tier: creator`), Creative Flows(MCP) `eleven_v4`, 목소리 `Aria – Bright & Youthful Korean`(`O2KReOFLpoR65nz6C9Se`, 기존 도토 힌트와 같음), flow `m8tdcQaCQ7Rlkg2bgxU5`. 받아쓰기(Whisper) 두 줄 모두 일치 1.0, -16 LUFS로 정리. 자세한 값은 `docs/VOICE-FILL-20261118.json`.
+  - `audio/voices/el-hint-p01-3-v2.mp3`: P01 보기가 셋이 되어 「두 보기」를 「세 보기」로 다시 녹음(`489c4a408e61af77`). 예전 `el-hint-p01-3.mp3`은 지우지 않고 남겼다(쓰지 않음).
+  - `audio/voices/el-hint-p09-4.mp3`: P09 결과 화면 힌트 3단계 새 줄(`1651f811eace0ae6`).

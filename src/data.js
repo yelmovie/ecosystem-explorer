@@ -20,16 +20,20 @@ export const activities = [
 // x, y: where the thing sits in the pond picture itself (fractions of the picture, see .observe-scene in activity-polish.css).
 // look: what the magnifier shows. proof: the evidence said back after a right answer. retry: three steps that never give the answer.
 export const observations = [
-  { id: 'plant', name: '물가의 풀', emoji: '🌱', x: 74, y: 50, look: 'obs-plant', text: '잎 사이에서 작은 새잎이 올라왔어.', choices: ['자라면서 새잎이 생겨.', '햇빛처럼 스스로 빛나.'], correct: 0,
+  { id: 'plant', name: '물가의 풀', emoji: '🌱', x: 74, y: 50, look: 'obs-plant', text: '잎 사이에서 작은 새잎이 올라왔어.', choices: ['자라면서 새잎이 생겨.', '햇빛처럼 스스로 빛나.', '바람에 흔들리니 살아 있어.'], correct: 0,
+    why: { 1: '풀잎이 빛을 내는 모습이 보였어? 큰 그림을 다시 봐.', 2: '흔들리는 건 바람 때문이야. 풀에게서 새로 생긴 것을 찾아봐.' },
     proof: '새잎이 올라온 건 풀이 자라고 있다는 증거야.',
     retry: ['큰 그림에서 풀 한가운데를 다시 봐. 무엇이 새로 보여?', '어제는 없던 잎이 오늘 생겼다면, 풀에게 무슨 일이 일어난 걸까?', '풀은 빛을 내지 않아. 새잎이 생긴 까닭을 말하는 보기를 찾아봐.'] },
-  { id: 'water', name: '흐르는 물', emoji: '💧', x: 40, y: 62, look: 'obs-water', text: '돌 사이로 물이 흐르고, 물가에 풀이 자라고 있어.', choices: ['흐르니까 동물이야.', '생물이 살아가는 데 필요한 환경이야.'], correct: 1,
+  { id: 'water', name: '흐르는 물', emoji: '💧', x: 40, y: 62, look: 'obs-water', text: '돌 사이로 물이 흐르고, 물가에 풀이 자라고 있어.', choices: ['흐르니까 동물이야.', '생물이 살아가는 데 필요한 환경이야.', '소리가 나니까 살아 있어.'], correct: 1,
+    why: { 0: '흐르는 건 움직임일 뿐이야. 물이 자라거나 새끼를 낳는 모습이 보였어?', 2: '물소리는 물이 돌에 부딪혀서 나. 물이 자라는지 생각해 봐.' },
     proof: '물은 흐르지만 자라지 않아. 물가의 풀은 이 물이 있어야 살아.',
     retry: ['큰 그림에서 물과 물가의 풀을 함께 봐.', '물이 새잎을 내거나 자라는 모습이 보였어? 풀과 견줘 봐.', '움직인다고 모두 살아 있는 건 아니야. 물가의 풀에게 물이 어떤 것인지 생각해 봐.'] },
-  { id: 'sun', name: '햇빛', emoji: '☀️', x: 56, y: 36, look: 'obs-sun', text: '밝은 곳에서 풀잎이 빛을 받고 있어.', choices: ['식물이 양분을 만드는 데 쓰여.', '빛이 밝으니 살아 있어.'], correct: 0,
+  { id: 'sun', name: '햇빛', emoji: '☀️', x: 56, y: 36, look: 'obs-sun', text: '밝은 곳에서 풀잎이 빛을 받고 있어.', choices: ['식물이 양분을 만드는 데 쓰여.', '빛이 밝으니 살아 있어.', '햇빛이 풀을 먹고 따뜻해져.'], correct: 0,
+    why: { 1: '밝다고 살아 있는 건 아니야. 빛이 자라는 모습이 보였어?', 2: '햇빛은 무엇을 먹지 않아. 빛을 받는 풀잎이 무엇을 하는지 봐.' },
     proof: '햇빛은 자라지 않아. 풀잎은 이 빛을 받아 양분을 만들어.',
     retry: ['큰 그림에서 빛이 어디에 닿는지 봐.', '빛이 자라거나 새잎을 내는 모습이 보였어? 빛을 받는 풀잎과 견줘 봐.', '밝다고 살아 있는 건 아니야. 풀잎이 빛을 받아 무엇을 하는지 말하는 보기를 찾아봐.'] },
-  { id: 'mushroom', name: '죽은 나무의 버섯', emoji: '🍄', x: 85, y: 76, look: 'obs-mushroom', text: '죽은 나무에 버섯이 자라고, 나무는 잘게 부서지고 있어.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.'], correct: 1,
+  { id: 'mushroom', name: '죽은 나무의 버섯', emoji: '🍄', x: 85, y: 76, look: 'obs-mushroom', text: '죽은 나무에 버섯이 자라고, 나무는 잘게 부서지고 있어.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.', '나무의 한 부분이라 생물이 아니야.'], correct: 1,
+    why: { 0: '풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 죽은 나무를 다시 살펴봐.', 2: '버섯은 나무 위에서 따로 자라났어. 버섯이 없는 곳의 나무와 견줘 봐.' },
     proof: '버섯은 움직이지 않아도 자라. 버섯이 자란 곳의 죽은 나무는 잘게 부서지고 있었지.',
     // A wrong pick points back to what was seen: the grass and the mushroom, neither of which moves.
     retry: ['풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 죽은 나무를 다시 살펴봐.', '풀도 움직이지 않았어. 그래도 풀에게서 무엇을 찾았는지 떠올려 봐.', '큰 그림에서 버섯 아래의 나무를 봐. 버섯이 없는 곳과 무엇이 달라?'] },
@@ -39,6 +43,11 @@ export const specimens = [
   { id: 'mushroom', name: '버섯', emoji: '🍄', type: 'living' }, { id: 'water', name: '물', emoji: '💧', type: 'nonliving' },
   { id: 'sun', name: '햇빛', emoji: '☀️', type: 'nonliving' }, { id: 'soil', name: '흙', emoji: '⛰️', type: 'nonliving' },
 ];
+// P03 +1: the same three roles in a new place (2022 교과서: 곰팡이·세균·버섯 = 분해자). why: the first hint for each wrong pick.
+export const roleTransfer = { answer: 'decomposer', text: '오래된 빵에 곰팡이가 피었고, 곰팡이가 핀 곳은 물러져 부서지고 있어.',
+  why: { producer: '곰팡이에 푸른 잎이 있어? 햇빛을 받아 양분을 만드는 모습이 보였는지 떠올려 봐.', consumer: '곰팡이가 무엇을 잡아먹는 모습이 보였어? 곰팡이가 붙은 빵이 어떻게 됐는지 봐.' },
+  hint: '앞에서 본 버섯 카드와 견줘 봐. 버섯이 자란 죽은 나무는 어떻게 됐었지?', last: '곰팡이도 버섯처럼 죽은 것이나 오래된 음식에 붙어 자라. 버섯은 어느 역할이었지?',
+  success: '곰팡이는 빵을 분해하며 양분을 얻어. 버섯처럼 분해자야.' };
 export const seawaterFeedback = {
   retry: '지금 나누는 것은 바닷물 자체야. 그 안에 사는 생물과 구분해 봐.',
   hint: '앞에서 분류한 물 카드와 비교해. 바닷물 자체와 그 안에 사는 생물을 구분해서 생각해 봐.',

@@ -731,18 +731,19 @@
    "voiceName": "Aria – Bright & Youthful Korean",
    "model": "eleven_v4",
    "provider": "ElevenLabs Creative Flows (MCP)",
-   "flowId": "kbDW64zf697jucpF6QvD",
-   "generationId": "BPbvjWMGIhWdXEfWWtdy",
-   "text": "돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 두 보기와 비교해.",
-   "prompt": "[cheerful] 돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 두 보기와 비교해.",
-   "asr": "돋보기를 누르고 설명을 다시 읽어봐. 그림에서 확인한 특징을 두 보기와 비교해.",
+   "flowId": "m8tdcQaCQ7Rlkg2bgxU5",
+   "generationId": "4qcVjyjvqlRFDEj2LMe8",
+   "text": "돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 세 보기와 비교해.",
+   "prompt": "[cheerful] 돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 세 보기와 비교해.",
+   "asr": "돋보기를 누르고 설명을 다시 읽어봐. 그림에서 확인한 특징을 세보기와 비교해.",
    "match": 1.0,
    "end": 1.0,
-   "lufs": -16.71,
-   "peakDbtp": -1.84,
-   "duration": 6.71,
-   "sha256": "debd60cf0f29f9bcd82863d37a2f793eac81ab963c0d16808e4e78588d58e1f4",
-   "file": "assets/audio/voices/el-hint-p01-3.mp3"
+   "lufs": -16.66,
+   "peakDbtp": -1.87,
+   "duration": 6.64,
+   "sha256": "489c4a408e61af7744f6a78b8791daee78b5e21c364f8b59b33cc43708f71a98",
+   "file": "assets/audio/voices/el-hint-p01-3-v2.mp3",
+   "createdAt": "2026-12-02"
   },
   {
    "key": "hint-p02-2",
@@ -2085,6 +2086,27 @@
    "duration": 4.31,
    "sha256": "3d2699e2fa990dacabff8076d9deb11ed72c67c978d4f91f4dda7cf066a27eeb",
    "file": "assets/audio/voices/el-villain-5-5.mp3"
+  },
+  {
+   "key": "hint-p09-4",
+   "speaker": "도토",
+   "voiceId": "O2KReOFLpoR65nz6C9Se",
+   "voiceName": "Aria – Bright & Youthful Korean",
+   "model": "eleven_v4",
+   "provider": "ElevenLabs Creative Flows (MCP)",
+   "flowId": "m8tdcQaCQ7Rlkg2bgxU5",
+   "generationId": "fn7BBrnrIDh8S6ZUvaNV",
+   "text": "막대 오른쪽 글자를 읽어 봐. 「돌봄 필요」가 적힌 줄을 고르고, 그런 줄이 없으면 맨 아래 보기를 골라.",
+   "prompt": "[cheerful] 막대 오른쪽 글자를 읽어 봐. 돌봄 필요가 적힌 줄을 고르고, 그런 줄이 없으면 맨 아래 보기를 골라.",
+   "asr": "막대 오른쪽 글자를 읽어봐. 돌봄 필요가 적힌 줄을 고르고 그런 줄이 없으면 맨 아래 보기를 골라.",
+   "match": 1.0,
+   "end": 1.0,
+   "lufs": -16.81,
+   "peakDbtp": -1.89,
+   "duration": 7.92,
+   "sha256": "1651f811eace0ae638eca75babfd2642e059cdcad5bb0add94a668e14471f66b",
+   "file": "assets/audio/voices/el-hint-p09-4.mp3",
+   "createdAt": "2026-12-02"
   }
  ]
 }

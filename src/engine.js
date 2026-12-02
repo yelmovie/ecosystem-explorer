@@ -7,7 +7,7 @@ export function initialState() {
   // music 30 = the old fixed level, effects 100 = the level before it became adjustable).
   // `muted` now only means "all off"; it stays in the save so records and builds from before the split still read correctly.
   return { version: 1, mapRepairs: [], mapHits: {}, evidence: {}, achievement: {}, completed: [], unlocked: false, muted: false, music: true, sfx: true, voice: true, musicVolume: 30, sfxVolume: 100, reduced: false, last: 'map', drafts: {
-    p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {} },
+    p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {}, transfer: '' },
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
     p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
     p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], ran: false, reason: '', history: [], need: '' },
@@ -73,6 +73,7 @@ export function restoreState(raw) {
   if(!['pollution','habitat'].includes(base.drafts.p07.impact))base.drafts.p07.impact='';
   base.drafts.p09.history=base.drafts.p09.history.slice(-3).filter(x=>{try{const ids=JSON.parse(x);return Array.isArray(ids)&&ids.length<=3&&ids.every(id=>strategies.some(s=>s.id===id));}catch{return false;}});
   if(!['water','habitat','forest','none'].includes(base.drafts.p09.need))base.drafts.p09.need='';
+  if(base.drafts.p03.transfer!=='decomposer')base.drafts.p03.transfer='';
   base.drafts.p07.row = Math.max(0, Math.min(1, Math.floor(base.drafts.p07.row)));
   base.drafts.p07.solved=[...new Set(base.drafts.p07.solved.filter(x=>['0','1'].includes(x)))];
   base.drafts.p07.picks=Object.fromEntries(Object.entries(base.drafts.p07.picks).filter(([k,v])=>['action','change','impact'].includes(k)&&[0,1].includes(v)));

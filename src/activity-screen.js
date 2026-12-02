@@ -1,4 +1,4 @@
-import { activities, chapters, observations, specimens, seawaterFeedback, roles, organisms, foodEdges, strategies, practiceActions } from './data.js';
+import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, organisms, foodEdges, strategies, practiceActions } from './data.js';
 import { evidenceCount, recovery, reachable, strategyCost } from './engine.js';
 import { experimentView, finalView, causeView, compareView, timeView, strategyView } from './experiences.js';
 import { renderMetrics as metrics } from './metrics.js';
@@ -110,7 +110,9 @@ export function createActivityView(context) {
     return `<div class="role-tray">${roles.filter(r=>!d.roles[r.id]).map(card).join('')||''}</div>\
 <div class="role-zones">${roles.map(r=>`<section class="role-zone" data-drop="role" data-group="${r.id}">${btn(`<b>${r.name}</b><small>${{producer:'스스로 양분을 만들어.',consumer:'다른 생물을 먹어.',
     decomposer:'죽은 생물을 분해해.'}[r.id]}</small>`,'role-place',r.id,'zone-label role-stamp',
-    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 ${r.name}에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>${completedFooter('p03',roles.every(r=>d.roles[r.id]),'역할 확인하기')}`;
+    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 ${r.name}에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>${roles.every(r=>d.roles[r.id]===r.id)?`<div class="transfer role-transfer"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" decoding="async" draggable="false">\
+<div><p><b>처음 보는 곳</b> ${roleTransfer.text} 곰팡이는 어떤 역할일까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${roleTransfer.success}</p>`:''}</div>\
+${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',roles.every(r=>d.roles[r.id]===r.id)&&!!d.transfer,'역할 확인하기')}`;
   }
   function renderExperiment(){return experimentView(context.state.drafts.p04,{btn,choice,icon,tag,metrics,completedFooter});}
 

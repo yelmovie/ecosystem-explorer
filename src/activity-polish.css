@@ -87,3 +87,10 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .observation-layou
 /* A long note wraps inside the guide line instead of reaching the corner buttons. */
 html body #app .stage-page .mission-guide.has-note:not(#_){max-width:min(calc(100% - 300px),920px)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-status:not(#_){position:static;order:3;padding:0;background:none}
+/* P03 +1 (2026-12-02): the new-place question sits under the three boxes, like the P02 seawater one. */
+html body #app.activity-shell .stage-page [data-stage="p03"]:has(>.role-tray:empty):has(>.role-transfer):not(#_){grid-template-rows:minmax(0,1fr) auto auto}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .role-transfer:not(#_){display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:#fffdf4f2}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .role-transfer>div:not(#_){flex:1;min-width:0}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .role-transfer p:not(#_){margin:0;font-size:var(--support-size);line-height:1.45;word-break:keep-all}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .role-transfer p b:not(#_){display:inline-block;margin-right:6px;padding:1px 9px;border-radius:999px;background:#17382d;color:#fff;font-size:14px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .role-transfer .choice:not(#_){flex:0 0 auto;min-width:96px;min-height:48px}

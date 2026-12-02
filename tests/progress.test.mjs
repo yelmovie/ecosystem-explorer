@@ -9,7 +9,7 @@ test('automatic recording keeps the required learning evidence for every activit
   for(const id of Object.keys(d))assert.equal(readyToRecord(id,d[id]),false,id);
   d.p01.found=['plant','water','sun','mushroom'];
   d.p02.groups=Object.fromEntries(specimens.map(s=>[s.id,s.type]));d.p02.transfer='nonliving';
-  d.p03.roles=Object.fromEntries(roles.map(r=>[r.id,r.id]));
+  d.p03.roles=Object.fromEntries(roles.map(r=>[r.id,r.id]));d.p03.transfer='decomposer';
   Object.assign(d.p04,{ran:true,step:2,restored:true,answer:'leaves'});
   d.p05.edges=[...foodEdges];
   Object.assign(d.p06,{tested:['grasshopper','frog'],answer:'paths',removed:''});
@@ -77,5 +77,17 @@ test('the 「n/m」 chip counts the steps a draft has done and never goes past t
   assert.deepEqual(activityProgress('p10', fresh.p10), [1, 4]);
   const { readFileSync } = await import('node:fs');
   const done = JSON.parse(readFileSync(new URL('./fixtures/completed-save-v1.json', import.meta.url), 'utf8')).drafts;
-  for (const id of ['p01', 'p02', 'p03', 'p05', 'p07', 'p08']) { const [n, m] = activityProgress(id, done[id]); assert.equal(n, m, id); }
+  for (const id of ['p01', 'p02', 'p05', 'p07', 'p08']) { const [n, m] = activityProgress(id, done[id]); assert.equal(n, m, id); }
+  // An old finished P03 has no new-place answer: one step short in the draft, shown full on screen because it is finished (activity-screen.js).
+  assert.deepEqual(activityProgress('p03', { ...done.p03, transfer: '' }), [3, 4]);
+});
+
+// 2026-12-02: P03 ends with a new place (mould on old bread); an old save that has only the three cards stays open.
+test('P03 needs the new-place answer, and an unknown answer from a save is dropped', async () => {
+  const { restoreState } = await import('../src/engine.js');
+  const roles3 = { producer:'producer', consumer:'consumer', decomposer:'decomposer' };
+  assert.equal(readyToRecord('p03', { roles: roles3, transfer: '' }), false);
+  assert.equal(readyToRecord('p03', { roles: roles3, transfer: 'decomposer' }), true);
+  assert.equal(restoreState({ version:1, drafts:{ p03:{ roles: roles3, transfer:'consumer' } } }).drafts.p03.transfer, '');
+  assert.equal(restoreState({ version:1, completed:['p01','p02','p03'], evidence:{ p03:{ roles: roles3 } } }).completed.includes('p03'), true, 'a finished P03 stays finished');
 });

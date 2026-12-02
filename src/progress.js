@@ -7,7 +7,7 @@ export function readyToRecord(id, d) {
   switch (id) {
     case 'p01': return d.found.length === 4;
     case 'p02': return specimens.every(s => d.groups[s.id] === s.type) && d.transfer === 'nonliving';
-    case 'p03': return roles.every(r => d.roles[r.id] === r.id);
+    case 'p03': return roles.every(r => d.roles[r.id] === r.id) && d.transfer === 'decomposer';
     case 'p04': return d.ran && d.restored && d.step === 2 && d.answer === roles.find(r => r.id === d.removed)?.prediction;
     case 'p05': return foodEdges.every(e => d.edges.includes(e));
     case 'p06': return ['grasshopper', 'frog'].every(id => d.tested.includes(id)) && d.answer === 'paths';
@@ -26,7 +26,7 @@ export function activityProgress(id, d) {
   switch (id) {
     case 'p01': return [d.found.length, 4];
     case 'p02': return n([...specimens.map(s => !!d.groups[s.id]), d.transfer === 'nonliving']);
-    case 'p03': return n(roles.map(r => !!d.roles[r.id]));
+    case 'p03': return n([...roles.map(r => !!d.roles[r.id]), d.transfer === 'decomposer']);
     case 'p04': return n([!!d.prediction, d.ran, !!d.answer, d.restored && d.step === 2]);
     case 'p05': return n(foodEdges.map(e => d.edges.includes(e)));
     case 'p06': return n([d.tested.includes('grasshopper'), d.tested.includes('frog'), d.answer === 'paths']);

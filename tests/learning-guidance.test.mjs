@@ -62,7 +62,7 @@ test('deep hints follow the available observation tool and keep both conclusions
   const { drafts } = initialState();
   assert.match(activityHint('p01',drafts.p01,{},2),/살펴보지 않은 돋보기 표시/);
   drafts.p01.current = 'mushroom';
-  assert.match(activityHint('p01',drafts.p01,{},2),/두 보기.*비교/);
+  assert.match(activityHint('p01',drafts.p01,{},2),/세 보기.*비교/);
   assert.doesNotMatch(activityHint('p01',drafts.p01,{},2),/버섯|정답/);
   assert.match(activityHint('p04',drafts.p04,{},2),/없앨 역할.*예상 보기/);
   Object.assign(drafts.p04,{ ran:true,step:2 });

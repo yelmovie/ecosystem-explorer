@@ -30,7 +30,7 @@
 .map-screen .place-node .place-badge { position: absolute; right: -8%; top: -8%; width: 40%; height: auto; filter: drop-shadow(0 2px 2px #14261a77); pointer-events: none; }
 .map-screen .place-node .place-name {
   position: absolute; left: 50%; top: 88%; translate: -50% 0; display: grid; place-items: center; width: max-content; min-width: 150%; padding: 6px 30px 12px;
-  background: url('../assets/map-web/ribbon.webp') center / 100% 100% no-repeat; color: #3f2a12; font-size: 17px; font-weight: 850; line-height: 1.2; white-space: nowrap;
+  background: url('../assets/map-web/ribbon.webp') center / 100% 100% no-repeat; color: #3f2a12; font-size: 18px; font-weight: 850; line-height: 1.2; white-space: nowrap;
   filter: drop-shadow(0 3px 2px #14261a55); transition: opacity .2s ease; pointer-events: none;
 }
 .map-screen .place-node.is-locked .place-medal { filter: grayscale(.92) brightness(.78) drop-shadow(0 4px 3px #14261a88); }

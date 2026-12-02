@@ -31,7 +31,7 @@ export const foodEvidence = {
 };
 
 export const hints = {
-  p01: ['풍경의 돋보기 네 곳을 눌러 특징을 관찰해.', '움직이는지만 보지 말고 자라는지 생각해 봐.', '돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 두 보기와 비교해.'],
+  p01: ['풍경의 돋보기 네 곳을 눌러 특징을 관찰해.', '움직이는지만 보지 말고 자라는지 생각해 봐.', '돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 세 보기와 비교해.'],
   p02: ['선택된 카드를 읽고 생물·비생물 상자를 눌러. 끌어 놓아도 돼.', '카드가 스스로 자라고 살아가는지 생각해 봐.', '옮길 카드를 다시 눌러. 카드의 특징을 두 상자의 분류 기준과 비교해 봐.'],
   p03: ['선택된 관찰 카드를 읽고 맞는 역할을 눌러 줘. 끌어 놓아도 돼.', '카드의 문장에서 양분을 어디서 어떻게 얻는지 찾아봐.', '관찰 카드를 다시 눌러. 양분을 얻는 방법을 세 상자의 역할 설명과 비교해 봐.'],
   p04: ['없앨 역할을 고른 뒤 예상을 누르면 실험이 시작돼.', '역할을 뺀 뒤 어떤 막대가 달라졌는지 살펴봐.', '짙은 세로선(처음 상태)과 지금 막대를 비교해. 달라진 항목을 보기에서 찾아봐.'],
@@ -67,6 +67,7 @@ export function activityHint(id, d, context = {}, level = 0) {
   if (level === 2) {
     if (id === 'p01' && (!d.current || d.found.includes(d.current))) return '아직 살펴보지 않은 돋보기 표시를 눌러. 무엇이 보이는지 자세히 봐.';
     if (id === 'p02' && guidance.selector?.includes('transfer')) return seawaterFeedback.hint;
+    if (id === 'p09' && (context.strategyReflect ?? d.ran) && !needRight(d)) return '막대 오른쪽 글자를 읽어 봐. 「돌봄 필요」가 적힌 줄을 고르고, 그런 줄이 없으면 맨 아래 보기를 골라.';
     if (id === 'p09' && !(context.strategyReflect ?? d.ran)) return d.selected.length
       ? '작전 실행을 눌러. 결과의 막대를 보고 다음에 다시 비교할 항목을 골라 봐.'
       : '대책 카드를 눌러. 카드마다 바꾸려는 것과 남은 자원을 비교해 봐.';
@@ -108,6 +109,7 @@ export function activityGuidance(id, d, context = {}) {
     }
     case 'p03': {
       const selected = context.selectedRole || roles.find(role => !d.roles[role.id])?.id;
+      if (!selected && roles.every(role => d.roles[role.id]===role.id)) return options('처음 보는 곳의 곰팡이는 어떤 역할일까? 골라 봐.','[data-action="role-transfer"]');
       return selected
         ? options(`${roles.find(role => role.id===selected).target}에게 맞는 역할 도장을 골라.`,'[data-action="role-place"]')
         : options('다시 살펴볼 카드를 골라 봐.','[data-action="role-pick"]');
@@ -178,22 +180,35 @@ export function nextCue(id, d, context) {
 
 // Wrong tries, in three steps: 1 where to look again, 2 a clue to compare, 3 half of it worked together.
 // None of them names the answer. A function takes what the try showed (a count, a role, the draft).
+// Wrong tries, in three steps. The first step answers the pick itself (which box, which card, which choice);
+// the next two step up by count: a clue to compare, then half of it worked together. None of them names the answer.
+const placeNames = { water: '물 상태', habitat: '서식처', forest: '숲 상태' };
 export const retryNotes = {
-  p02: n => [`${n}장이 기준과 달라서 돌아왔어. 돌아온 카드를 다시 살펴봐.`, '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
-  p03: n => [`${n}장이 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 잡아먹는 생물은 하나뿐이야. 그 카드부터 자리를 찾아 주자.'],
-  p04: role => ['모형 그림에서 처음과 달라진 곳을 찾아봐.', '짙은 세로선(처음)보다 길어지거나 짧아진 막대는 어느 것이야?',
+  p02: (back, inLiving) => [`돌아온 카드 ${back.length}장 가운데 생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 왔어. 놓았던 상자의 기준과 다시 견줘 봐.`,
+    '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
+  p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 잡아먹는 생물은 하나뿐이야. 그 카드부터 자리를 찾아 주자.'],
+  p04: (role, pick) => [({
+      producer: { plants: '풀은 늘었어? 모형 그림에서 풀이 어떻게 됐는지 봐.', leaves: '쌓인 낙엽 막대는 처음과 같아. 달라진 두 막대를 찾아봐.' },
+      consumer: { food: '먹이가 줄었는지 볼 동물이 남아 있어? 풀이 어떻게 됐는지 봐.', leaves: '쌓인 낙엽 막대는 처음과 같아. 길어진 막대를 찾아봐.' },
+      decomposer: { food: '풀과 동물 막대는 처음과 같아. 달라진 막대를 찾아봐.', plants: '풀 막대는 처음과 같아. 바닥에 무엇이 늘었는지 봐.' },
+    }[role] || {})[pick] || '모형 그림에서 처음과 달라진 곳을 찾아봐.', '짙은 세로선(처음)보다 길어지거나 짧아진 막대는 어느 것이야?',
     { producer: '풀이 사라진 뒤 동물이 어떻게 됐는지 봐. 동물은 무엇을 먹고 살지?', consumer: '동물이 사라진 뒤 풀이 어떻게 됐는지 봐. 풀을 먹던 것은 누구였지?', decomposer: '풀과 동물은 그대로야. 바닥에 무엇이 늘었는지 봐.' }[role]],
-  p05: ['화살표는 먹히는 생물에서 먹는 생물 쪽으로 가. 먹히는 생물부터 다시 골라 봐.', '먹이 수첩을 열어 방금 고른 두 생물의 기록을 견줘 봐. 누가 누구를 먹는다고 적혀 있어?'],
-  p06: ['A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.', 'B에서 메뚜기를 빼도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 길이 있는지를 말하는 보기를 봐.'],
-  p07: (n, keys) => [`세 칸 가운데 ${n}칸이 단서와 맞아. 단서를 다시 읽고 바꿔 봐.`, keys, '첫 칸은 함께 놓았어. 이 행동 때문에 무엇이 달라졌는지 단서에서 찾아봐.'],
-  p08: ['두 대책 카드를 다시 눌러 배수구 아래의 물을 견줘 봐.', '대책 없이 지낸 물가의 「변화 후」에서 물 색과 쓰레기는 어떻게 됐어?', '대책 없이 지낸 쪽은 저절로 나아지지 않았어. 나아진 쪽에서는 무엇을 했는지 떠올려 봐.'],
-  p09: ids => { const needs = careNeeds(ids), names = { water: '물 상태', habitat: '서식처', forest: '숲 상태' };
-    return ['막대 세 줄의 길이를 견줘 봐.', '막대 오른쪽에 적힌 말을 읽어 봐. 「돌봄 필요」가 적힌 줄이 있어?',
-      needs.length ? `가장 짧은 막대는 「${names[needs.at(-1)]}」 줄이야. 그 줄에 적힌 말을 읽어 봐.` : '세 줄 모두 「개선 중」이거나 「좋아짐」이야. 그러면 어떤 보기가 맞을까?']; },
+  // reversed: the two do eat each other, the other way round; otherwise they are not linked at all.
+  p05: reversed => [reversed ? '반대 방향이야. 둘 가운데 누가 누구를 먹는지 떠올려 봐.' : '이 둘은 먹고 먹히는 사이가 아니야. 먹히는 생물부터 다시 골라 봐.',
+    '먹이 수첩을 열어 방금 고른 두 생물의 기록을 견줘 봐. 누가 누구를 먹는다고 적혀 있어?'],
+  p06: pick => [{ always: '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 먹이 길을 봐.', kept: '두 번 모두 A와 B에서 같은 생물을 뺐어. 뺀 생물에 × 표시가 두 그물 모두에 있지? 뱀까지 가는 선을 따라가 봐.' }[pick] || 'A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.',
+    'B에서 메뚜기를 빼도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', '남은 길이 있는지를 말하는 보기를 봐.'],
+  p07: (wrong, keys) => [`「${wrong.join('」·「')}」 칸이 단서와 맞지 않아. 그 칸의 카드를 단서와 다시 견줘 봐.`, keys, '첫 칸은 함께 놓았어. 이 행동 때문에 무엇이 달라졌는지 단서에서 찾아봐.'],
+  p08: pick => [{ automatic: '모든 물가가 저절로 똑같이 회복될까? 두 물가의 「변화 후」를 견줘 봐.', clear: '대책 없이 지낸 물가의 「변화 후」를 다시 봐. 물 색이 어땠어?' }[pick] || '두 대책 카드를 다시 눌러 배수구 아래의 물을 견줘 봐.',
+    '대책 없이 지낸 물가의 「변화 후」에서 물 색과 쓰레기는 어떻게 됐어?', '대책 없이 지낸 쪽은 저절로 나아지지 않았어. 나아진 쪽에서는 무엇을 했는지 떠올려 봐.'],
+  p09: (ids, pick) => { const needs = careNeeds(ids);
+    return [pick === 'none' ? '세 줄 가운데 「돌봄 필요」가 적힌 줄이 정말 없어? 막대 오른쪽 말을 읽어 봐.' : `「${placeNames[pick]}」 줄 오른쪽에 적힌 말을 읽어 봐. 아직 돌봄이 필요하다고 적혀 있어?`,
+      '막대 오른쪽에 적힌 말을 읽어 봐. 「돌봄 필요」가 적힌 줄이 있어?',
+      needs.length ? `가장 짧은 막대는 「${placeNames[needs.at(-1)]}」 줄이야. 그 줄에 적힌 말을 읽어 봐.` : '세 줄 모두 「개선 중」이거나 「좋아짐」이야. 그러면 어떤 보기가 맞을까?']; },
 };
 // Said back after a right answer: the evidence the student just saw.
 export const proofNotes = {
   p02: '생물은 스스로 자라고 살아가. 물·햇빛·흙은 자라지 않지만 생물이 살아가는 데 꼭 필요해.',
-  p03: '풀은 햇빛을 받아 자라고, 개구리는 메뚜기를 잡아먹고, 버섯은 죽은 나무에 붙어 자랐지.',
+  p03: '풀은 햇빛을 받아 자라고, 개구리는 메뚜기를 잡아먹고, 버섯은 죽은 나무에 붙어 자랐지. 이번에는 처음 보는 곳에서 찾아보자.',
   p08: '대책 없이 지낸 물가는 더 흐려졌고, 오염원을 줄이고 서식처를 지킨 물가는 맑아지고 풀이 자랐지.',
 };
