@@ -122,3 +122,5 @@
 - I1 보기 묶음이 함께 빛남, A8 무작위로 눌러도 끝남, C9 인증서 작은 글자 대비: 120점 문서대로 사용자 결정 줄.
 - D3 이야기 영상 용량, I5 한 화면 용어 셋, E2·E6·F15 구조 정리: 영상·스테이지 구조·코드 구조를 바꾸는 일이라 범위 밖.
 - 실물: 실제 태블릿 터치, 스피커로 듣기, 교사 수업 검수, 40분 수업, 저사양 태블릿.
+
+검증과 배포(2026-12-02): `npm run check`·`npm test` 104 통과·빌드. 소스와 빌드 결과물(dist) 각각 맞는 길 3크기·틀린 길·저장 세 가지·재입장·연타 PASS(`.tmp/activity-polish-20261201/verify-1202*.log`), 지도 눌림 검사 4크기×3저장 0건. `main` 빨리감기 `27f03a7..1e02207` 푸시 → Worker 버전 `b9e9ffa4-2dbd-4581-8717-1d479d8fd22d`(배포 커밋 `1e02207`). 운영 해시 일치: 루트 index, `app.js` `ce7e2c01ec3e7a6f`, `data.js` `d6f354493c4d2302`, `learning.js` `0af0ca716edc991c`, `experiences.js` `4aaa407587bca76c`, `activity-screen.js` `d36e0be2987098a5`, `voice-lines.js` `619727b833f492e9`, `map-web.css` `2ece4a0ce3186254`, `moldy-bread.webp` `15e4be34d641de05`, 새 음성 2개, `sw.js` `fe72b5330197a683`. 운영에서 한 바퀴·틀린 길 PASS. 곰팡이 그림 내장 임시 원본은 화면 확인 뒤 지웠다.
