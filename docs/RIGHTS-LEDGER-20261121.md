@@ -27,7 +27,7 @@
 | **IMG-10** `map-encounters/hero-redraw.png`, `ally-redraw.png`, `villain-redraw.png` | Codex 기본 이미지 도구로 지도 전투 자세를 새로 그림 | 2026-11-14, 커밋 `f1aa078`. 공통 프롬프트와 생성본 `_scratch/redraw-12-15-20261114/README.md`, `generated/14.png` | 기록 없음 | `_scratch/redraw-12-15-20261114/README.md`, `_scratch/map-redraw-20261114/README.md` | 확인됨 |
 | **IMG-11** `map-encounters/hero.png`, `ally.png`(둘 다 앱 미사용) | IMG-05의 `moa-walk-v4.webp`, `doto-walk-v4.webp` 한 칸을 잘라 기울이고 늘려 만든 6칸 시트(코드 변형, 새 그림 아님) | 2026-11-14, 커밋 `1ae03aa`. `_scratch/map-encounters-12-16/pack.swift` | 기록 없음. 재료가 IMG-05라 그 조건을 따른다 | `_scratch/map-encounters-12-16/pack.swift` | 확인됨 |
 | **IMG-12** `map-encounters/villain-left.png`(앱 미사용) | 시안 작업 파일 `_scratch/villain-concepts-20261114/map-mockup-work/cutouts-12-16.png`에서 잘라 냄. 같은 폴더의 `prompts-v2.md`는 악당 시안을 「Codex 기본 이미지 도구」로 만들었다고 적음. 잘라 낸 작업 파일 자체의 생성 기록은 못 찾음 | 2026-11-14, 커밋 `1ae03aa`. `_scratch/map-encounters-12-16/pack.swift`, `_scratch/villain-concepts-20261114/prompts-v2.md`(14번 프롬프트 28행) | 기록 없음 | `_shared/MAP-VILLAINS-HANDOFF-20261114.md`, `_scratch/villain-concepts-20261114/prompts-v2.md` | 확인됨(사용자 확인) |
-| **IMG-13** `favicon.svg` | 기록 없음. 파일은 사각형 하나와 잎 모양 path 하나로 된 SVG 코드다. 외부 파일을 부르지 않는다 | 기록 없음. 저장소 추가 2026-10-28(커밋 `70fcc94`) | 기록 없음 | `favicon.svg` | 출처 미확인 |
+| **IMG-13** `favicon.svg` | 이 프로젝트에서 코드로 직접 작성. 사각형 1개(`rect`)와 잎 모양 경로 1개(`path`)로 된 SVG이고, 외부 파일·글꼴·라이브러리를 부르지 않는다 | 2026-10-28 프로젝트 첫 커밋 `70fcc94`(yelmovie)에서 추가된 뒤 바뀐 적 없음(`git log --follow favicon.svg`) | 자체 작성 코드. 외부 라이선스 의존 없음 | `favicon.svg` 원문, 커밋 `70fcc94` | 확인됨(2026-12-06) |
 
 ## 영상 (2줄 · 21파일)
 
@@ -80,10 +80,10 @@
 
 ## 집계
 
-확인됨 27 · 근거 약함 4 · 출처 미확인 1 (총 32줄: 2026-11-22 점검에서 VID-03·VOX-06 포함해 다시 셈) — 2026-11-21 3-2a 보강 뒤. 보강 전: 확인됨 12 · 근거 약함 17 · 출처 미확인 1
+확인됨 28 · 근거 약함 4 · 출처 미확인 0 (2026-12-06 IMG-13 확인. 그 전: 확인됨 27 · 근거 약함 4 · 출처 미확인 1. 총 32줄: 2026-11-22 점검에서 VID-03·VOX-06 포함해 다시 셈) — 2026-11-21 3-2a 보강 뒤. 보강 전: 확인됨 12 · 근거 약함 17 · 출처 미확인 1
 
-- 그림 13줄: 확인됨 12, 출처 미확인 1(IMG-13). 2026-11-21 3-2a 보강으로 IMG-01~12가 확인됨이 됐다(위 「3-2a 보강」). 요금제 화면 캡처는 아래 「사용자가 줘야 하는 자료」에 남는다.
-- 남은 열린 줄: IMG-13 `favicon.svg`(출처 미확인), VID-02 `map-finale.mp4`, VOX-02, VOX-03, FNT-02(근거 약함). 이야기 영상(VID-03)에 임시 장면은 없다.
+- 그림 13줄: 모두 확인됨(2026-12-06 IMG-13 확인, 요금제·약관 캡처 연결). 그 전: 확인됨 12, 출처 미확인 1(IMG-13). 2026-11-21 3-2a 보강으로 IMG-01~12가 확인됨이 됐다(위 「3-2a 보강」). 요금제·약관 캡처는 2026-12-06에 채웠다(맨 아래 절).
+- 남은 열린 줄: VID-02 `map-finale.mp4`, VOX-02, VOX-03, FNT-02(근거 약함). 이야기 영상(VID-03)에 임시 장면은 없다.
 - 배포본에 들어 있지만 앱이 부르지 않는 파일: `web/moa-sheet`, `moa-title`, `moa-explorer-v3`, `doto-explorer-v3`, `moa-dialogue`, `doto-dialogue`, `og/og-image.jpg`, `map-encounters/hero.png`, `ally.png`, `villain-left.png`, `fonts/NanumSquareNeoTTF-dEb.woff2`, 옛 목소리 7개(`summary-1~5`, `ending`, `hint-p10`), `npc-welcome.m4a`. 배포본에서 빼면 조건을 확인해야 할 줄이 줄어든다.
 
 ## 사용자가 줘야 하는 자료
@@ -173,3 +173,21 @@
 |---|---|---|---|---|---|
 | **IMG-18** `learning-v3/moldy-bread.webp`(640×640, 69KB) | `gpt-imagegen` 스킬(Codex 이미지 도구, GPT 이미지). 참고 그림 `web/bg-pond.webp` | 2026-12-02, 프롬프트 `.tmp/activity-polish-20261201/gen/queue2.sh`, 원본 `asset-bank/activity-finish-20261202/` | IMG-14~17과 같음 | `assets/CREDITS.md` 「2026-12-02」, sha256 앞 16자 `15e4be34d641de05` | 확인 |
 | **VOX-07** `audio/voices/el-hint-p01-3-v2.mp3`·`el-hint-p09-4.mp3` | ElevenLabs Creator, Creative Flows(MCP) `eleven_v4`, 도토 목소리 `O2KReOFLpoR65nz6C9Se` | 2026-12-02, flow `m8tdcQaCQ7Rlkg2bgxU5`, 받아쓰기 기록 `docs/VOICE-FILL-20261118.json` | VOX-01과 같음(유료 요금제, 상업 이용) | `docs/VOICE-FILL-20261118.json` | 확인 |
+
+## 2026-12-06 요금제·약관 캡처 연결
+
+2026-12-06 아침에 사용자의 크롬(로그인 상태)에서 화면만 열어 캡처했다. 설정은 바꾸지 않았고, 이름·이메일·계정명은 보이지 않게 잘랐다. 저장소가 공개라서 결제일·크레딧·다운로드 수는 가린 사본만 넣었고, PNG 부가 정보(날짜·XMP)도 지웠다. 가리지 않은 원본은 깃 밖 `_shared/ai-plan-evidence-20261206/`에만 있다.
+
+| 파일(`docs/rights-evidence/`) | 보이는 내용 | 연결한 줄 |
+|---|---|---|
+| `chatgpt-plan-pro-20261206.png` | ChatGPT 플랜: Pro(Codex 이미지 도구 포함 계정) | IMG-01~12, VID-01(그림 재료), VID-02, VID-03(장면 그림) |
+| `openai-terms-header-20261206.png` | OpenAI 이용약관(한국어, ROW) 발효일 2026-01-01. https://openai.com/ko-KR/policies/row-terms-of-use/ | 같은 그림 줄 |
+| `openai-terms-output-ownership-20261206.png` | 「콘텐츠의 소유권」: 사용자가 출력을 소유하고, OpenAI가 출력의 권리·소유권·이익을 사용자에게 양도한다. 「콘텐츠 유사성」 단서(다른 사용자의 비슷한 출력에는 양도가 미치지 않음) | 같은 그림 줄 |
+| `elevenlabs-plan-creator-20261206-masked.png` | ElevenLabs 「현재 Creator 요금제를 사용 중」(크레딧·갱신일 가림) | VOX-01, 12-02 도토 힌트 2줄 |
+| `suno-plan-premier-20261206-masked.png` | Suno Current plan: Premier(연간). 유료 요금제 「Commercial use rights」(결제일·크레딧 가림) | MUS-01 |
+| `google-ai-pro-plan-20261206.png` | Google One 현재 요금제: Google AI Pro(주 계정, 공개 가격만 보임) | VID-03(제미나이·Flow 영상) |
+
+- 한계: 캡처는 2026-12-06 시점의 요금제다. 그림을 만든 시점(2026-10-28~12-02)의 요금제는 사용자 확인(2026-11-21 「전부 유료」)으로 보완한다. 영상을 만든 보조 구글 계정 1의 요금제 화면은 없고 사용자 확인만 있다.
+- 위 「사용자가 줘야 하는 자료」 중 「Codex·ChatGPT 이미지 도구의 요금제 화면과 이용 약관 캡처」와 「ElevenLabs Creator, Suno Premier 요금제 화면 캡처」가 채워졌고, `favicon.svg` 확인도 끝났다(IMG-13).
+- 아직 남은 것: VOX-02 당시 Starter 요금제 화면, VOX-03 Higgsfield 조건(앱 미사용 파일), VID-02 작업 파일, FNT-02 CREDITS 한 줄. 모두 「근거 약함」이고 출처는 기록돼 있다.
+
