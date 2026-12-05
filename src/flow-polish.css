@@ -239,3 +239,8 @@ html body #app .stage-page .work-area.is-thinking [data-drag]{opacity:.7}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .choices.next-target.next-group:not(:focus-visible){
   outline-offset:5px;border-radius:14px;
 }
+/* A press during that rest pulses the clue line once, so the press is answered and the eye goes to the clue. */
+html body #app .stage-page .mission-guide .next-cue.rest-nudge{animation:rest-nudge .32s ease-out}
+@keyframes rest-nudge{0%{transform:scale(1)}40%{transform:scale(1.035)}100%{transform:scale(1)}}
+.reduced-motion .mission-guide .next-cue.rest-nudge{animation:none!important;outline:2px solid #d98a60;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html body #app .stage-page .mission-guide .next-cue.rest-nudge{animation:none;outline:2px solid #d98a60;outline-offset:2px}}

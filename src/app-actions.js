@@ -118,7 +118,8 @@ document.addEventListener('click',e=>{
   if(e.target.closest('summary')&&UI.playback.running){stopPlayback('일시정지');updatePlaybackControls();}
   if(UI.interactions?.isSuppressed()){e.preventDefault();return;}
   const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
-  if(resting(el)&&!UI.simulatedPlayback)return;
+  // A press while the choices rest still answers: the clue line pulses once (no sound, no progress).
+  if(resting(el)&&!UI.simulatedPlayback){const cue=app.querySelector('.mission-guide .next-cue');if(cue){cue.classList.remove('rest-nudge');void cue.offsetWidth;cue.classList.add('rest-nudge');setTimeout(()=>cue.classList.remove('rest-nudge'),600);}return;}
   const action=el.dataset.action,value=el.dataset.value,d=UI.state.drafts[UI.route];
   if(UI.guideNote&&!['hint','hint-more','hint-close','mute','settings'].includes(action)){clearTimeout(UI.guideTimer);UI.guideNote=null;}
   configureAudio(UI.state);
