@@ -35,8 +35,10 @@ ${role.id==='decomposer'?`<p class="experiment-explanation">${decomposerExplanat
 <span class="experiment-state" role="status">${!d.ran?'처음 상태':d.restored?'✓ 복원한 상태':`관찰 ${d.step}/2`}</span></div><div class="tank-scene" data-removed="${live?role.id:''}" style="--k:${k}">\
 <img class="experiment-backdrop" src="./assets/learning-v2/forest-floor-lab-v3.webp" alt="" width="1280" height="720" aria-hidden="true">\
 <span class="tank-sun">${specimenArt('sun')}</span>${extras}${roles.map(r=>!d.ran?btn(being(r),'remove-role',r.id,`tank-being pullable ${d.removed===r.id?'pulled':''}`,
-  `data-drag="pull" data-item="${r.id}" aria-pressed="${d.removed===r.id}" aria-label="${tankNames[r.id]}(${r.name}) 모형에서 빼기"`):`<span class="tank-being ${mood(r)}">${being(r)}</span>`).join('')}${!d.ran?`<div class="pull-bin" data-drop="pull" data-group="bin" aria-hidden="true"><span>${specimenArt(role.id==='consumer'?'grasshopper':role.id)}</span>\
-<b>뺄 생물 · ${role.name}</b></div>`:''}</div>${metrics(vals,experimentLabels)}<details class="stage-note"><summary>모형 안내</summary><p>다른 조건을 같게 두고 같은 역할의 생물을 모두 빼 본 모형이야. 짙은 세로선은 처음 상태야. 막대는 변화 방향을 나타내는 모형값이야. 실제 양분의 양·개체수·백분율을 잰 값은 아니야. 실제 변화의 크기와 걸리는 시간은 환경에 따라 달라.</p></details></section></div>${completedFooter('p04',
+  `data-drag="pull" data-item="${r.id}" aria-pressed="${d.removed===r.id}" aria-label="${tankNames[r.id]}(${r.name}) 모형에서 빼기"`):`<span class="tank-being ${mood(r)}">${being(r)}</span>\
+`).join('')}${!d.ran?`<div class="pull-bin" data-drop="pull" data-group="bin" aria-hidden="true"><span>${specimenArt(role.id==='consumer'?'grasshopper':role.id)}</span>\
+<b>뺄 생물 · ${role.name}</b></div>`:''}</div>${metrics(vals,experimentLabels)}<details class="stage-note"><summary>모형 안내</summary><p>다른 조건을 같게 두고 같은 역할의 생물을 모두 빼 본 모형이야. 짙은 세로선은 처음 상태야. 막대는 변화 방향을 \
+나타내는 모형값이야. 실제 양분의 양·개체수·백분율을 잰 값은 아니야. 실제 변화의 크기와 걸리는 시간은 환경에 따라 달라.</p></details></section></div>${completedFooter('p04',
   d.step===2&&d.restored&&d.answer===role.prediction,'실험 기록하기')}`;
 }
 
@@ -44,7 +46,8 @@ ${role.id==='decomposer'?`<p class="experiment-explanation">${decomposerExplanat
 function predictionBox(d,choice) {
   const predict=d.predict||{},name=id=>organisms.find(o=>o.id===id).name;
   const next=['grasshopper','frog'].find(id=>!d.tested.includes(id)),shown=next&&predict[next]?next:d.removed;
-  const mine=predict[shown]?`<p class="compare-prediction" role="status"><b>내 예상</b> ${pathPredictions.find(([id])=>id===predict[shown])[1]} ${shown===d.removed?`<span class="prediction-verdict">${predict[shown]==='A'?'예상대로야. A만 뱀까지 가는 길이 끊겼어.':'예상과 달랐어. B에는 뱀까지 가는 길이 남았어.'}</span>`:`이제 ${name(shown)}를 빼서 확인해 봐.`}</p>`:'';
+  const mine=predict[shown]?`<p class="compare-prediction" role="status"><b>내 예상</b> ${pathPredictions.find(([id])=>id===predict[shown])[1]} ${shown===d.removed?`<span class="prediction-verdict">\
+${predict[shown]==='A'?'예상대로야. A만 뱀까지 가는 길이 끊겼어.':'예상과 달랐어. B에는 뱀까지 가는 길이 남았어.'}</span>`:`이제 ${name(shown)}를 빼서 확인해 봐.`}</p>`:'';
   const ask=next&&!predict[next]?`<div class="choices" role="group" aria-label="${name(next)}를 빼기 전 내 예상">${pathPredictions.map(([id,text])=>choice(text,'compare-predict',`${next}:${id}`)).join('')}</div>`:'';
   return mine||ask?`<div class="reflection inline-reflection">${mine}${ask}</div>`:'';
 }

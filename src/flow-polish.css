@@ -121,20 +121,8 @@ html body #app.activity-flow .stage-page .mission-guide:has(>.activity-heading){
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .next-target:not(.selected):not(:focus-visible){
   outline:3px solid #f1ce74;outline-offset:3px;animation:none;
 }
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .next-choice:not(:focus-visible){
-  outline:2px solid #609387;outline-offset:-2px;
-}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area :is(.web-node,.hotspot).next-choice:not(:focus-visible){
-  outline:none;
-}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .web-node.next-choice>b{
-  border-color:#609387;box-shadow:0 1px 4px #234b4b38;
-}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .web-node.tappable:not(.removed)>span{
   box-shadow:0 0 0 2px #fff9;
-}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .web-node.tappable.next-choice:not(.removed)>span{
-  box-shadow:0 0 0 2px #bfdbca,0 0 0 5px #326f60b3;
 }
 
 /* P01 uses one landscape. The notebook opens only around the object being inspected. */
@@ -237,3 +225,17 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .cert-n
   }
 }
 html body #app.activity-flow .stage-page .work-area .small-web .web-node{width:64px;padding-inline:3px}
+
+/* I1 (2026-12-05): a set of choices is one place to press. The frame around the set carries the single outline. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .next-target.next-group:not(.selected):not(:focus-visible){
+  outline:3px solid #f1ce74;outline-offset:-3px;
+}
+
+/* A8 (2026-12-05): a short rest after a wrong try. The choices dim while the clue is read, then come back on their own. */
+html body #app .stage-page .work-area.is-thinking [aria-disabled="true"]{opacity:.55;cursor:wait}
+html body #app .stage-page .work-area.is-thinking :is([data-drag],button.web-node){pointer-events:none}
+html body #app .stage-page .work-area.is-thinking [data-drag]{opacity:.7}
+/* A list of choices gets its frame just outside the list, so the outline is not hidden behind the buttons. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .choices.next-target.next-group:not(:focus-visible){
+  outline-offset:5px;border-radius:14px;
+}

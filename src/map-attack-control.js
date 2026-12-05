@@ -1,5 +1,6 @@
 // Mount the existing attack action beside the map hand tool.
-const icon='<svg viewBox="0 0 32 32" width="30" height="30" focusable="false" aria-hidden="true"><path d="M7 23l5.3-5.4m-3.6 8 2.2 2.2m-.5-3.8-2.6-2.6m4.6-3.9 4.2 4.1m-2.1-2.1 10.4-10.3L27 4.6l-5 2.1L11.6 17.1m-5.9-4.9h4m-2-2v4m14.9 8.3h4m-2-2v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const icon='<svg viewBox="0 0 32 32" width="30" height="30" focusable="false" aria-hidden="true"><path d="M7 23l5.3-5.4m-3.6 8 2.2 2.2m-.5-3.8-2.6-2.6m4.6-3.9 4.2 4.1m-2.1-2.1 10.4-10.3L27 4.6l-5 \
+2.1L11.6 17.1m-5.9-4.9h4m-2-2v4m14.9 8.3h4m-2-2v4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const styles=`
 [data-map-attack-toolbar]{align-items:center}
 html body button.map-attack-dock[data-map-attack-dock]:not([hidden]){

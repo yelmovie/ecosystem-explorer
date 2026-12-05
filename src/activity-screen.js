@@ -1,4 +1,4 @@
-import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, organisms, foodEdges, strategies, practiceActions } from './data.js';
+import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, organisms, foodEdges, strategies, practiceActions, stagePredictions } from './data.js';
 import { evidenceCount, recovery, reachable, strategyCost } from './engine.js';
 import { experimentView, finalView, causeView, compareView, timeView, strategyView } from './experiences.js';
 import { renderMetrics as metrics } from './metrics.js';
@@ -39,12 +39,34 @@ export function createActivityView(context) {
       completed:state.completed.includes(route)&&!replaying(state,route),selectedSpecimen:context.selectedSpecimen,selectedRole:context.selectedRole,strategyReflect:context.strategyReflect,designTab:context.designTab
     };
   }
+  // L1 (2026-12-05): before an activity starts, the student picks a prediction (p04 and p06 ask their own inside).
+  // The teacher preview skips it; a finished activity or a try-again keeps the first prediction.
+  function predicting(id) {
+    const { state } = context;
+    if(!stagePredictions[id]||context.studentState||state.predictions?.[id]||state.completed.includes(id))return false;
+    return id!=='p10'||(state.drafts.p10.phase==='design'&&!state.drafts.p10.tested&&!state.drafts.p10.trials.length);
+  }
+  function predictionCard(id) {
+    const item=stagePredictions[id];
+    return `<div class="stage-predict"><p class="stage-predict-ask"><b>먼저 예상해 봐</b>${esc(item.ask)}</p><div class="choices" role="group" aria-label="내 예상">\
+${item.options.map(([key,text])=>choice(esc(text),'stage-predict',key)).join('')}</div><p class="stage-predict-note">맞히지 않아도 괜찮아. 해 본 뒤에 내 예상과 견줘 볼 거야.</p></div>`;
+  }
+  function predictionReview(id) {
+    const item=stagePredictions[id], pick=context.state.predictions?.[id], mine=item?.options.find(([key])=>key===pick)?.[1];
+    if(!mine)return '';
+    // One short line: a matching guess says so; a different one says what the student guessed, then what happened.
+    const same=pick===item.fit;
+    return `<p class="stage-predict-review"><b class="${same?'match':'differ'}">${same?'예상과 같았어!':'예상과 달랐어.'}</b>\
+${same?'':`<span>내 예상은 「${esc(mine.replace(/\.$/,''))}」</span>`}<span>${esc(item.result)}</span></p>`;
+  }
   function currentGuidance() {
     const { state, route } = context;
+    if(predicting(route))return { text:'먼저 예상을 골라 봐. 맞히지 않아도 괜찮아.', selector:'[data-action="stage-predict"]', group:true };
     return activityGuidance(route,state.drafts[route],guidanceContext());
   }
   function currentHint(level) {
     const { state, route } = context;
+    if(predicting(route))return ['정답을 맞히는 단계가 아니야. 지금 떠오르는 생각과 가장 가까운 보기를 골라 봐.','앞에서 본 것을 떠올려 봐. 그래도 모르겠으면 끌리는 보기를 골라도 돼.','어느 보기를 골라도 다음으로 넘어가. 해 본 뒤에 예상과 견줘 볼 거야.'][Math.min(level,2)];
     return activityHint(route,state.drafts[route],guidanceContext(),level);
   }
   function helper(a) {
@@ -62,8 +84,9 @@ export function createActivityView(context) {
     if(!state.completed.includes(id)||replaying(state,id))return eligible?`<div class="work-footer">${btn(label,'complete',id,'button primary')}</div>`:'';
     const index=activities.findIndex(a=>a.id===id), next=index%2===1?null:activities[index+1];
     const replay = id === 'p04' && !eligible;
-    return `<div class="work-footer activity-complete">${replay?'':`<div class="completion-copy" role="status"><b>${icon('check')} ${emphasizeConcept(learningNotes[id].success,learningNotes[id].terms)}</b></div>`}\
-<div class="completion-actions">${canReplay(state,id)?btn('다시 도전','replay-start',id,'button subtle','aria-label="다시 도전: 도움을 덜 받고 한 번 더 해 보기"'):''}${btn(`${icon('play')} 개념 보기`,'concept',id,'button subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next')}`,'completion-next',next?.id||'map',replay?'button subtle':'button primary',
+    return `<div class="work-footer activity-complete">${replay?'':`<div class="completion-copy" role="status"><b>${icon('check')} ${emphasizeConcept(learningNotes[id].success,learningNotes[id].terms)}</b>${predictionReview(id)}</div>`}\
+<div class="completion-actions">${canReplay(state,id)?btn('다시 도전','replay-start',id,'button subtle','aria-label="다시 도전: 도움을 덜 받고 한 번 더 해 보기"'):''}${btn(`${icon('play')} 개념 보기`,'concept',id,'button \
+subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next')}`,'completion-next',next?.id||'map',replay?'button subtle':'button primary',
     `aria-label="다음 탐험: ${next?.title||'탐험 지도'}"`)}</div></div>`;
   }
   function stageTransport(a){
@@ -96,7 +119,9 @@ export function createActivityView(context) {
     const card=s=>btn(`<span>${specimenArt(s.id)}</span><b>${s.name}</b>`,'specimen-pick',s.id,`drag-card ${context.selectedSpecimen===s.id?'selected':''}`,`data-drag="classify" data-item="${s.id}" aria-pressed="${context.selectedSpecimen===s.id}" aria-label="${s.name} 카드 선택"`);
     return `<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
     '생물이 살아갈 환경이야.']].map(([id,name,desc])=>`<section class="sort-zone" data-drop="classify" data-group="${id}" aria-label="${name} 조사 상자">${btn(`<b>${name}</b><span>${desc}</span>`,'specimen-place',id,'zone-label',
-    `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>${specimens.every(s=>d.groups[s.id]===s.type)?`<div class="transfer"><img class="transfer-art" src="./assets/learning-v3/seawater.webp" alt="바닷가에서 유리병에 담은 바닷물" width="640" height="640" decoding="async" draggable="false">\
+    `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>\
+${specimens.every(s=>d.groups[s.id]===s.type)?`<div class="transfer"><img class="transfer-art" src="./assets/learning-v3/seawater.webp" alt="바닷가에서 유리병에 담은 바닷물" width="640" height="640" \
+decoding="async" draggable="false">\
 <div><p>바다의 <b>바닷물 자체</b>도 같은 기준으로 나눠 볼까?</p>${d.transfer==='nonliving'?`<p class="transfer-feedback" role="status">${seawaterFeedback.success}</p>`:''}</div>${choice('생물','transfer','living',false)}${choice('비생물','transfer','nonliving',d.transfer==='nonliving')}</div>`:''}${completedFooter('p02',
     specimens.every(s=>d.groups[s.id])&&!!d.transfer,'분류 확인하기')}`;
   }
@@ -110,7 +135,9 @@ export function createActivityView(context) {
     return `<div class="role-tray">${roles.filter(r=>!d.roles[r.id]).map(card).join('')||''}</div>\
 <div class="role-zones">${roles.map(r=>`<section class="role-zone" data-drop="role" data-group="${r.id}">${btn(`<b>${r.name}</b><small>${{producer:'스스로 양분을 만들어.',consumer:'다른 생물을 먹어.',
     decomposer:'죽은 생물을 분해해.'}[r.id]}</small>`,'role-place',r.id,'zone-label role-stamp',
-    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 ${r.name}에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>${roles.every(r=>d.roles[r.id]===r.id)?`<div class="transfer role-transfer"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" decoding="async" draggable="false">\
+    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 ${r.name}에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>\
+${roles.every(r=>d.roles[r.id]===r.id)?`<div class="transfer role-transfer"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" \
+decoding="async" draggable="false">\
 <div><p><b>처음 보는 곳</b> ${roleTransfer.text} 곰팡이는 어떤 역할일까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${roleTransfer.success}</p>`:''}</div>\
 ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',roles.every(r=>d.roles[r.id]===r.id)&&!!d.transfer,'역할 확인하기')}`;
   }
@@ -175,7 +202,8 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
       const practice=d.practice?esc(practiceActions.find(item=>item.id===d.practice)?.text||''):'';
       return `<div class="cert-wrap"><div class="cert-paper" role="group" aria-label="생태 탐험 인증서"><img class="cert-frame" src="assets/web/cert-frame.webp" alt="" draggable="false">\
 <div class="cert-content"><p class="cert-world">생명의 그물 지도 · 생태 탐험대</p><h2 class="cert-title">생태 탐험 인증서</h2>\
-<p class="cert-to"><span class="cert-to-part">${out('school','cert-school')}<i>학교</i></span><span class="cert-to-part">${out('grade','cert-short')}<i>학년</i>${out('cls','cert-short')}<i>반</i>${out('num','cert-short')}<i>번</i></span><span class="cert-to-part cert-to-name"><i>이름</i>${out('name','cert-name')}</span></p>\
+<p class="cert-to"><span class="cert-to-part">${out('school','cert-school')}<i>학교</i></span><span class="cert-to-part">${out('grade','cert-short')}<i>학년</i>${out('cls','cert-short')}<i>반</i>\
+${out('num','cert-short')}<i>번</i></span><span class="cert-to-part cert-to-name"><i>이름</i>${out('name','cert-name')}</span></p>\
 <p class="cert-body">위 탐험가는 생물과 환경의 관계를 관찰하고,<br>직접 설계한 생태계를 시험하고 완성하여<br><strong>생명의 연결을 지킨 생태 탐험가</strong>가 되었으므로 이 인증서를 수여함.</p>\
 <p class="certificate-strategies cert-detail">모형의 보전 대책 · ${d.strategies.map(id=>strategies.find(s=>s.id===id)?.name).join(' · ')}${practice?`<br><span class="certificate-practice">내 실천 약속 · ${practice}</span>`:''}</p>\
 <div class="cert-foot"><p class="certificate-date cert-date"><i>완료한 날</i>${esc(d.doneOn||certificateDate())}</p><div class="cert-stamp" aria-hidden="true">${icon('leaf')}<span>생태 탐험<br>인증</span></div><p class="cert-giver"><i>수여자</i>생태 탐험가 모아</p></div>\
@@ -188,7 +216,7 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
     return `<div class="ending-scene scene">${riverArt("protect")}<div class="ending-glow"></div><div class="ending-content"><h2>다시 이어진,<br>생명의 그물.</h2>\
 <p>네가 찾은 증거와 고친 설계가<br>생물들의 먹이 길을 이어 줬어.</p>${moa('ending-moa')}</div><span class="ending-animal one">${specimenArt("frog")}</span><span class="ending-animal two">${specimenArt("sparrow")}</span></div>\
 <div class="ending-report"><div><h3>우리의 작전이 만든 변화</h3>\
-<p>${d.strategies.includes('trees')?'숲을 되살릴 나무를 심었어. 물에 남은 오염은 계속 살펴보자.':d.strategies.includes('clean')?'물가에 쌓인 쓰레기를 줄였어. 훼손된 숲도 앞으로 돌봐 주자.':'오염 원인과 서식처를 돌봤어. 물과 숲의 남은 문제도 지켜보자.'}</p></div>${metrics(vals)}</div>\
+<p>${d.strategies.includes('trees')?'숲을 되살릴 나무를 심었어. 물에 남은 오염은 계속 살펴보자.':d.strategies.includes('clean')?'물가에 쌓인 쓰레기를 줄였어. 훼손된 숲도 앞으로 돌봐 주자.':'오염 원인과 서식처를 돌봤어. 물과 숲의 남은 문제도 지켜보자.'}</p>${predictionReview('p10')}</div>${metrics(vals)}</div>\
 <div class="work-footer">${btn('지도에서 변화 보기','go','map','button subtle')}${btn(`${icon('play')} 개념 보기`,'concept','p10','button subtle')}${btn(`${icon('play')} 마무리 영상`,'story','finale',
     'button subtle')}${d.practice?practiceButton+certificateButton:certificateButton+practiceButton}</div>`;
   }
@@ -196,7 +224,7 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
     const { state } = context;
     const views=[renderObservation,renderClassify,renderRoles,renderExperiment,renderWeb,renderCompare,renderCauses,renderTime,renderStrategy,()=>{const phase=state.drafts.p10.phase;return phase==='report'?reportPage():phase==='design'?finalDesign():endingPage(phase==='certificate');}];
     return `<main id="main" class="page activity-page stage-page" data-phase="${a.id==='p10'?state.drafts.p10.phase:'activity'}"><div class="mission-layout ${a.id==='p10'&&
-    state.drafts.p10.phase==='design'?'final-workbench':''}">${helper(a)}<section class="work-area" data-stage="${a.id}" aria-label="${a.title}">${views[activities.indexOf(a)]()}</section></div>${stageTransport(a)}</main>`;
+    state.drafts.p10.phase==='design'?'final-workbench':''}">${helper(a)}<section class="work-area" data-stage="${a.id}" aria-label="${a.title}">${predicting(a.id)?predictionCard(a.id):views[activities.indexOf(a)]()}</section></div>${stageTransport(a)}</main>`;
   }
   return { activityPage, currentGuidance, currentHint, completedFooter };
 }

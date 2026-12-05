@@ -1,5 +1,5 @@
-// F15 (2026-11-21 user decision): unlocks are recomputed from the saved record, and old saved values still count,
-// so a save opens the same activities as before or more, never fewer.
+// F15: unlocks are recomputed from the saved record (2026-11-21). Since 2026-12-05 a save that keeps records opens
+// activities from its records only; a save from before records existed keeps its old flags.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -48,14 +48,12 @@ test('a saved record opens its activity even when the completed flag was lost', 
   assert.equal(hits.mapHits['0'], 3);
 });
 
-test('recomputed unlocks never open fewer activities than the stored values did', () => {
+test('real saves (current format, or from before records) never open fewer activities than the stored values did', () => {
   const samples = [
     completedFixture,
     { version: 1, completed: ['p01'], drafts: {} },
-    { version: 1, completed: ['p01', 'p02', 'p04'], evidence: { p03: completedFixture.evidence.p03 }, drafts: {} },
-    { version: 1, completed: ['p05', 'p01'], evidence: { p02: completedFixture.evidence.p02, p09: completedFixture.evidence.p09 }, drafts: {} },
     { version: 1, unlocked: true, completed: ['p01'], drafts: {} },
-    { version: 1, completed: ids, evidence: {}, drafts: {} },
+    { version: 1, completed: ids, drafts: {} },
   ];
   for (const raw of samples) {
     const state = restoreState(JSON.parse(JSON.stringify(raw)));
@@ -66,11 +64,32 @@ test('recomputed unlocks never open fewer activities than the stored values did'
   }
 });
 
+test('F15 (2026-12-05): in a save that keeps records, a completed flag without its record opens nothing', () => {
+  const hand = restoreState({ version: 1, completed: ['p01', 'p02', 'p06'], evidence: { p01: completedFixture.evidence.p01, p02: completedFixture.evidence.p02 }, drafts: {} });
+  assert.deepEqual(hand.completed, ['p01', 'p02']);
+  assert.equal(accessible(hand, 'p07'), false);
+  assert.equal(accessible(hand, 'p03'), true);
+  // The evidence key removed, but newer keys show the save was written with records: the flags alone still open nothing.
+  for (const extra of [{ mapHits: {} }, { music: false }, { sfx: true }, { musicVolume: 30 }, { voice: false }, { achievement: {} }]) {
+    const stripped = restoreState({ version: 1, completed: ['p01', 'p06'], drafts: {}, ...extra });
+    assert.deepEqual(stripped.completed, []);
+    assert.equal(accessible(stripped, 'p07'), false);
+  }
+  // Records with the matching flags: nothing changes.
+  const real = restoreState({ version: 1, completed: ['p01', 'p02', 'p03'], evidence: { p01: completedFixture.evidence.p01, p02: completedFixture.evidence.p02, p03: completedFixture.evidence.p03 }, drafts: {} });
+  assert.deepEqual(real.completed, ['p01', 'p02', 'p03']);
+});
+
 test('broken records never unlock anything and never break the restore', () => {
-  for (const evidence of [null, 'p05', ['p05'], { p05: 'done' }, { p05: ['x'] }, { p99: {} }, { __proto__: { p05: {} } }, { constructor: {} }, { p05: null }]) {
+  for (const evidence of [null, 'p05', ['p05']]) {
     const state = restoreState({ version: 1, completed: ['p01'], evidence, drafts: {} });
     assert.deepEqual(state.completed, ['p01']);
     assert.deepEqual(open(state), ['p01', 'p02']);
+  }
+  for (const evidence of [{ p05: 'done' }, { p05: ['x'] }, { p99: {} }, { __proto__: { p05: {} } }, { constructor: {} }, { p05: null }]) {
+    const state = restoreState({ version: 1, completed: ['p01'], evidence, drafts: {} });
+    assert.deepEqual(state.completed, []);
+    assert.deepEqual(open(state), ['p01']);
   }
   assert.deepEqual(restoreState({ version: 2, completed: ids, evidence: completedFixture.evidence }).completed, []);
   assert.deepEqual(restoreState(null), initialState());

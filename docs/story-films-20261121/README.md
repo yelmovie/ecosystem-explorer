@@ -6,8 +6,8 @@
 
 | 영상 | 파일 | 길이 | 용량 | 규격 |
 |---|---|---|---|---|
-| 처음 이야기 | `assets/concepts/story-intro.mp4` + 포스터 `story-intro.jpg` | 26.0초 | 약 7.7MB | 1280×720, 30fps, H.264 High, AAC |
-| 마무리 이야기 | `assets/concepts/story-finale.mp4` + 포스터 `story-finale.jpg` | 28.0초 | 약 8.1MB | 같음 |
+| 처음 이야기 | `assets/concepts/story-intro.mp4` + 포스터 `story-intro.jpg` | 26.0초 | 약 4.1MB(2026-12-05 재압축, 전 7.7MB) | 1280×720, 30fps, H.264 High(CRF 24·최대 1150kbps), AAC 원본 그대로 |
+| 마무리 이야기 | `assets/concepts/story-finale.mp4` + 포스터 `story-finale.jpg` | 28.0초 | 약 4.4MB(2026-12-05 재압축, 전 8.1MB, SSIM 0.967) | 같음 |
 
 - 운영에서는 `assets/concepts/*`가 Range Worker를 거쳐 206으로 나간다.
 - 서비스워커는 mp4를 미리 보관하지 않는다.

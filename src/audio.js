@@ -13,11 +13,12 @@ const effects = createThemeEffects('ecosystem', () => ({ muted: !sfxOn || !sfxLe
 // the final theme plays once on the ending and certificate, and loops while the map finale is open.
 // When it has ended and the ending is still open, the main theme carries on at 45 % instead of silence.
 const musicFiles = { main: './assets/audio/bgm/main-theme.mp3', final: './assets/audio/bgm/final-theme.mp3' };
-let music = null, track = 'main', finalDone = false, mapFinale = false, started = false;
+let music = null, track = 'main', finalDone = false, mapFinale = false, started = false, film = false;
 function syncMusic() {
   const after = track === 'final' && !mapFinale && finalDone, want = mapFinale ? 'final' : after ? 'main' : track;
-  const silent = !started || !musicOn || !musicLevel || document.hidden;
-  if (silent) { music?.pause(); return; }
+  // A story or concept film has its own sound: the game music rests while it is open instead of playing underneath.
+  const silent = !started || !musicOn || !musicLevel || document.hidden || film;
+  if (silent) { if (globalThis.cancelAnimationFrame) cancelAnimationFrame(glide); music?.pause(); return; }
   const loop = want === 'main' || mapFinale;
   if (!music || music.dataset.track !== want) {
     music?.pause();
@@ -25,9 +26,18 @@ function syncMusic() {
     music.onended = () => { if (music?.dataset.track === 'final' && !mapFinale) { finalDone = true; syncMusic(); } };
   }
   music.loop = loop;
-  // Ducked under character voices and concept clips instead of stopping.
-  music.volume = musicLevel * (mediaActive ? .25 : 1) * (after ? .45 : 1);
+  // Ducked under character voices (−4.4 dB, so a voice sits about 16 LU over the music at the default size and 6 LU at full
+  // size) and lowered on activity screens, where students read and answer (−3 dB). Changes glide over 0.3 s, never jump.
+  fadeMusic(musicLevel * (mediaActive ? .6 : 1) * (focus ? .7 : 1) * (after ? .45 : 1));
   if (music.paused) music.play().catch(() => {});
+}
+let focus = false, glide = 0;
+function fadeMusic(target) {
+  const audio = music, frame = globalThis.requestAnimationFrame; if (frame) cancelAnimationFrame(glide);
+  if (!audio || audio.paused || !frame) { if (audio) audio.volume = target; return; }
+  const from = audio.volume, t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / 300); audio.volume = from + (target - from) * k; if (k < 1 && audio === music) glide = requestAnimationFrame(step); };
+  glide = requestAnimationFrame(step);
 }
 function sync() { passVoice(effects.sync); syncMusic(); }
 document.addEventListener('visibilitychange', syncMusic);
@@ -45,27 +55,32 @@ export function configureAudio({ music: on = true, sfx = true, musicVolume = 30,
 }
 export function stopAudio() { effects.stop(); }
 export function mediaPriority(value) { mediaActive = value; sync(); }
+export function filmOpen(value) { film = !!value; syncMusic(); }
 // Activity cues (2026-12-01): one short CC0 recording for each kind of handling (shared library, see assets/CREDITS.md),
 // so placing, finding, trying again, starting an experiment and opening a hint no longer share one tone.
 // They sound only on activity screens (the map keeps its own cues); the synthesized tone is the fallback.
+// Levels (2026-12-05, earshot): heard loudness = file level + this volume. Cues of one kind sit within about ±2 LU
+// (activity ≈ −24, map hits ≈ −21/−20, cards ≈ −24…−18 for the rare and full-set jingles). retry-v2 is Kenney back_001
+// (CC0; the old retry sounded like a success chime), map-swing-v2 is act-whoosh cut to 0.38 s, map-hit-heavy-v2 is +14 dB
+// through a limiter. Volumes above 1 are gains; every cue still peaks under −1 dBTP after the .75 master.
 const act = name => `./assets/audio/sfx/act-${name}.mp3`;
 const activityCues = {
-  connect: [{ url: act('drop'), volume: .62 }], pick: [{ url: act('pick'), volume: .55 }], discover: [{ url: act('found'), volume: .42 }],
-  success: [{ url: act('complete'), volume: .42 }], error: [{ url: act('retry'), volume: .5 }], experiment: [{ url: act('whoosh'), volume: .55 }], hint: [{ url: act('page'), volume: .75 }],
+  connect: [{ url: act('drop'), volume: .62 }], pick: [{ url: act('pick'), volume: .88 }], discover: [{ url: act('found'), volume: .42 }],
+  success: [{ url: act('complete'), volume: .42 }], error: [{ url: act('retry-v2'), volume: 1.6 }], experiment: [{ url: act('whoosh'), volume: .55 }], hint: [{ url: act('page'), volume: .95 }],
 };
 let activityOn = false;
-export function setActivityCues(on) { if (on && !activityOn) effects.preload(Object.values(activityCues).flat().map(part => part.url)); activityOn = !!on; }
+export function setActivityCues(on) { if (on && !activityOn) effects.preload(Object.values(activityCues).flat().map(part => part.url)); activityOn = !!on; if (focus !== activityOn) { focus = activityOn; syncMusic(); } }
 export function playSound(kind = 'tap') { const cue = activityOn && activityCues[kind]; if (!cue || !effects.sample(cue, 'ui')) effects.play(kind); }
 // Map villain cues: local CC0 recordings (assets/audio/sfx, see assets/CREDITS.md), one cue per counted hit.
 // The swing starts on the input; the hit lands with the hero's strike frame (~75 ms; 2nd hit pitched lower); the exit follows the shrink.
 const sfx = name => `./assets/audio/sfx/${name}.mp3`;
-const swing = { url: sfx('map-swing'), volume: .4, dur: .38 };
+const swing = { url: sfx('map-swing-v2'), volume: .62, dur: .38 };
 const mapCues = {
   hit1: [swing, { url: sfx('map-hit-1'), at: .075, volume: .7 }],
   hit2: [swing, { url: sfx('map-hit-1'), at: .075, volume: .8, rate: .84 }],
-  finish: [swing, { url: sfx('map-hit-heavy'), at: .075, volume: .75 }, { url: sfx('map-exit'), at: .34, volume: .55, dur: .85 }],
-  contact: [{ url: sfx('map-bump'), volume: .8 }],
-  appear: [{ url: sfx('map-appear'), volume: .4 }],
+  finish: [swing, { url: sfx('map-hit-heavy-v2'), at: .075, volume: 1.15 }, { url: sfx('map-exit'), at: .34, volume: .55, dur: .85 }],
+  contact: [{ url: sfx('map-bump'), volume: 1.45 }],
+  appear: [{ url: sfx('map-appear'), volume: .73 }],
   // A new place opens on the map: a soft opening, then small bells 0.12 s later.
   unlock: [{ url: sfx('map-unlock'), volume: .55 }, { url: sfx('map-unlock-chime'), at: .12, volume: .4 }],
 };
@@ -80,7 +95,7 @@ export function playStep() {
 // Achievement card cues (map-reward-cards.js): the same CC0 library and the same mute and volume rules.
 // Fly in and fly to the slot, reveal (the two rarest cards use the longer jingle), land in the slot, full set.
 const cardCues = {
-  whoosh: [{ url: sfx('card-whoosh'), volume: .45 }],
+  whoosh: [{ url: sfx('card-whoosh'), volume: .7 }],
   reveal: [{ url: sfx('card-reveal'), volume: .6 }],
   epic: [{ url: sfx('card-epic'), volume: .6 }],
   slot: [{ url: sfx('card-slot'), volume: .6 }],

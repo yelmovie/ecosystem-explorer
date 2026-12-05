@@ -23,9 +23,13 @@ test('music and effects follow their own switches; the default size matches the 
   assert.match(main.src, /main-theme\.mp3$/);
   assert.equal(main.paused, false);
   assert.equal(main.volume, .3, 'default 30 % sounds like the old fixed .30');
-  audio.mediaPriority(true); assert.equal(main.volume, .3 * .25, 'ducked, not stopped, under a voice');
+  audio.mediaPriority(true); assert.equal(main.volume, .3 * .6, 'ducked (−4.4 dB), not stopped, under a voice');
   assert.equal(main.paused, false);
   audio.mediaPriority(false); assert.equal(main.volume, .3);
+  // 2026-12-05: activity screens (reading and answering) lower the music by 3 dB; a film rests it completely.
+  audio.setActivityCues(true); assert.ok(Math.abs(main.volume - .3 * .7) < 1e-9); audio.setActivityCues(false); assert.equal(main.volume, .3);
+  audio.filmOpen(true); assert.equal(main.paused, true, 'game music rests under a story or concept film');
+  audio.filmOpen(false); assert.equal(main.paused, false);
 
   // Music off: only the music stops.
   audio.configureAudio({ ...record, music: false });

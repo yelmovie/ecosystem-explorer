@@ -30,7 +30,10 @@ export function createThemeEffects(theme, getSettings = () => ({})) {
     const s = getSettings();
     if (disposed || document.hidden || s.muted || s.enabled === false || !parts.length) return false;
     unlock(); if (!context || context.state !== 'running') return false;
-    if (lane === 'reward') { const live = [...new Set([...voices].map(voice => voice.cue))]; if (live.length >= 4) for (const voice of [...voices]) if (voice.cue === live[0]) { silence(voice); voices.delete(voice); } }
+    // The same cue pressed again restarts instead of stacking (2026-12-05): rapid taps never pile one sound up louder.
+    const key = parts.map(part => part.url).join('|');
+    if (lane === 'reward') { for (const voice of [...voices]) if (voice.key === key) { silence(voice); voices.delete(voice); }
+      const live = [...new Set([...voices].map(voice => voice.cue))]; if (live.length >= 4) for (const voice of [...voices]) if (voice.cue === live[0]) { silence(voice); voices.delete(voice); } }
     else stop(lane);
     const token = epoch[lane], cue = ++cues, start = context.currentTime, volume = Math.max(0, Math.min(1, Number.isFinite(s.volume) ? s.volume : 1));
     for (const part of parts) {
@@ -38,7 +41,7 @@ export function createThemeEffects(theme, getSettings = () => ({})) {
       const go = data => {
         if (!data || token !== epoch[lane] || disposed) return;
         const source = context.createBufferSource(), g = context.createGain();
-        source.buffer = data; source.cue = cue; source.playbackRate.value = part.rate || 1;
+        source.buffer = data; source.cue = cue; source.key = key; source.playbackRate.value = part.rate || 1;
         const level = (part.volume ?? .5) * volume, t = Math.max(context.currentTime, start + (part.at || 0));
         g.gain.value = level;
         source.connect(g); g.connect(context.destination); voices.add(source);

@@ -38,9 +38,11 @@ test('sampled map cues share mute, hidden and timing rules; lanes cut only their
  effect.sample([{url:'b.mp3'}],'step'); assert(sources[3].stopped); assert(sources.slice(0,3).every(s=>!s.stopped)); assert.equal(sources.length,5);
  effect.play('success'); assert(oscs[0].stopped); assert(sources.slice(0,3).every(s=>!s.stopped)&&!sources[4].stopped);
  assert.equal(effect.sample([{url:'a.mp3'}],'nope'),false);
- // A fifth reward cue ends only the oldest one (its two parts).
- effect.sample([{url:'a.mp3'}]); effect.sample([{url:'b.mp3'}]); effect.sample([{url:'a.mp3'}]);
- assert(sources[0].stopped&&sources[1].stopped); assert(!sources[2].stopped&&!sources[5].stopped&&!sources[6].stopped&&!sources[7].stopped);
+ // 2026-12-05: the same cue pressed again restarts instead of stacking up louder.
+ effect.sample([{url:'a.mp3'}]); assert(sources[2].stopped); assert(!sources[0].stopped&&!sources[1].stopped&&!sources[5].stopped);
+ // Different cues ring together; a fifth distinct cue ends only the oldest one (its two parts).
+ effect.sample([{url:'b.mp3'}]); effect.sample([{url:'b.mp3'},{url:'a.mp3'}]); effect.sample([{url:'a.mp3'},{url:'a.mp3',at:.1}]);
+ assert(sources[0].stopped&&sources[1].stopped); assert(sources.slice(5).every(s=>!s.stopped)); assert.equal(sources.length,11);
  // Mute stops every lane.
  settings.muted=true; effect.sync(); assert(sources.every(s=>s.stopped)); settings.muted=false;
  doc.hidden=true; assert.equal(effect.sample([{url:'a.mp3'}]),false);

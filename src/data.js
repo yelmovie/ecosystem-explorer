@@ -101,3 +101,31 @@ export const causes = [
     keys: '단서의 「베어 낸」, 「숨거나 둥지를 지을 곳」, 「새」를 차례로 봐. 어느 카드가 이 낱말과 이어질까?',
     web: { organism: 'sparrow', reason: '참새는 숨고 둥지를 지을 곳이 필요해. 그런 곳이 줄면 참새와 이어진 먹이 연결이 영향을 받을 수 있어.' } },
 ];
+// L1 (2026-12-05): a prediction picked before the activity starts, compared after it is done. p04 and p06 already have
+// their own predictions. fit: the pick that matches what the activity shows. result: what the student saw, said back.
+export const stagePredictions = {
+  p01: { ask: '물가의 풀·흐르는 물·햇빛·죽은 나무의 버섯 가운데 살아 있는 것은 몇 가지일까?', fit: 'two',
+    options: [['one', '풀 하나뿐일 거야.'], ['two', '풀과 버섯, 두 가지일 거야.'], ['four', '모두 움직이거나 변하니 네 가지 다일 거야.']],
+    result: '자라는 풀과 버섯, 두 가지가 살아 있었어.' },
+  p02: { ask: '버섯 카드는 어느 상자에 들어갈까?', fit: 'living',
+    options: [['living', '자라니까 생물 상자일 거야.'], ['nonliving', '움직이지 않으니 비생물 상자일 거야.']],
+    result: '버섯은 스스로 자라서 생물 상자에 들어갔어.' },
+  p03: { ask: '풀은 살아가는 데 필요한 양분을 어떻게 얻을까?', fit: 'sun',
+    options: [['sun', '햇빛을 받아 스스로 만들어.'], ['eat', '작은 벌레를 잡아먹어.'], ['dead', '죽은 나무에 붙어서 얻어.']],
+    result: '풀은 햇빛을 받아 스스로 양분을 만들었어.' },
+  p05: { ask: '메뚜기를 먹는 생물은 몇이나 될까?', fit: 'many',
+    options: [['one', '한 생물만 메뚜기를 먹을 거야.'], ['many', '둘 이상의 생물이 메뚜기를 먹을 거야.'], ['none', '메뚜기를 먹는 생물은 없을 거야.']],
+    result: '메뚜기는 개구리와 참새, 두 생물에게 먹혀.' },
+  p07: { ask: '배수구 아래 물이 흐려지고 물고기가 줄었어. 처음 원인은 무엇일까?', fit: 'people',
+    options: [['people', '사람이 흘려보낸 오염 물질 때문일 거야.'], ['fish', '물고기가 스스로 떠나서일 거야.'], ['weather', '날씨가 흐려서일 거야.']],
+    result: '사람의 행동이 환경을 바꾸고, 그 영향이 생물에게 이어졌어.' },
+  p08: { ask: '대책 없이 둔 물가는 시간이 지나면 어떻게 될까?', fit: 'worse',
+    options: [['worse', '더 흐려지고 쓰레기가 쌓일 거야.'], ['same', '지금과 그대로일 거야.'], ['better', '저절로 맑아질 거야.']],
+    result: '대책 없이 지낸 물가는 더 흐려졌어.' },
+  p09: { ask: '동전 6개로 대책 세 가지를 고를 수 있어. 어떻게 고르면 좋을까?', fit: 'mix',
+    options: [['mix', '물·서식처·숲을 고루 돌보는 대책을 섞어.'], ['water', '물을 돌보는 대책에 몰아서 써.']],
+    result: '물·서식처·숲을 고루 돌봐야 세 줄이 다 나아졌어.' },
+  p10: { ask: '내가 만든 생태계에서 메뚜기가 사라져도 뱀까지 양분이 이어지려면 무엇이 가장 중요할까?', fit: 'web',
+    options: [['web', '먹이 길이 여러 갈래로 이어진 그물'], ['many', '한 가지 생물을 아주 많이 두기'], ['strong', '가장 힘센 동물 하나']],
+    result: '먹이 길이 여러 갈래라 메뚜기 없이도 양분이 이어졌어.' },
+};

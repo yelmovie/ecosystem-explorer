@@ -182,3 +182,15 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 - 도토 힌트 음성 2줄: ElevenLabs Creator(계정 조회 2026-12-02 `tier: creator`), Creative Flows(MCP) `eleven_v4`, 목소리 `Aria – Bright & Youthful Korean`(`O2KReOFLpoR65nz6C9Se`, 기존 도토 힌트와 같음), flow `m8tdcQaCQ7Rlkg2bgxU5`. 받아쓰기(Whisper) 두 줄 모두 일치 1.0, -16 LUFS로 정리. 자세한 값은 `docs/VOICE-FILL-20261118.json`.
   - `audio/voices/el-hint-p01-3-v2.mp3`: P01 보기가 셋이 되어 「두 보기」를 「세 보기」로 다시 녹음(`489c4a408e61af77`). 예전 `el-hint-p01-3.mp3`은 지우지 않고 남겼다(쓰지 않음).
   - `audio/voices/el-hint-p09-4.mp3`: P09 결과 화면 힌트 3단계 새 줄(`1651f811eace0ae6`).
+
+## 소리 고르기·크기 맞춤 (2026-12-05, earshot 검사)
+
+원본 파일은 그대로 두고 새 파일을 만들어 코드가 새 파일을 부른다. 검사 기록은 `docs/reviews/SCORE-20261205.md` 「소리 검사(earshot)」.
+
+| 새 파일 | 쓰는 곳 | 만든 방법 | 출처 · 라이선스 |
+|---|---|---|---|
+| `audio/sfx/act-retry-v2.mp3` | 활동의 오답·다시 하기 | Kenney Interface Sounds `back_001.ogg`를 +4 dB·리미터(−3.4 dBTP)로 MP3 변환. 옛 `act-retry.mp3`는 성공음처럼 들려 바꿈 | Kenney · CC0 1.0 · https://kenney.nl/assets/interface-sounds (`audio/kenney_interfaceSounds.zip`, `audio/LICENSE.txt`) |
+| `audio/sfx/map-swing-v2.mp3` | 지도 공격 시작(휘두르기) | `act-whoosh.mp3`를 앞 0.38초로 자르고 끝 0.08초 페이드. 옛 `map-swing.mp3`는 낙엽 바스락으로 들려 바꿈 | `act-whoosh.mp3`와 같음(위 표) |
+| `audio/sfx/map-hit-heavy-v2.mp3` | 3타 명중(결정타) | `map-hit-heavy.mp3`를 +14 dB·리미터(−3.3 dBTP). 보통 타격보다 6.7 dB 작게 들리던 것을 맞춤 | `map-hit-heavy.mp3`와 같음(위 표) |
+| `audio/voices/{welcome,guide-p01~p10,hint-p01~p09}-lv.mp3` (20개) | 같은 대사 | 원본에 +2.2 dB(나머지 110줄과 같은 −13.4 LUFS, 피크 −1 dBTP 아래) | 원본 대사와 같음(`docs/VOICE-PROVENANCE-20261110.json`) |
+| `concepts/p02.mp4` (같은 이름) | 개념 영상 p02 | 영상은 그대로 복사하고 소리만 −3.4 dB(클리핑 +0.9 dBTP → −2.8). 원본은 `references/originals-20261205/p02.mp4`(Git 제외)와 Git 기록에 있음 | 개념 영상과 같음 |
