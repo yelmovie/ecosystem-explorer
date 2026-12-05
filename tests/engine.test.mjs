@@ -31,18 +31,18 @@ test('round trip preserves in-progress observations, experiments, and sound sett
 });
 test('sound settings: the old single mute carries into both switches and new values keep their own', () => {
   const fresh=initialState();
-  assert.deepEqual([fresh.music,fresh.sfx,fresh.musicVolume,fresh.muted],[true,true,30,false]);
+  assert.deepEqual([fresh.music,fresh.sfx,fresh.musicVolume,fresh.muted],[true,true,63,false]);
   const sound=raw=>{const s=restoreState({version:1,...raw});return [s.music,s.sfx,s.musicVolume,s.muted];};
   // Saves from before the split.
-  assert.deepEqual(sound({muted:true}),[false,false,30,true]);
-  assert.deepEqual(sound({muted:false}),[true,true,30,false]);
-  assert.deepEqual(sound({}),[true,true,30,false]);
+  assert.deepEqual(sound({muted:true}),[false,false,63,true]);
+  assert.deepEqual(sound({muted:false}),[true,true,63,false]);
+  assert.deepEqual(sound({}),[true,true,63,false]);
   // Saves after the split; `muted` is written as "both off".
   assert.deepEqual(sound({muted:false,music:false,sfx:true,musicVolume:55}),[false,true,55,false]);
   assert.deepEqual(sound({muted:false,music:true,sfx:false,musicVolume:0}),[true,false,0,false]);
   assert.deepEqual(sound({muted:true,music:false,sfx:false,musicVolume:80}),[false,false,80,true]);
   // Untrusted values fall back to the defaults.
-  assert.deepEqual(sound({music:'no',sfx:0,musicVolume:'loud'}),[true,true,30,false]);
+  assert.deepEqual(sound({music:'no',sfx:0,musicVolume:'loud'}),[true,true,63,false]);
   assert.deepEqual(sound({musicVolume:999}),[true,true,100,false]);
   assert.deepEqual(sound({musicVolume:-5}),[true,true,0,false]);
   assert.deepEqual(sound({musicVolume:42.4}),[true,true,42,false]);

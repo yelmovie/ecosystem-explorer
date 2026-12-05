@@ -8,11 +8,14 @@ let musicOn = true, sfxOn = true, musicLevel = .3, sfxLevel = 1, mediaActive = f
 let combatPass = false;
 const passVoice = fn => { combatPass = true; try { return fn(); } finally { combatPass = false; } };
 // A voice silences the effects, except while an achievement card is open: the villain's parting line must not mute its reveal.
-const effects = createThemeEffects('ecosystem', () => ({ muted: !sfxOn || !sfxLevel || (mediaActive && !combatPass && !document.querySelector('.rc-layer')), volume: .75 * sfxLevel }));
+// Effects master 1.0 (was .75; 2026-12-05 mix standard raised the music, so the effects rose by the same amount, +2.5 dB).
+const effects = createThemeEffects('ecosystem', () => ({ muted: !sfxOn || !sfxLevel || (mediaActive && !combatPass && !document.querySelector('.rc-layer')), volume: sfxLevel }));
 // Suno background music (originals in references/suno). The main theme loops from the first tap;
 // the final theme plays once on the ending and certificate, and loops while the map finale is open.
 // When it has ended and the ending is still open, the main theme carries on at 45 % instead of silence.
 const musicFiles = { main: './assets/audio/bgm/main-theme.mp3', final: './assets/audio/bgm/final-theme.mp3' };
+// final-theme is 0.5 LU louder than main-theme (earshot −15.0 vs −15.5 LUFS): the same heard level for both.
+const trims = { main: 1, final: .94 };
 let music = null, track = 'main', finalDone = false, mapFinale = false, started = false, film = false;
 function syncMusic() {
   const after = track === 'final' && !mapFinale && finalDone, want = mapFinale ? 'final' : after ? 'main' : track;
@@ -26,9 +29,11 @@ function syncMusic() {
     music.onended = () => { if (music?.dataset.track === 'final' && !mapFinale) { finalDone = true; syncMusic(); } };
   }
   music.loop = loop;
-  // Ducked under character voices (×.25, the shared value of the 16 projects; kept by the user's decision 2026-12-05) and
-  // lowered on activity screens, where students read and answer (−3 dB). Changes glide over 0.3 s, never jump.
-  fadeMusic(musicLevel * (mediaActive ? .25 : 1) * (focus ? .7 : 1) * (after ? .45 : 1));
+  // Mix standard (_shared/AUDIO-MIX-STANDARD-20261205.md, earshot levels; voices −13.4 LUFS, main-theme −15.5):
+  // default size .63 → music −19.5, 6 LU under a voice; activity screens ×.82 → −21.2 (7.8 LU); while a voice plays
+  // ×.7 on every screen → −22.6 (9.2 LU); after the final theme the main theme carries on like an activity screen.
+  // Changes glide over 0.3 s, never jump. A film rests the music (filmOpen).
+  fadeMusic(musicLevel * trims[want] * (mediaActive ? .7 : focus || after ? .82 : 1));
   if (music.paused) music.play().catch(() => {});
 }
 let focus = false, glide = 0;
@@ -45,11 +50,11 @@ globalThis.addEventListener?.('pagehide', () => music?.pause());
 export function startMusic() { if (started) return; started = true; effects.unlock(); syncMusic(); }
 export function setMusic(next) { if (next === track) return; track = next; if (next === 'final') finalDone = false; syncMusic(); }
 export function setMapFinaleMusic(value) { if (mapFinale === value) return; mapFinale = value; if (value) effects.stop(); if (!value && music?.dataset.track === 'final') { music.pause(); music = null; } syncMusic(); }
-// musicVolume is a percent; 30 is the level the music had before it became adjustable.
+// musicVolume is a percent; the default is 63 since 2026-12-05 (mix standard). A saved size stays as the learner left it.
 // sfxVolume is a percent of the effects level before it became adjustable (100 = unchanged); it scales every effects lane.
-export function configureAudio({ music: on = true, sfx = true, musicVolume = 30, sfxVolume = 100 } = {}) {
+export function configureAudio({ music: on = true, sfx = true, musicVolume = 63, sfxVolume = 100 } = {}) {
   musicOn = on !== false; sfxOn = sfx !== false;
-  musicLevel = Math.max(0, Math.min(1, (Number.isFinite(musicVolume) ? musicVolume : 30) / 100));
+  musicLevel = Math.max(0, Math.min(1, (Number.isFinite(musicVolume) ? musicVolume : 63) / 100));
   sfxLevel = Math.max(0, Math.min(1, (Number.isFinite(sfxVolume) ? sfxVolume : 100) / 100));
   sync();
 }
@@ -59,14 +64,14 @@ export function filmOpen(value) { film = !!value; syncMusic(); }
 // Activity cues (2026-12-01): one short CC0 recording for each kind of handling (shared library, see assets/CREDITS.md),
 // so placing, finding, trying again, starting an experiment and opening a hint no longer share one tone.
 // They sound only on activity screens (the map keeps its own cues); the synthesized tone is the fallback.
-// Levels (2026-12-05, earshot): heard loudness = file level + this volume. Cues of one kind sit within about ±2 LU
-// (activity ≈ −24, map hits ≈ −21/−20, cards ≈ −24…−18 for the rare and full-set jingles). retry-v2 is Kenney back_001
-// (CC0; the old retry sounded like a success chime), map-swing-v2 is act-whoosh cut to 0.38 s, map-hit-heavy-v2 is +14 dB
-// through a limiter. Volumes above 1 are gains; every cue still peaks under −1 dBTP after the .75 master.
+// Levels (2026-12-05, earshot): heard loudness = file level + this volume (master 1.0). Cues of one kind sit within about
+// ±2 LU (activity ≈ −24, map ≈ −25 with the hits at −21/−20, cards ≈ −24…−18 for the rare and full-set jingles).
+// retry-v3 is Kenney error_005 −2 dB (CC0; the old retry sounded like a success chime), map-swing-v2 is act-whoosh cut to
+// 0.38 s, map-hit-heavy-v2 is +14 dB through a limiter. Volumes above 1 are gains; every cue still peaks under −1 dBTP.
 const act = name => `./assets/audio/sfx/act-${name}.mp3`;
 const activityCues = {
   connect: [{ url: act('drop'), volume: .62 }], pick: [{ url: act('pick'), volume: .88 }], discover: [{ url: act('found'), volume: .42 }],
-  success: [{ url: act('complete'), volume: .42 }], error: [{ url: act('retry-v2'), volume: 1.6 }], experiment: [{ url: act('whoosh'), volume: .55 }], hint: [{ url: act('page'), volume: .95 }],
+  success: [{ url: act('complete'), volume: .38 }], error: [{ url: act('retry-v3'), volume: .87 }], experiment: [{ url: act('whoosh'), volume: .55 }], hint: [{ url: act('page'), volume: .95 }],
 };
 let activityOn = false;
 export function setActivityCues(on) { if (on && !activityOn) effects.preload(Object.values(activityCues).flat().map(part => part.url)); activityOn = !!on; if (focus !== activityOn) { focus = activityOn; syncMusic(); } }
@@ -79,7 +84,7 @@ const mapCues = {
   hit1: [swing, { url: sfx('map-hit-1'), at: .075, volume: .7 }],
   hit2: [swing, { url: sfx('map-hit-1'), at: .075, volume: .8, rate: .84 }],
   finish: [swing, { url: sfx('map-hit-heavy-v2'), at: .075, volume: 1.15 }, { url: sfx('map-exit'), at: .34, volume: .55, dur: .85 }],
-  contact: [{ url: sfx('map-bump'), volume: 1.45 }],
+  contact: [{ url: sfx('map-bump'), volume: 1.12 }],
   appear: [{ url: sfx('map-appear'), volume: .73 }],
   // A new place opens on the map: a soft opening, then small bells 0.12 s later.
   unlock: [{ url: sfx('map-unlock'), volume: .55 }, { url: sfx('map-unlock-chime'), at: .12, volume: .4 }],

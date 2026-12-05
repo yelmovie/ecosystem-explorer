@@ -189,7 +189,7 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 
 | 새 파일 | 쓰는 곳 | 만든 방법 | 출처 · 라이선스 |
 |---|---|---|---|
-| `audio/sfx/act-retry-v2.mp3` | 활동의 오답·다시 하기 | Kenney Interface Sounds `back_001.ogg`를 +4 dB·리미터(−3.4 dBTP)로 MP3 변환. 옛 `act-retry.mp3`는 성공음처럼 들려 바꿈 | Kenney · CC0 1.0 · https://kenney.nl/assets/interface-sounds (`audio/kenney_interfaceSounds.zip`, `audio/LICENSE.txt`) |
+| `audio/sfx/act-retry-v3.mp3` | 활동의 오답·다시 하기 | Kenney Interface Sounds `error_005.ogg`를 −2 dB(−3.4 dBTP)로 MP3 변환. 옛 `act-retry.mp3`는 성공음처럼 들려 바꿈(같은 날 잠깐 쓴 `back_001` 판은 너무 작아 뺌) | Kenney · CC0 1.0 · https://kenney.nl/assets/interface-sounds (`audio/kenney_interfaceSounds.zip`, `audio/LICENSE.txt`) |
 | `audio/sfx/map-swing-v2.mp3` | 지도 공격 시작(휘두르기) | `act-whoosh.mp3`를 앞 0.38초로 자르고 끝 0.08초 페이드. 옛 `map-swing.mp3`는 낙엽 바스락으로 들려 바꿈 | `act-whoosh.mp3`와 같음(위 표) |
 | `audio/sfx/map-hit-heavy-v2.mp3` | 3타 명중(결정타) | `map-hit-heavy.mp3`를 +14 dB·리미터(−3.3 dBTP). 보통 타격보다 6.7 dB 작게 들리던 것을 맞춤 | `map-hit-heavy.mp3`와 같음(위 표) |
 | `audio/voices/{welcome,guide-p01~p10,hint-p01~p09}-lv.mp3` (20개) | 같은 대사 | 원본에 +2.2 dB(나머지 110줄과 같은 −13.4 LUFS, 피크 −1 dBTP 아래) | 원본 대사와 같음(`docs/VOICE-PROVENANCE-20261110.json`) |

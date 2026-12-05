@@ -23,11 +23,11 @@ test('music and effects follow their own switches; the default size matches the 
   assert.match(main.src, /main-theme\.mp3$/);
   assert.equal(main.paused, false);
   assert.equal(main.volume, .3, 'default 30 % sounds like the old fixed .30');
-  audio.mediaPriority(true); assert.equal(main.volume, .3 * .25, 'ducked, not stopped, under a voice');
+  audio.mediaPriority(true); assert.ok(Math.abs(main.volume - .3 * .7) < 1e-9, 'ducked (×.7, mix standard 2026-12-05), not stopped, under a voice');
   assert.equal(main.paused, false);
   audio.mediaPriority(false); assert.equal(main.volume, .3);
-  // 2026-12-05: activity screens (reading and answering) lower the music by 3 dB; a film rests it completely.
-  audio.setActivityCues(true); assert.ok(Math.abs(main.volume - .3 * .7) < 1e-9); audio.setActivityCues(false); assert.equal(main.volume, .3);
+  // 2026-12-05: activity screens (reading and answering) lower the music to ×.82; a film rests it completely.
+  audio.setActivityCues(true); assert.ok(Math.abs(main.volume - .3 * .82) < 1e-9); audio.setActivityCues(false); assert.equal(main.volume, .3);
   audio.filmOpen(true); assert.equal(main.paused, true, 'game music rests under a story or concept film');
   audio.filmOpen(false); assert.equal(main.paused, false);
 
@@ -48,17 +48,17 @@ test('music and effects follow their own switches; the default size matches the 
   audio.configureAudio({ ...record, musicVolume: 0 }); assert.equal(main.paused, true);
   audio.configureAudio({ ...record, musicVolume: 100 }); assert.equal(main.paused, false); assert.equal(main.volume, 1);
   audio.configureAudio({ ...record, musicVolume: 400 }); assert.equal(main.volume, 1);
-  audio.configureAudio({ music: true, sfx: true }); assert.equal(main.volume, .3);
+  audio.configureAudio({ music: true, sfx: true }); assert.equal(main.volume, .63, 'a record without a size gets the 2026-12-05 default 63 %');
   audio.configureAudio({ ...record, music: false, sfx: false }); assert.equal(main.paused, true);
 
   // Effects size (2026-11-20): 100 % (and a record without the value) is the level from before; it scales the effects only.
   const peak = settings => { audio.configureAudio(settings); const n = oscillators.length; audio.playSound('success'); return oscillators.length === n ? null : peaks.at(-1); };
   const before100 = peak({ ...record, sfxVolume: 100 });
-  assert.equal(before100, .045 * .75, 'default effects level unchanged');
-  assert.equal(peak(record), .045 * .75);
-  assert.equal(peak({ ...record, sfxVolume: 50 }), .045 * .75 * .5);
+  assert.equal(before100, .045, 'effects master 1.0 since the 2026-12-05 mix standard');
+  assert.equal(peak(record), .045);
+  assert.equal(peak({ ...record, sfxVolume: 50 }), .045 * .5);
   assert.equal(main.volume, .3, 'the music keeps its own size');
   assert.equal(peak({ ...record, sfxVolume: 0 }), null, '0 % plays nothing');
-  assert.equal(peak({ ...record, sfxVolume: 250 }), .045 * .75);
+  assert.equal(peak({ ...record, sfxVolume: 250 }), .045);
   delete globalThis.AudioContext; delete globalThis.Audio; delete globalThis.document;
 });
