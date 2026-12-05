@@ -6,7 +6,7 @@ export function initialState() {
   // Sound: music, effects and voices have their own switches; music and effects have a size (percent;
   // music 63 since 2026-12-05 (mix standard: music about 6 LU under a voice; 30 before), effects 100 = the level before it became adjustable).
   // `muted` now only means "all off"; it stays in the save so records and builds from before the split still read correctly.
-  return { version: 1, mapRepairs: [], mapHits: {}, evidence: {}, achievement: {}, predictions: {}, completed: [], unlocked: false, muted: false, music: true, sfx: true, voice: true, musicVolume: 63, sfxVolume: 100, reduced: false, last: 'map', drafts: {
+  return { version: 1, mapRepairs: [], mapHits: {}, evidence: {}, achievement: {}, predictions: {}, completed: [], unlocked: false, muted: false, music: true, sfx: true, voice: true, musicVolume: 63, musicMix: 1, sfxVolume: 100, reduced: false, last: 'map', drafts: {
     p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {}, transfer: '' },
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
     p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
@@ -35,6 +35,9 @@ export function restoreState(raw) {
   base.voice = raw.muted !== true && (typeof raw.voice === 'boolean' ? raw.voice : base.sfx);
   base.muted = !base.music && !base.sfx && !base.voice;
   if (Number.isFinite(raw.musicVolume)) base.musicVolume = Math.max(0, Math.min(100, Math.round(raw.musicVolume)));
+  // 2026-12-06: the default size rose from 30 to 63 (mix standard). A save still at exactly the old default was never moved,
+  // so it moves once; musicMix marks the save as migrated, and any other size (or 30 chosen after that) stays as it is.
+  if (raw.musicMix !== 1 && raw.musicVolume === 30) base.musicVolume = 63;
   if (Number.isFinite(raw.sfxVolume)) base.sfxVolume = Math.max(0, Math.min(100, Math.round(raw.sfxVolume)));
   const records = raw.evidence && typeof raw.evidence === 'object' && !Array.isArray(raw.evidence) ? raw.evidence : {};
   // Records began 2026-11-09; mapHits (11-14), music·sfx·musicVolume (11-19), voice (11-20) and achievement (12-01) came

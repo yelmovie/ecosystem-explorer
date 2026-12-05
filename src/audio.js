@@ -1,4 +1,5 @@
 import { createThemeEffects } from './theme-effects.js';
+import { setLevel, onGainReady } from './media-gain.js';
 // Soft birdlike discovery tones and water-drop connections, synthesized locally.
 // Settings: the music and the effects each have a switch and a size; voices have their own switch (app.js).
 let musicOn = true, sfxOn = true, musicLevel = .3, sfxLevel = 1, mediaActive = false;
@@ -39,6 +40,8 @@ function syncMusic() {
 let focus = false, glide = 0;
 function fadeMusic(target) {
   const audio = music, frame = globalThis.requestAnimationFrame; if (frame) cancelAnimationFrame(glide);
+  // Gain path first (iPad Safari ignores el.volume; media-gain.js), the same 0.3 s glide; el.volume stays the fallback.
+  if (audio && setLevel(audio, target, audio.paused ? 0 : .3)) return;
   if (!audio || audio.paused || !frame) { if (audio) audio.volume = target; return; }
   const from = audio.volume, t0 = performance.now();
   const step = now => { const k = Math.min(1, (now - t0) / 300); audio.volume = from + (target - from) * k; if (k < 1 && audio === music) glide = requestAnimationFrame(step); };
@@ -46,6 +49,7 @@ function fadeMusic(target) {
 }
 function sync() { passVoice(effects.sync); syncMusic(); }
 document.addEventListener('visibilitychange', syncMusic);
+onGainReady(syncMusic);
 globalThis.addEventListener?.('pagehide', () => music?.pause());
 export function startMusic() { if (started) return; started = true; effects.unlock(); syncMusic(); }
 export function setMusic(next) { if (next === track) return; track = next; if (next === 'final') finalDone = false; syncMusic(); }

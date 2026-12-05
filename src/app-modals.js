@@ -1,5 +1,6 @@
 // Moved from app.js on 2026-12-05 (E2: file size). The code is the same; app.js variables are read and set through UI.
 import { UI } from './app.js';
+import { setLevel } from './media-gain.js';
 import { CREDIT, achievementHtml, activities, app, btn, choice, configureAudio, esc, evidenceCount, icon, mediaPriority, filmOpen, modal, mountNarrationControl, narration, practiceActions, recordStore, render,
  save, scheduleExperiment, stopPlayback, updatePlaybackControls, voiceByText, voiceLines } from './app.js';
 export function npcDialogueArt(character) {
@@ -135,7 +136,7 @@ export function showConcept(id, next='') {
   const video=modal.querySelector('video');video.muted=!UI.state.sfx;
   // While a caption voice plays, the film's sound drops to 30 % (0.2 s glide) and comes back after it.
   let filmLevel=1,filmFade=0;
-  const glideFilm=to=>{if(to===filmLevel)return;filmLevel=to;cancelAnimationFrame(filmFade);const from=video.volume,t0=performance.now();const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/200));
+  const glideFilm=to=>{if(to===filmLevel)return;filmLevel=to;cancelAnimationFrame(filmFade);if(setLevel(video,to,.2))return;const from=video.volume,t0=performance.now();const step=t=>{const k=Math.min(1,Math.max(0,(t-t0)/200));
   video.volume=from+(to-from)*k;if(k<1)filmFade=requestAnimationFrame(step);};filmFade=requestAnimationFrame(step);};
   const unduckFilm=narration.subscribe(s=>glideFilm(s.status==='playing'&&String(s.id).startsWith('concept-')?.3:1));
   UI.activityScreen.mountConceptRecall(modal,video,id,c,reduceVideo);
