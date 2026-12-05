@@ -26,9 +26,9 @@ function syncMusic() {
     music.onended = () => { if (music?.dataset.track === 'final' && !mapFinale) { finalDone = true; syncMusic(); } };
   }
   music.loop = loop;
-  // Ducked under character voices (−4.4 dB, so a voice sits about 16 LU over the music at the default size and 6 LU at full
-  // size) and lowered on activity screens, where students read and answer (−3 dB). Changes glide over 0.3 s, never jump.
-  fadeMusic(musicLevel * (mediaActive ? .6 : 1) * (focus ? .7 : 1) * (after ? .45 : 1));
+  // Ducked under character voices (×.25, the shared value of the 16 projects; kept by the user's decision 2026-12-05) and
+  // lowered on activity screens, where students read and answer (−3 dB). Changes glide over 0.3 s, never jump.
+  fadeMusic(musicLevel * (mediaActive ? .25 : 1) * (focus ? .7 : 1) * (after ? .45 : 1));
   if (music.paused) music.play().catch(() => {});
 }
 let focus = false, glide = 0;
