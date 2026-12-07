@@ -61,6 +61,11 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.hotspot,.drag
 html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.hotspot,.drag-card,.web-node)>:is(b,span:last-child:not(:first-child)),html body #app:is(.activity-shell,.activity-flow) .stage-page .hotspot b{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--scene-paper);border:1px solid #fff;box-shadow:0 3px 0 #6d654c2b;color:var(--scene-ink);font-weight:850;white-space:nowrap}
 html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.hotspot,.drag-card,.role-token,.web-node).selected .specimen-art{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 10px #ffe48f) drop-shadow(0 12px 8px #10261c55)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.hotspot,.drag-card,.role-token,.web-node).selected>:is(b,span:last-child:not(:first-child)){background:#ffe48f;border-color:#fff6d0}
+/* The chosen start of a food link must read at a glance: a ring that breathes, like the drag state. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .web-node.selected .specimen-art{border-radius:50%;outline:4px solid #ffd75e;outline-offset:3px;animation:link-source 1.3s ease-in-out infinite}
+@keyframes link-source{50%{outline-color:#fff3b8;outline-offset:7px}}
+html.reduced-motion body #app .stage-page .web-node.selected .specimen-art{animation:none}
+@media(prefers-reduced-motion:reduce){html body #app .stage-page .web-node.selected .specimen-art{animation:none}}
 /* Long place names (그루터기의 버섯) wrap under the object instead of spilling past it at 18px. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot b:not(#_){white-space:normal;max-width:100%;text-align:center;word-break:keep-all;line-height:1.2}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .hotspot.found .specimen-art{filter:drop-shadow(0 0 8px #bfe39a) drop-shadow(0 10px 8px #10261c55)}
@@ -103,7 +108,7 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .certificate-actio
 }
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-footer>span{display:none}
 html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.work-footer,.completion-actions) .button.primary{background:linear-gradient(180deg,#ffe48f,#f2c14e)!important;background-color:#f2c14e!important;border:2px solid #fff3c7;color:#3d3214;box-shadow:0 5px 0 #b38a2c,0 10px 22px #0002;font-weight:900;border-radius:16px}
-html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.work-footer,.completion-actions) .button:not(.primary){border-radius:16px;background:var(--scene-paper);border:1px solid #fff;box-shadow:0 3px 0 #6d654c26}
+html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.work-footer,.completion-actions) .button:not(.primary):not(.golden){border-radius:16px;background:var(--scene-paper);border:1px solid #fff;box-shadow:0 3px 0 #6d654c26}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .activity-complete{justify-content:space-between;flex-wrap:wrap;background:var(--scene-paper);border:2px solid #fff;border-radius:22px;box-shadow:0 10px 28px #16302330;padding:8px 14px}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .stage-transport{background:none;border:0;box-shadow:none}
 

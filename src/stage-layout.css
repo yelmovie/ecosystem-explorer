@@ -230,6 +230,10 @@ body:has(#app.activity-shell){overflow:hidden;overscroll-behavior:none}
 #app.activity-shell .stage-page .compare-prediction:last-child{margin-bottom:0}
 #app.activity-shell .compare-reflection .work-footer{flex-direction:column;align-items:stretch}
 #app.activity-shell .compare-reflection .completion-actions{justify-content:flex-end}
+/* Narrow side column: keep each label whole; the next-step button takes its own row. */
+#app.activity-shell .compare-reflection .completion-actions{flex-wrap:wrap}
+#app.activity-shell .compare-reflection .completion-actions .button{flex:0 0 auto}
+#app.activity-shell .compare-reflection .completion-actions .button.primary{flex:1 1 100%}
 
 /* P07: evidence and the cause chain remain visible together. */
 #app.activity-shell .stage-page [data-stage="p07"]{grid-template-rows:minmax(0,1fr) auto}

@@ -28,7 +28,7 @@ import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, pl
 import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions, stagePredictions } from './data.js';
 import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck, needRight } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
-import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, toggleStrategy } from './app-actions.js';
+import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, placeRoleTransfer, placeTransfer, toggleStrategy } from './app-actions.js';
 import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showStory, storySeen } from './app-modals.js';
 import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter } from './app-pages.js';
 import { installActions } from './app-actions.js';
@@ -409,6 +409,8 @@ installActions();
 const interactionHandlers = {app,
   applyDrop(kind,item,group){
     const d=state.drafts[route];if(!d)return;
+    if(kind==='classify'&&route==='p02'&&item==='seawater'&&['living','nonliving'].includes(group)){if(!placeTransfer(d,group))return;autoRecord();save();render();return;}
+    if(kind==='role'&&route==='p03'&&item==='mold'&&roles.some(r=>r.id===group)){if(!placeRoleTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='classify'&&route==='p02'&&specimens.some(s=>s.id===item)&&['living','nonliving'].includes(group)){d.groups[item]=group;selectedSpecimen='';checkSort(d);}
     else if(kind==='role'&&route==='p03'&&roles.some(r=>r.id===item)&&roles.some(r=>r.id===group)){d.roles[item]=group;selectedRole='';checkRoles(d);}
     else if(kind==='element'&&route==='p10'&&finalElements.some(e=>e.id===item)){if(!d.elements.includes(item))d.elements.push(item);d.tested=false;}

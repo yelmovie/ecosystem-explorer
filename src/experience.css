@@ -119,7 +119,7 @@ dialog{inset:0;margin:auto;width:min(900px,calc(100vw - 40px));max-width:calc(10
 .cause-token-tray>.cause-token>.icon{flex:0 0 24px;width:24px;height:24px;color:var(--forest)}
 .cause-slot small{display:flex;align-items:center;gap:8px;font-weight:750}
 .cause-slot small>span{display:grid;place-items:center;flex:0 0 28px;min-width:28px;height:28px;background:#dce8ce;border-radius:50%;color:var(--forest)}
-.cause-slot.filled{background:#e7efdb}
+.cause-slot.filled{background:#e7efdb}.cause-slot.recheck{background:#fff1dc;box-shadow:inset 0 0 0 2px #d9893a}.cause-slot.recheck small>span{background:#f6cf9c;color:#7a3f12}
 .cause-slot>b{min-width:0;word-break:keep-all;line-height:1.5}
 .cause-findings article>h3{display:flex;align-items:center;gap:8px}
 .cause-findings article>h3>.icon{flex:0 0 24px;width:24px;height:24px;color:var(--forest)}

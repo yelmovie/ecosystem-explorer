@@ -55,19 +55,27 @@ export function connect(d,id,final=false) {
   if(d.edges.includes(edge)){d.selected=id;UI.chainedSource='';return;}
   const from=d.selected;
   d.edges.push(edge);if(final)d.tested=false;playSound('connect');delete misses[`${UI.route}:edge`];
-  if(!final)toast(`이었어! ${organisms.find(o=>o.id===from).name} → ${organisms.find(o=>o.id===id).name}. 양분이 먹히는 쪽에서 먹는 쪽으로 옮겨 가.`);
+  if(!final){
+    // Vary the praise by what the new link did to the web; it describes only the link just made.
+    const name=v=>organisms.find(o=>o.id===v).name,eats=d.edges.filter(e=>e.endsWith(`>${id}`)).length,eaten=d.edges.filter(e=>e.startsWith(`${from}>`)).length;
+    const obj=n=>n+((n.charCodeAt(n.length-1)-0xAC00)%28?'을':'를'),few=['','한','두','세','네'];
+    toast(`이었어! ${name(from)} → ${name(id)}. ${eats>1?`${name(id)}의 먹이가 ${few[eats]||eats} 가지가 됐어. 한쪽이 줄어도 다른 먹이가 있어.`
+      :eaten>1?`${obj(name(from))} 먹는 생물이 ${few[eaten]||eaten} 종류야. 길이 여러 갈래로 갈라졌어.`:'양분이 먹히는 쪽에서 먹는 쪽으로 옮겨 가.'}`);
+  }
   UI.feedbackEvent={type:'connect',value:id};
   d.selected=UI.activityScreen.nextConnection(d.edges,from,id,final?d.elements:undefined);
   UI.chainedSource=d.selected;
 }
 export function checkCause(d) {
   if(!['action','change','impact'].every(k=>d.picks[k]!==undefined))return;
+  if(d.recheck?.length)return; // wait until every marked slot has been changed once
   if(!['action','change','impact'].every(k=>d.picks[k]===0)){
     const names={action:'사람의 행동',change:'환경 변화',impact:'생물의 영향'},wrong=['action','change','impact'].filter(k=>d.picks[k]!==0).map(k=>names[k]),key=`p07:${d.row}`;
-    if(nudge(key,UI.activityScreen.retryNotes.p07(wrong,causes[d.row].keys))>=3)d.picks={action:0};
+    d.recheck=['action','change','impact'].filter(k=>d.picks[k]!==0);
+    if(nudge(key,UI.activityScreen.retryNotes.p07(wrong,causes[d.row].keys))>=3){d.picks={action:0};d.recheck=[];}
     return;
   }
-  delete misses[`p07:${d.row}`];
+  delete misses[`p07:${d.row}`];d.recheck=[];
   const row=String(d.row);
   if(d.solved.includes(row))return;
   d.solved.push(row);
@@ -107,10 +115,21 @@ export function checkRoles(d){
   for(const r of back)delete d.roles[r.id];
   UI.selectedRole=back[0].id;nudge('p03:roles',UI.activityScreen.retryNotes.p03(back.map(r=>r.target)));
 }
+// The new example at the end of p02/p03 can be tapped as a choice or dropped into a box: both land here.
+export function placeTransfer(d,value){
+  if(!specimens.every(s=>d.groups[s.id]===s.type))return false;
+  if(value==='nonliving'){d.transfer=value;playSound('discover');}else{d.transfer='';nudge('p02:sea',[seawaterFeedback.retry,seawaterFeedback.hint,seawaterFeedback.last]);}
+  return true;
+}
+export function placeRoleTransfer(d,value){
+  if(!roles.every(r=>d.roles[r.id]===r.id))return false;
+  if(value===roleTransfer.answer){d.transfer=value;playSound('discover');delete misses['p03:transfer'];}else{d.transfer='';nudge('p03:transfer',[roleTransfer.why[value],roleTransfer.hint,roleTransfer.last]);}
+  return true;
+}
 export function placeCause(d,item,group){
   const [key,n]=item.split(':');
   if(key!==group){noteMiss('p07');toast('사람의 행동인지, 환경 변화인지, 생물의 영향인지 살펴봐.',true);think(1);return false;}
-  d.picks[group]=Number(n);playSound('connect');return true;
+  d.picks[group]=Number(n);if(d.recheck)d.recheck=d.recheck.filter(k=>k!==group);playSound('connect');return true;
 }
 // Listeners registered once by app.js, where they stood before the move.
 export function installActions() {
@@ -265,8 +284,7 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'observe':d.current=d.current===value?'':value;playSound('pick');break;
     case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);d.current='';playSound('discover');
     delete misses[`p01:${o.id}`];toast(o.proof);}else nudge(`p01:${o.id}`,[o.why?.[value]||o.retry[0],o.retry[1],o.retry[2]]);break;}
-    case'transfer':if(!specimens.every(s=>d.groups[s.id]===s.type))return;
-      if(value==='nonliving'){d.transfer=value;playSound('discover');}else{d.transfer='';nudge('p02:sea',[seawaterFeedback.retry,seawaterFeedback.hint,seawaterFeedback.last]);}break;
+    case'transfer':if(!placeTransfer(d,value))return;break;
     case'remove-role':if(d.removed===value)return;d.removed=value;d.ran=false;d.restored=false;d.step=0;d.answer='';d.prediction='';break;
     case'prediction':if(d.ran)return;d.prediction=value;d.ran=true;d.restored=false;d.step=0;d.answer='';UI.playback.running=true;UI.playback.cursor=0;playSound('experiment');break;
     case'experiment-skip':if(!d.ran||d.step>=2)return;d.step=2;break;
@@ -295,8 +313,7 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'strategy-need':{if(!d.ran)return;d.need=value;
       if(needRight(d)){delete misses['p09:need'];playSound('discover');}else{d.need='';nudge('p09:need',UI.activityScreen.retryNotes.p09(d.selected,value));}break;}
     case'strategy-reason':if(!needRight(d))return;d.reason=value;playSound('pick');break;
-    case'role-transfer':if(!roles.every(r=>d.roles[r.id]===r.id))return;
-      if(value===roleTransfer.answer){d.transfer=value;playSound('discover');delete misses['p03:transfer'];}else{d.transfer='';nudge('p03:transfer',[roleTransfer.why[value],roleTransfer.hint,roleTransfer.last]);}break;
+    case'role-transfer':if(!placeRoleTransfer(d,value))return;break;
     case'final-start':d.phase='design';UI.designTab='elements';
       // The food web was already built in P05; bring it in so the final mission focuses on new ideas.
       if(!d.edges.length&&UI.activityScreen.importFoodWeb(UI.state))toast('5단계에서 이은 먹이그물을 가져왔어! 이제 생물이 살아갈 조건을 더해 봐.');break;

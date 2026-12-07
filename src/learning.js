@@ -184,7 +184,9 @@ export function nextCue(id, d, context) {
 // the next two step up by count: a clue to compare, then half of it worked together. None of them names the answer.
 const placeNames = { water: '물 상태', habitat: '서식처', forest: '숲 상태' };
 export const retryNotes = {
-  p02: (back, inLiving) => [`돌아온 카드 ${back.length}장 가운데 생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 왔어. 놓았던 상자의 기준과 다시 견줘 봐.`,
+  p02: (back, inLiving) => [inLiving && inLiving < back.length
+      ? `생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 돌아왔어. 놓았던 상자의 기준과 다시 견줘 봐.`
+      : `${inLiving ? '생물' : '비생물'} 상자에 둔 카드 ${back.length}장이 돌아왔어. 그 상자의 기준과 다시 견줘 봐.`,
     '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
   p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 잡아먹는 생물은 하나뿐이야. 그 카드부터 자리를 찾아 주자.'],
   p04: (role, pick) => [({

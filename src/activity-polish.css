@@ -19,6 +19,9 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .observation-note 
 
 /* 3. P02: the seawater question comes with its picture; cards read larger. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .transfer .transfer-art:not(#_){flex:0 0 auto;width:88px;height:88px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 3px #fff,0 4px 10px #1a352833}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .transfer .transfer-drag:not(#_){flex:0 0 auto;display:block;cursor:grab;border-radius:14px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .transfer .transfer-drag:active:not(#_){cursor:grabbing}
+.drag-ghost.classify-ghost .transfer-art,.drag-ghost.role-ghost .transfer-art{width:88px;height:88px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 3px #fff,0 8px 18px #1a352855}
 
 /* 4. P04: the model picture shows the change. --k runs 0 → 1 as the change sets in. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being .specimen-art:not(#_){width:clamp(84px,9.5cqw,132px);height:clamp(84px,9.5cqw,132px);transition:transform .9s ease,filter .9s ease,opacity .9s ease}
@@ -70,6 +73,9 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome 
 html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-status:not(#_){font-size:14px;font-weight:800;color:#1f4a35}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-question h3:not(#_){margin:0 0 8px;font-size:var(--body-size);line-height:1.35;color:#17382d}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-read:not(#_){margin:0;padding:8px 12px;border-radius:12px;background:#e4f1d8;color:#1f4a35;font-weight:800;font-size:var(--support-size);line-height:1.45}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-answer:not(#_){display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:14px;background:#fff3c4;border:2px solid #e3b84a;color:#17382d;font-weight:800}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-answer .icon{width:20px;height:20px;flex-basis:20px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-reflection:not(#_){justify-content:safe center}
 
 /* 8. P10: short element names stay on one line. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element b:not(#_){white-space:nowrap}

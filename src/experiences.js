@@ -36,8 +36,8 @@ ${role.id==='decomposer'?`<p class="experiment-explanation">${decomposerExplanat
 <img class="experiment-backdrop" src="./assets/learning-v2/forest-floor-lab-v3.webp" alt="" width="1280" height="720" aria-hidden="true">\
 <span class="tank-sun">${specimenArt('sun')}</span>${extras}${roles.map(r=>!d.ran?btn(being(r),'remove-role',r.id,`tank-being pullable ${d.removed===r.id?'pulled':''}`,
   `data-drag="pull" data-item="${r.id}" aria-pressed="${d.removed===r.id}" aria-label="${tankNames[r.id]}(${r.name}) 모형에서 빼기"`):`<span class="tank-being ${mood(r)}">${being(r)}</span>\
-`).join('')}${!d.ran?`<div class="pull-bin" data-drop="pull" data-group="bin" aria-hidden="true"><span>${specimenArt(role.id==='consumer'?'grasshopper':role.id)}</span>\
-<b>뺄 생물 · ${role.name}</b></div>`:''}</div>${metrics(vals,experimentLabels)}<details class="stage-note"><summary>모형 안내</summary><p>다른 조건을 같게 두고 같은 역할의 생물을 모두 빼 본 모형이야. 짙은 세로선은 처음 상태야. 막대는 변화 방향을 \
+`).join('')}${!d.restored?`<div class="pull-bin${d.ran?' holding':''}" ${d.ran?'':'data-drop="pull" data-group="bin"'} aria-hidden="true"><span>${specimenArt(role.id==='consumer'?'grasshopper':role.id)}</span>\
+<b>${d.ran?'뺀 생물':'뺄 생물'} · ${role.name}</b></div>`:''}</div>${metrics(vals,experimentLabels)}<details class="stage-note"><summary>모형 안내</summary><p>다른 조건을 같게 두고 같은 역할의 생물을 모두 빼 본 모형이야. 짙은 세로선은 처음 상태야. 막대는 변화 방향을 \
 나타내는 모형값이야. 실제 양분의 양·개체수·백분율을 잰 값은 아니야. 실제 변화의 크기와 걸리는 시간은 환경에 따라 달라.</p></details></section></div>${completedFooter('p04',
   d.step===2&&d.restored&&d.answer===role.prediction,'실험 기록하기')}`;
 }
@@ -130,7 +130,7 @@ export function causeView(d,ui) {
   return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><small>현장 ${d.solved.length+1}/2</small><h3>${c.title}</h3><p>${c.clue}</p></div></div><div class="cause-board">\
 <div class="cause-token-tray">${tokens.map(({key,j,t})=>btn(`<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
   `data-drag="cause" data-item="${key}:${j}" aria-pressed="${d.picks[key]===j}"`)).join('')}</div><div class="cause-drop-chain">${[['action','사람의 행동'],['change','환경 변화'],['impact','생물의 영향']].map(([key,label],
-  i)=>`<section data-drop="cause" data-group="${key}"><div class="cause-slot ${d.picks[key]!==undefined?'filled':''}"><small><span>${i+1}</span>${label}</small><b>${d.picks[key]===undefined?'—':c[key][d.picks[key]]}</b>\
+  i)=>`<section data-drop="cause" data-group="${key}"><div class="cause-slot ${d.picks[key]!==undefined?'filled':''} ${d.recheck?.includes(key)?'recheck':''}"><small><span>${i+1}</span>${label}</small><b>${d.picks[key]===undefined?'—':c[key][d.picks[key]]}</b>\
 </div></section>`).join(`<span class="chain-arrow">${icon('next')}</span>`)}</div></div></div>${completedFooter('p07',false,'원인 추적 마치기')}`;
 }
 
@@ -140,8 +140,11 @@ export function strategyView(d,ui,reflect) {
   const previous=d.history.slice(0,-1).map(s=>{try{return JSON.parse(s);}catch{return [];}});
   // Reading the result comes first: which place still needs care? Only then the reason for the plan.
   const places=[['water','물 상태'],['habitat','서식처'],['forest','숲 상태']],needs=careNeeds(d.selected),read=needRight(d);
-  const needQuestion=`<div class="strategy-question"><h3>아직 「돌봄 필요」인 곳은?</h3><div class="choices" role="group" aria-label="아직 돌봄이 필요한 곳">${[...places,['none','없어. 세 곳 모두 나아졌어.']].map(([id,t])=>choice(t,'strategy-need',id,
-  read&&d.need===id)).join('')}</div></div>`;
+  const needChoices=[...places,['none','없어. 세 곳 모두 나아졌어.']];
+  // Once read correctly, the first question folds to its answer so the reason question stays in view.
+  const needQuestion=read?`<div class="strategy-question answered"><h3>아직 「돌봄 필요」인 곳은?</h3><p class="strategy-answer">${icon('check')} ${needChoices.find(([id])=>id===d.need)?.[1]||''}</p></div>`
+    :`<div class="strategy-question"><h3>아직 「돌봄 필요」인 곳은?</h3><div class="choices" role="group" aria-label="아직 돌봄이 필요한 곳">${needChoices.map(([id,t])=>choice(t,'strategy-need',id,
+  false)).join('')}</div></div>`;
   const readBack=read?`<p class="strategy-read" role="status">${needs.length?`맞아. ${places.filter(([id])=>needs.includes(id)).map(([,t])=>t).join('·')} 막대가 아직 짧아. 「작전 바꾸기」로 대책을 바꿔 견줘 볼 수도 있어.`:'맞아. 세 곳 모두 처음보다 나아졌어.'}</p>\
 <div class="strategy-question"><h3>이 작전으로 먼저 해결하려 한 문제는?</h3><div class="choices" role="group" aria-label="먼저 해결하려 한 문제">${d.selected.map(id=>choice(strategies.find(s=>s.id===id).desc,'strategy-reason',id,
   d.reason===id)).join('')}</div></div>`:'';

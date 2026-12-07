@@ -84,7 +84,7 @@ ${same?'':`<span>내 예상은 「${esc(mine.replace(/\.$/,''))}」</span>`}<spa
     if(!state.completed.includes(id)||replaying(state,id))return eligible?`<div class="work-footer">${btn(label,'complete',id,'button primary')}</div>`:'';
     const index=activities.findIndex(a=>a.id===id), next=index%2===1?null:activities[index+1];
     const replay = id === 'p04' && !eligible;
-    return `<div class="work-footer activity-complete">${replay?'':`<div class="completion-copy" role="status"><b>${icon('check')} ${emphasizeConcept(learningNotes[id].success,learningNotes[id].terms)}</b>${predictionReview(id)}</div>`}\
+    return `<div class="work-footer activity-complete">${replay?'':`<div class="completion-copy" role="status"><b>${icon('check')}<span>${emphasizeConcept(learningNotes[id].success,learningNotes[id].terms)}</span></b>${predictionReview(id)}</div>`}\
 <div class="completion-actions">${canReplay(state,id)?btn('다시 도전','replay-start',id,'button subtle','aria-label="다시 도전: 도움을 덜 받고 한 번 더 해 보기"'):''}${btn(`${icon('play')} 개념 보기`,'concept',id,'button \
 subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next')}`,'completion-next',next?.id||'map',replay?'button subtle':'button primary',
     `aria-label="다음 탐험: ${next?.title||'탐험 지도'}"`)}</div></div>`;
@@ -120,8 +120,8 @@ subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next
     return `<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
     '생물이 살아갈 환경이야.']].map(([id,name,desc])=>`<section class="sort-zone" data-drop="classify" data-group="${id}" aria-label="${name} 조사 상자">${btn(`<b>${name}</b><span>${desc}</span>`,'specimen-place',id,'zone-label',
     `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>\
-${specimens.every(s=>d.groups[s.id]===s.type)?`<div class="transfer"><img class="transfer-art" src="./assets/learning-v3/seawater.webp" alt="바닷가에서 유리병에 담은 바닷물" width="640" height="640" \
-decoding="async" draggable="false">\
+${specimens.every(s=>d.groups[s.id]===s.type)?`<div class="transfer"><span class="transfer-drag" data-drag="classify" data-item="seawater" title="위 상자로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/seawater.webp" alt="바닷가에서 유리병에 담은 바닷물" width="640" height="640" \
+decoding="async" draggable="false"></span>\
 <div><p>바다의 <b>바닷물 자체</b>도 같은 기준으로 나눠 볼까?</p>${d.transfer==='nonliving'?`<p class="transfer-feedback" role="status">${seawaterFeedback.success}</p>`:''}</div>${choice('생물','transfer','living',false)}${choice('비생물','transfer','nonliving',d.transfer==='nonliving')}</div>`:''}${completedFooter('p02',
     specimens.every(s=>d.groups[s.id])&&!!d.transfer,'분류 확인하기')}`;
   }
@@ -136,8 +136,8 @@ decoding="async" draggable="false">\
 <div class="role-zones">${roles.map(r=>`<section class="role-zone" data-drop="role" data-group="${r.id}">${btn(`<b>${r.name}</b><small>${{producer:'스스로 양분을 만들어.',consumer:'다른 생물을 먹어.',
     decomposer:'죽은 생물을 분해해.'}[r.id]}</small>`,'role-place',r.id,'zone-label role-stamp',
     `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 ${r.name}에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>\
-${roles.every(r=>d.roles[r.id]===r.id)?`<div class="transfer role-transfer"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" \
-decoding="async" draggable="false">\
+${roles.every(r=>d.roles[r.id]===r.id)?`<div class="transfer role-transfer"><span class="transfer-drag" data-drag="role" data-item="mold" title="위 역할 칸으로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" \
+decoding="async" draggable="false"></span>\
 <div><p><b>처음 보는 곳</b> ${roleTransfer.text} 곰팡이는 어떤 역할일까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${roleTransfer.success}</p>`:''}</div>\
 ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',roles.every(r=>d.roles[r.id]===r.id)&&!!d.transfer,'역할 확인하기')}`;
   }
