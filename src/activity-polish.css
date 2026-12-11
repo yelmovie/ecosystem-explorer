@@ -91,7 +91,7 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .ho
 html body #app.activity-shell .stage-page [data-stage="p02"] .placed-cards .drag-card .specimen-art:not(#_){width:clamp(72px,8cqw,104px);height:clamp(72px,8cqw,104px)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .observation-layout.is-inspecting>.observation-note:not(#_){background:#fffdf4f5}
 /* A long note wraps inside the guide line instead of reaching the corner buttons. */
-html body #app .stage-page .mission-guide.has-note:not(#_){max-width:min(calc(100% - 300px),920px)}
+html body #app .stage-page .mission-guide.has-note:not(#_){max-width:min(calc(100% - 368px),920px)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-status:not(#_){position:static;order:3;padding:0;background:none}
 /* P03 +1 (2026-12-02): the new-place question sits under the three boxes, like the P02 seawater one. */
 html body #app.activity-shell .stage-page [data-stage="p03"]:has(>.role-tray:empty):has(>.role-transfer):not(#_){grid-template-rows:minmax(0,1fr) auto auto}

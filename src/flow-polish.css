@@ -83,8 +83,9 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .mission-guide:has
   padding:2px 4px 2px 14px;border:1px solid #fff9;border-radius:16px;
   background:#fffdf4f2;box-shadow:0 5px 15px #102b2426;backdrop-filter:none;
 }
+/* 368px keeps clear of the home·back·map buttons (16px inset + 3×48 + 2×8 gaps + 8px) on each side. */
 html body #app.activity-shell .stage-page .mission-guide:has(>.activity-heading){
-  inset:8px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 232px);
+  inset:8px auto auto 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 368px);
 }
 html body #app:is(.activity-shell,.activity-flow) .stage-page .mission-guide>.activity-heading{
   position:static;display:block;width:auto;max-width:none;height:auto;min-height:0;margin:0;padding:0 12px 0 0;
