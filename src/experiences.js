@@ -3,7 +3,7 @@ import { finalCheck, strategyCost, reachable, recovery, careNeeds, needRight } f
 import { specimenArt, riverArt, restorationBoard, clueArt } from './visuals.js';
 import { experimentLabels, experimentSummary } from './metrics.js';
 import { foodEvidence } from './learning.js';
-import { readyToRecord, rolesTried, plansTried, reads } from './progress.js';
+import { readyToRecord, rolesTried, plansTried, reads, p06Unread } from './progress.js';
 const htmlText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // P04: the model picture itself shows what a missing role does (grass gone or spreading, animals weak, leaves piling up);
@@ -54,7 +54,7 @@ function predictionBox(d,choice) {
   const predict=d.predict||{},name=id=>organisms.find(o=>o.id===id).name;
   const next=['grasshopper','frog'].find(id=>!d.tested.includes(id)),shown=next&&predict[next]?next:d.removed;
   // 2026-12-11: after each removal the student reads the two panels first; the verdict and the next step come after.
-  if(d.removed&&!reads.has('p06:'+d.removed))return `<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="${name(d.removed)}를 뺀 뒤 뱀까지 먹이 길이 남은 모형">\
+  if(p06Unread(d))return `<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="${name(d.removed)}를 뺀 뒤 뱀까지 먹이 길이 남은 모형">\
 ${[['A','A만'],['B','B만'],['both','둘 다'],['none','둘 다 없어']].map(([id,text])=>choice(text,'compare-read',`${d.removed}:${id}`)).join('')}</div></div>`;
   const mine=predict[shown]?`<p class="compare-prediction" role="status"><b>내 예상</b> ${pathPredictions.find(([id])=>id===predict[shown])[1]} ${shown===d.removed?`<span class="prediction-verdict">\
 ${predict[shown]==='A'?'예상대로야. A만 뱀까지 가는 길이 끊겼어.':'예상과 달랐어. B에는 뱀까지 가는 길이 남았어.'}</span>`:`이제 ${name(shown)}를 빼서 확인해 봐.`}</p>`:'';
@@ -65,7 +65,7 @@ ${predict[shown]==='A'?'예상대로야. A만 뱀까지 가는 길이 끊겼어.
 export function compareView(d,ui) {
   const {btn,choice,icon,webGraph,completedFooter}=ui;
   const simple=['plants','grasshopper','frog','snake'];
-  const reflection=d.tested.length===2&&(!d.removed||reads.has('p06:'+d.removed))?`<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="두 모형의 반응이 다른 까닭">${choice('B에는 사라진 생물을 거치지 않는 다른 먹이 길이 있어.','compare-answer','paths',
+  const reflection=d.tested.length===2&&!p06Unread(d)?`<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="두 모형의 반응이 다른 까닭">${choice('B에는 사라진 생물을 거치지 않는 다른 먹이 길이 있어.','compare-answer','paths',
   d.answer==='paths')}${choice('B에서는 그 생물을 빼지 않아서 길이 남았어.','compare-answer','kept',false)}${choice('생물의 종류가 많으면 어떤 변화에도 항상 안전해.','compare-answer','always',false)}</div></div>`:predictionBox(d,choice);
   return `<div class="compare-grid">${[['A','한 갈래 먹이사슬',chainEdges,simple],['B','여러 갈래 먹이그물',foodEdges,organisms.map(o=>o.id)]].map(([id,title,edges,active])=>{const hasPath=!d.removed||reachable(edges,active,
   d.removed).has('snake');return `<section class="compare-panel"><h3><span>${id}</span>${title}</h3>${webGraph(edges,{active,removed:d.removed,action:null,small:true,graphId:id,tap:['grasshopper','frog'],

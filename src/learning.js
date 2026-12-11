@@ -2,7 +2,7 @@ import { learningNotes } from './teaching-content.js';
 export { learningNotes, curriculum } from './teaching-content.js';
 import { finalCheck, needRight, careNeeds } from './engine.js';
 import { activities, specimens, seawaterFeedback, roles } from './data.js';
-import { rolesTried, plansTried, reads } from './progress.js';
+import { rolesTried, plansTried, reads, p06Unread } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
 // highlight and the scene buttons all read these numbers (see films/ and tests/concept-timing).
@@ -126,7 +126,7 @@ export function activityGuidance(id, d, context = {}) {
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
     case 'p06': {
       const next = ['grasshopper','frog'].find(value => !d.tested.includes(value));
-      if (d.removed && !reads.has('p06:'+d.removed)) return options('뱀까지 먹이 길이 남은 쪽을 골라.','[data-action="compare-read"]');
+      if (p06Unread(d)) return options('뱀까지 먹이 길이 남은 쪽을 골라.','[data-action="compare-read"]');
       // Predict first: one organism leaves, every other condition stays the same.
       if (next && !d.predict?.[next]) return options(`조건은 그대로, ${next==='grasshopper'?'메뚜기':'개구리'}만 빼면? 예상해 봐.`,'[data-action="compare-predict"]');
       return next

@@ -9,6 +9,8 @@ export const plansTried = d => new Set((d.history || []).map(h => { try { return
 // shortcut: readings checked on screen (p06 「which model kept a path」) are not saved; after a reload the current
 // removal is read again. Keys look like 'p06:frog'. Upgrade to a saved field only if the save format may change.
 export const reads = new Set();
+// P06 asks for the reading of the current removal, unless the reason is already chosen (a finished or reopened save).
+export const p06Unread = d => !!d.removed && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
 export function readyToRecord(id, d) {
   if (!d) return false;
   switch (id) {

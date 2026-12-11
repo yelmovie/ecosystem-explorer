@@ -53,6 +53,9 @@ test('predictions and the +1 choice survive a reload and reject unknown values',
   s.drafts.p07.impact = 'x';
   assert.equal(restoreState(s).drafts.p07.impact, '');
   const old = restoreState({ version: 1, completed: ['p06'], drafts: { p06: { tested: ['grasshopper', 'frog'], answer: 'paths' } } });
+  // 2026-12-11: a finished save reopens on the reason, not on a new reading (readings are not saved).
+  const done = { ...old.drafts.p06, removed: 'frog' };
+  assert.ok(!compareView(done, ui).includes('data-action="compare-read"') && compareView(done, ui).includes('data-action="compare-answer"'));
   assert.deepEqual(old.drafts.p06.predict, {}, 'a save from before predictions still opens');
   assert.equal(readyToRecord('p06', old.drafts.p06), true);
 });
