@@ -91,43 +91,65 @@ export const films = {
     },
   },
   p05: {
+    // 2026-12-11: the game's own web (식물·메뚜기·애벌레·개구리·참새·뱀 in the same places) and its words:
+    // 「식물」 (not 풀), and the grasshopper is eaten by two animals, as the stage's prediction shows.
     conclusion: '화살표: 먹히는 생물 → 먹는 생물', keyword: '먹히는 생물 → 먹는 생물', poses: ['look', 'point', 'cheer'],
     build(k, [, b, c]) {
-      k.art('plants', 320, 600, 230, 0.6);
-      k.art('grasshopper', 740, 600, 210, 1.0);
-      k.arrow([440, 600], [630, 600], 1.9, { color: 'var(--amber)', width: 9 });
-      k.label('풀은 메뚜기에게 먹혀', 535, 420, 2.7, { to: [535, 585] });
-      // Beat 2: the next link.
-      k.art('frog', 1170, 590, 240, b + .2);
-      k.arrow([850, 600], [1040, 600], b + 1.0, { color: 'var(--amber)', width: 9 });
-      k.label('메뚜기는 개구리에게 먹혀', 945, 790, b + 1.8, { to: [945, 615] });
-      // Beat 3: name both ends of the arrow.
-      k.label('먹히는 생물', 320, 800, c + .2, { to: [320, 720], size: 36 });
-      k.label('먹는 생물', 1290, 800, c + .6, { to: [1180, 720], size: 36, sound: null });
-      k.sfx('found', c + 1.3, .5);
+      const P = { plants: [300, 560], grasshopper: [620, 390], caterpillar: [620, 730], frog: [960, 390], sparrow: [960, 730], snake: [1280, 560] };
+      const N = { plants: '식물', grasshopper: '메뚜기', caterpillar: '애벌레', frog: '개구리', sparrow: '참새', snake: '뱀' };
+      const node = (id, t, how = 'pop', sound = 'drop') => { k.art(id, ...P[id], 170, t, { how, sound, alt: N[id] }); k.label(N[id], P[id][0], P[id][1] + 118, t + .3, { size: 30, sound: null }); };
+      const link = (a, z, t, o = {}) => k.arrow(P[a], P[z], t, { color: 'var(--amber)', width: 9, gap: 100, ...o });
+      node('plants', 0.5); node('grasshopper', 1.1);
+      link('plants', 'grasshopper', 2.0);
+      // Beat 2: two animals eat the grasshopper.
+      k.punch(790, 480, b + .2, 1.08, 3.6);
+      node('frog', b + .3); node('sparrow', b + .7, 'pop', null);
+      link('grasshopper', 'frog', b + 1.3);
+      link('grasshopper', 'sparrow', b + 1.9);
+      // Beat 3: the rest of the web the student joined; every arrow runs from the eaten to the eater.
+      node('caterpillar', c + .1, 'fade', null); node('snake', c + .2, 'fade', null);
+      [['plants', 'caterpillar'], ['caterpillar', 'frog'], ['caterpillar', 'sparrow'], ['frog', 'snake'], ['sparrow', 'snake']]
+        .forEach(([a, z], i) => link(a, z, c + .5 + i * .15, { color: 'var(--ink)', width: 6, dur: .35, sound: i ? null : 'drop' }));
+      k.label('먹히는 생물', 300, 395, c + 1.5, { to: [300, 470], size: 34 });
+      k.label('먹는 생물', 1280, 395, c + 1.8, { to: [1280, 470], size: 34, sound: null });
+      k.sfx('found', c + 2.2, .5);
     },
   },
   p06: {
+    // 2026-12-11: the stage compares A (한 갈래 먹이사슬) and B (여러 갈래 먹이그물) with the same organism taken out,
+    // and reads 「뱀까지 남은 먹이 길」 under each. The film replays that comparison.
     conclusion: '먹이그물에는 다른 먹이 길이 남아', keyword: '다른 먹이 길', poses: ['look', 'surprise', 'cheer'],
     build(k, [, b, c]) {
-      const P = { plants: [230, 600], grasshopper: [500, 450], caterpillar: [500, 760], frog: [790, 450], sparrow: [790, 760], snake: [1060, 600] };
-      const n = Object.fromEntries(Object.entries(P).map(([id, [x, y]], i) => [id, k.art(id, x, y, 160, 0.5 + i * .18, { sound: i % 3 ? null : 'drop' })]));
-      const edges = [['plants', 'grasshopper'], ['plants', 'caterpillar'], ['grasshopper', 'frog'], ['grasshopper', 'sparrow'], ['caterpillar', 'frog'], ['caterpillar', 'sparrow'], ['frog', 'snake'], ['sparrow', 'snake']];
-      edges.forEach(([a, z], i) => k.arrow(P[a], P[z], 1.7 + i * .12, { width: 5, gap: 82, dur: .35, sound: null, z: 6 }));
-      // Highlight the path through the grasshopper.
-      [['plants', 'grasshopper'], ['grasshopper', 'frog'], ['frog', 'snake']].forEach(([a, z], i) => k.arrow(P[a], P[z], 3.2 + i * .3, { color: 'var(--amber)', width: 9, gap: 82, dur: .3, sound: i ? null : 'drop', z: 7 }));
-      // Beat 2: the grasshopper disappears; its links break.
-      const mark = k.remove(n.grasshopper, 500, 450, 160, b + .2, { word: '사라짐' });
-      [['plants', 'grasshopper'], ['grasshopper', 'frog'], ['grasshopper', 'sparrow']].forEach(([a, z]) => k.arrow(P[a], P[z], b + .6, { color: '#c4c9bf', width: 9, gap: 82, sound: null, z: 9 }));
-      k.until(c + .8, () => k.label('이 먹이 길은 끊어졌어', 640, 300, b + 1.3, { to: [600, 420] }));
-      k.until(c, () => k.label('뱀까지 가는 길은?', 1060, 790, b + 3.0, { to: [1060, 690], size: 34 }));
-      // Beat 3: another path still reaches the snake.
-      [['plants', 'caterpillar'], ['caterpillar', 'frog'], ['frog', 'snake']].forEach(([a, z], i) => k.arrow(P[a], P[z], c + .1 + i * .3, { color: 'var(--forest)', width: 10, gap: 82, dur: .3, sound: i ? null : 'drop', z: 11 }));
-      k.label('다른 먹이 길', 250, 850, c + .9, { to: [420, 780], accent: true, size: 36 });
-      k.art('water', 1300, 470, 130, c + 1.6, { sound: null });
-      k.art('tree', 1300, 690, 150, c + 1.8, { sound: null });
-      k.label('물·서식처도 지켜야 해', 1300, 830, c + 2.4, { size: 32 });
-      void mark;
+      const at = x0 => ({ plants: [x0 + 70, 550], grasshopper: [x0 + 220, 430], caterpillar: [x0 + 220, 670], frog: [x0 + 400, 430], sparrow: [x0 + 400, 670], snake: [x0 + 550, 550] });
+      const A = at(110), B = at(780), S = 105, G = 62;
+      const ink = { width: 6, gap: G, dur: .3, sound: null };
+      k.frame(110, 330, 620, 470, 0.3, { color: 'var(--ink)' });
+      k.heading('A · 한 갈래 먹이사슬', 420, 296, 0.5, { size: 34 });
+      k.frame(780, 330, 620, 470, 0.6, { color: 'var(--ink)' });
+      k.heading('B · 여러 갈래 먹이그물', 1090, 296, 0.8, { size: 34 });
+      const chain = ['plants', 'grasshopper', 'frog', 'snake'];
+      const a = Object.fromEntries(chain.map((id, i) => [id, k.art(id, ...A[id], S, 1.0 + i * .15, { sound: i ? null : 'drop' })]));
+      const chainEdges = [['plants', 'grasshopper'], ['grasshopper', 'frog'], ['frog', 'snake']];
+      chainEdges.forEach(([p, q], i) => k.arrow(A[p], A[q], 1.7 + i * .2, ink));
+      const web = ['plants', 'grasshopper', 'caterpillar', 'frog', 'sparrow', 'snake'];
+      const w = Object.fromEntries(web.map((id, i) => [id, k.art(id, ...B[id], S, 2.4 + i * .12, { sound: i ? null : 'drop' })]));
+      const webEdges = [['plants', 'grasshopper'], ['plants', 'caterpillar'], ['grasshopper', 'frog'], ['grasshopper', 'sparrow'], ['caterpillar', 'frog'], ['caterpillar', 'sparrow'], ['frog', 'snake'], ['sparrow', 'snake']];
+      webEdges.forEach(([p, q], i) => k.arrow(B[p], B[q], 3.1 + i * .1, { ...ink, sound: i ? null : 'drop' }));
+      // Beat 2: the grasshopper leaves both models; A loses its only way to the snake.
+      const grey = { color: '#c4c9bf', width: 8, gap: G, sound: null, z: 9 };
+      k.remove(a.grasshopper, ...A.grasshopper, 120, b + .2, { word: '사라짐' });
+      k.remove(w.grasshopper, ...B.grasshopper, 120, b + .2, { word: '사라짐', sound: null }); // one swap for both: two at once clip
+      k.punch(420, 560, b + .4, 1.1, 3.4);
+      chainEdges.slice(0, 2).forEach(([p, q]) => k.arrow(A[p], A[q], b + .7, grey));
+      [['plants', 'grasshopper'], ['grasshopper', 'frog'], ['grasshopper', 'sparrow']].forEach(([p, q]) => k.arrow(B[p], B[q], b + .7, grey));
+      k.arrow(A.frog, A.snake, b + 1.3, grey);
+      k.fade(a.frog, b + 1.3, .35, .5); k.fade(a.snake, b + 1.3, .35, .5);
+      k.label('뱀까지 남은 길 × 없음', 420, 800, b + 2.0, { size: 32 });
+      // Beat 3: in B the paths through the caterpillar still reach the snake.
+      [['plants', 'caterpillar'], ['caterpillar', 'frog'], ['frog', 'snake'], ['caterpillar', 'sparrow'], ['sparrow', 'snake']]
+        .forEach(([p, q], i) => k.arrow(B[p], B[q], c + .1 + i * .22, { color: 'var(--forest)', width: 9, gap: G, dur: .3, sound: i ? null : 'drop', z: 11 }));
+      k.label('뱀까지 남은 길 ✓ 있음', 1090, 800, c + 1.3, { size: 32, accent: true });
+      k.sfx('found', c + 1.5, .5);
     },
   },
   p07: {
@@ -175,50 +197,60 @@ export const films = {
   p09: {
     conclusion: '작전을 바꾸고 결과를 비교해 더 나은 선택을 해', keyword: '결과를 비교', poses: ['look', 'point', 'cheer'],
     build(k, [, b, c]) {
+      // 2026-12-11: plan names are the game's cards (하천 청소, 오염원 줄이기·서식처 보호·나무 심기).
       // Status words are the game's own (돌봄 필요 / 개선 중 / 좋아짐) for the same plans.
       k.heading('작전 1 · 2포인트', 250, 330, 0.7, { size: 38 });
-      k.art('clean', 250, 520, 200, 1.1, { alt: '하천 정화' });
-      k.label('하천 정화', 250, 690, 1.6, { size: 32 });
+      k.art('clean', 250, 520, 200, 1.1, { alt: '하천 청소' });
+      k.label('하천 청소', 250, 690, 1.6, { size: 32 });
       k.label('물 상태<small>개선 중</small>', 560, 420, 2.4, { size: 34 });
       k.label('서식처<small>돌봄 필요</small>', 560, 560, 2.8, { size: 34, sound: null });
       k.label('숲 상태<small>돌봄 필요</small>', 560, 700, 3.2, { size: 34, sound: null });
       k.label('한 대책으로는 어려워', 400, 850, 3.8, { accent: true, size: 36 });
       // Beat 2: causes and habitat together, six points.
-      k.heading('작전 2 · 6포인트', 1040, 330, b + .2, { size: 38 });
-      k.art('source', 860, 500, 170, b + .6, { alt: '오염원 줄이기' });
-      k.art('tree', 1040, 500, 170, b + 1.0, { alt: '서식처 보호' });
-      k.art('sapling', 1220, 500, 170, b + 1.4, { alt: '나무 심기' });
-      k.label('오염 원인', 860, 650, b + 1.9, { size: 30, sound: null });
-      k.label('서식처', 1040, 650, b + 2.1, { size: 30, sound: null });
-      k.label('숲', 1220, 650, b + 2.3, { size: 30 });
+      k.heading('작전 2 · 6포인트', 1060, 330, b + .2, { size: 38 });
+      k.art('source', 820, 500, 170, b + .6, { alt: '오염원 줄이기' });
+      k.art('tree', 1060, 500, 170, b + 1.0, { alt: '서식처 보호' });
+      k.art('sapling', 1300, 500, 170, b + 1.4, { alt: '나무 심기' });
+      k.label('오염원 줄이기', 820, 650, b + 1.9, { size: 28, sound: null });
+      k.label('서식처 보호', 1060, 650, b + 2.1, { size: 28, sound: null });
+      k.label('나무 심기', 1300, 650, b + 2.3, { size: 28 });
       // Beat 3: the result of plan 2 next to plan 1.
-      k.label('물 상태<small>개선 중</small>', 860, 790, c + .2, { size: 30 });
-      k.label('서식처<small>좋아짐</small>', 1040, 790, c + .5, { size: 30, accent: true, sound: null });
-      k.label('숲 상태<small>좋아짐</small>', 1220, 790, c + .8, { size: 30, accent: true });
+      k.label('물 상태<small>개선 중</small>', 820, 790, c + .2, { size: 30 });
+      k.label('서식처<small>좋아짐</small>', 1060, 790, c + .5, { size: 30, accent: true, sound: null });
+      k.label('숲 상태<small>좋아짐</small>', 1300, 790, c + .8, { size: 30, accent: true });
       k.sfx('found', c + 1.0, .5);
     },
   },
   p10: {
+    // 2026-12-11: the stage's loop. A first design without the caterpillar passes, fails 「메뚜기 없이 시험」 (no way to the
+    // frog, sparrow and snake), and the fix the game asks for is adding the caterpillar's links → 「수정안 시험」 passes.
     conclusion: '시험하고 고치는 과정이 생태계 설계야', keyword: '시험하고 고치는', poses: ['look', 'surprise', 'cheer'],
     build(k, [, b, c]) {
-      k.art('sun', 260, 380, 120, 0.5, { sound: null });
-      k.art('water', 400, 380, 120, 0.7, { sound: null });
-      k.art('soil', 540, 380, 120, 0.9);
-      k.label('빛·물·흙', 730, 380, 1.3, { size: 32, sound: null });
-      const P = { plants: [300, 680], grasshopper: [620, 560], caterpillar: [620, 800], frog: [940, 680], mushroom: [1250, 680] };
-      const n = Object.fromEntries(Object.entries(P).map(([id, [x, y]], i) => [id, k.art(id, x, y, 170, 1.4 + i * .2, { sound: i % 2 ? null : 'drop' })]));
-      [['plants', 'grasshopper'], ['plants', 'caterpillar'], ['grasshopper', 'frog'], ['caterpillar', 'frog']].forEach(([a, z], i) => k.arrow(P[a], P[z], 2.6 + i * .2, { width: 6, gap: 88, dur: .35, sound: null }));
-      k.label('분해자', 1250, 520, 3.6, { size: 32 });
-      // Beat 2: the test — the grasshopper is gone.
-      k.phase(['설계', '시험: 메뚜기가 사라지면?', '고치고 다시 확인'], [0.4, b + .1, c + .1]);
-      k.remove(n.grasshopper, 620, 560, 170, b + .5, { word: '사라짐' });
-      [['plants', 'grasshopper'], ['grasshopper', 'frog']].forEach(([a, z]) => k.arrow(P[a], P[z], b + .9, { color: '#c4c9bf', width: 8, gap: 88, sound: null, z: 9 }));
-      [['plants', 'caterpillar'], ['caterpillar', 'frog']].forEach(([a, z], i) => k.arrow(P[a], P[z], b + 1.6 + i * .3, { color: 'var(--forest)', width: 9, gap: 88, dur: .3, sound: i ? null : 'drop', z: 11 }));
-      k.label('먹이 길이 남았어', 1010, 830, b + 2.4, { to: [710, 810], accent: true, size: 34 });
-      // Beat 3: the loop — design, test, fix.
-      k.frame(170, 455, 1190, 435, c + .2, { color: 'var(--forest)' });
-      k.label('설계 → 시험 → 고치기', 1110, 420, c + 1.0, { accent: true, size: 38 });
-      k.sfx('found', c + 1.2, .5);
+      k.phase(['설계', '메뚜기 없이 시험', '수정안 시험'], [0.4, b + .1, c + .1]);
+      k.art('sun', 260, 380, 110, 0.5, { sound: null });
+      k.art('water', 390, 380, 110, 0.7, { sound: null });
+      k.art('soil', 520, 380, 110, 0.9);
+      k.label('빛·물·흙', 710, 380, 1.3, { size: 32, sound: null });
+      const P = { plants: [240, 640], grasshopper: [520, 500], caterpillar: [520, 780], frog: [800, 500], sparrow: [800, 780], snake: [1080, 640] };
+      const n = Object.fromEntries(['plants', 'grasshopper', 'frog', 'sparrow', 'snake'].map((id, i) => [id, k.art(id, ...P[id], 150, 1.4 + i * .2, { sound: i % 2 ? null : 'drop' })]));
+      k.art('mushroom', 1300, 640, 150, 2.4, { sound: null, alt: '버섯' });
+      k.label('분해자', 1300, 520, 2.7, { size: 32 });
+      const ink = { width: 6, gap: 85, dur: .35, sound: null }, grey = { color: '#c4c9bf', width: 8, gap: 85, sound: null, z: 9 };
+      const green = { color: 'var(--forest)', width: 9, gap: 85, dur: .3, sound: null, z: 11 };
+      const first = [['plants', 'grasshopper'], ['grasshopper', 'frog'], ['grasshopper', 'sparrow'], ['frog', 'snake'], ['sparrow', 'snake']];
+      first.forEach(([a, z], i) => k.arrow(P[a], P[z], 2.8 + i * .18, { ...ink, sound: i ? null : 'drop' }));
+      // Beat 2: the test — without the grasshopper nothing reaches the frog, the sparrow or the snake.
+      k.remove(n.grasshopper, ...P.grasshopper, 165, b + .5, { word: '사라짐' });
+      first.slice(0, 3).forEach(([a, z]) => k.arrow(P[a], P[z], b + .9, grey));
+      first.slice(3).forEach(([a, z]) => k.arrow(P[a], P[z], b + 1.5, grey));
+      k.until(c, () => k.label('먹이 길이 끊겼어', 1080, 800, b + 2.2, { to: [1080, 715] }));
+      // Beat 3: the fix — add the caterpillar and its links, then test again.
+      k.punch(660, 700, c + .1, 1.08, 3.2);
+      k.art('caterpillar', ...P.caterpillar, 150, c + .5, { alt: '애벌레' }); // after the zoom sound, not on it
+      [['plants', 'caterpillar'], ['caterpillar', 'frog'], ['caterpillar', 'sparrow']].forEach(([a, z], i) => k.arrow(P[a], P[z], c + .8 + i * .25, { ...green, sound: i ? null : 'drop' }));
+      first.slice(3).forEach(([a, z], i) => k.arrow(P[a], P[z], c + 1.6 + i * .2, green));
+      k.label('메뚜기 없이도 이어져!', 1080, 800, c + 2.3, { to: [1080, 715], accent: true, size: 34, sound: null }); // the found sfx speaks for it
+      k.sfx('found', c + 2.5, .5);
     },
   },
 };

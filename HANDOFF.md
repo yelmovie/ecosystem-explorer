@@ -107,3 +107,11 @@
 - 긴 안내 줄(`has-note`)이 1024·1112·1180 폭에서 새 버튼을 덮어서, 가운데 안내 줄 최대 폭 여백을 232/300px → 368px로 바꿨다(`src/flow-polish.css`·`src/activity-polish.css`, 줄 높이 그대로). 커밋 `1ad1fc9`.
 - 검증: `npm run check`, `npm test` 109/109, 빌드. HEAD만 빌드한 사본과 운영 주소에서 1280×720·1024×768·844×390 지도(홈·이전만)·p03·p10 인증서(홈·이전·지도) 확인, 지도 버튼→#map·이전→#map·홈→#home, 콘솔 오류 0. 스크린샷 `_scratch/nav-buttons-20261211/14/`.
 - 운영 반영: `deploy.sh 14nav "14 environments" worker-cfg ecosystem-explorer` → Worker `68d6bad5-d73b-47ff-9582-0ef7b58ee49a`(1ad1fc9). `src/app.js`·`app-pages.js`·`flow-polish.css`·`activity-polish.css`·`sw.js`·`/` 빌드=운영 SHA-256 MATCH.
+
+## 2026-12-11 · 개념영상과 운영 스테이지 흐름 맞추기(cv-14)
+
+- 지침 `_shared/CONCEPT-FILM-STAGE-FIT-20261211.md`. 열 편을 지금 스테이지와 장면 단위로 대조한 판정표는 `docs/reviews/CONCEPT-FIT-20261211.md`. 맞음 6편(p01·p02·p03·p04·p07·p08), 고침 4편.
+- p05: 화면 낱말 「식물」, 메뚜기가 개구리·참새 두 생물에게 먹히는 장면과 스테이지 그물 전체로 다시 만듦. 대사 1·2번 새로. p06: 스테이지처럼 「A 한 갈래 먹이사슬」·「B 여러 갈래 먹이그물」을 나란히 두고 메뚜기를 빼서 「뱀까지 남은 길 × 없음 / ✓ 있음」을 비교, 대사 세 줄 새로(물·서식처 이야기 뺌). p09: 작전 카드 이름표만 게임 카드 이름으로. p10: 그물에 참새·뱀, 단계 「설계 → 메뚜기 없이 시험 → 수정안 시험」과 애벌레를 더해 고치는 장면(대사 그대로).
+- 새 대사 5줄은 모아(ElevenLabs Jusen, eleven_v4, [warm], −16 LUFS) `assets/audio/voices/el-concept-p05-1·2, p06-1·2·3.mp3`, 기록 `docs/VOICE-FILL-20261118.json`. 키트 `remove()`에 소리 끄기 옵션 추가(기본값 그대로).
+- 다시 만들 때: `SHARP_MODULE=<sharp 경로> node films/build.mjs` → `TMPDIR=<외장> node films/render.mjs pNN`(자막 없는 영상이 `assets/concepts`에 덮임) → `docs/concept-captions-20261118/make-cues.mjs`는 출력 폴더가 스크립트의 상위 폴더(`docs/`)라 작업 폴더에 복사해서 돌린다 → `burn.py` → `node scripts/make-vtt.mjs`.
+

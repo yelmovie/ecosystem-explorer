@@ -93,12 +93,12 @@ export function createFilm(meta) {
       return `#${cid}`;
     },
     /** "Removed" mark: the object fades to a ghost and a dashed ring with an X appears. */
-    remove(sel, x, y, w, t, { word = '제거' } = {}) {
+    remove(sel, x, y, w, t, { word = '제거', sound = 'swap' } = {}) {
       tw(`tl.to('${sel}',{opacity:.18,scale:.92,duration:.4,ease:'power2.out'},${r(t)});`);
       const cid = id('rm');
       clip(cid, t, `<svg width="${w + 40}" height="${w + 40}" viewBox="0 0 ${w + 40} ${w + 40}"><circle cx="${(w + 40) / 2}" cy="${(w + 40) / 2}" r="${w / 2}" stroke="var(--ink)" stroke-width="5" stroke-dasharray="14 12" fill="none"/><path d="M${w * .35 + 20} ${w * .35 + 20}L${w * .65 + 20} ${w * .65 + 20}M${w * .65 + 20} ${w * .35 + 20}L${w * .35 + 20} ${w * .65 + 20}" stroke="var(--ink)" stroke-width="9" stroke-linecap="round"/></svg><b class="stamp">${esc(word)}</b>`, `left:${x - w / 2 - 20}px;top:${y - w / 2 - 20}px;width:${w + 40}px;height:${w + 40}px;z-index:20`);
       tw(`tl.fromTo('#${cid}',{opacity:0},{opacity:1,duration:.25},${r(t + 0.15)});`);
-      api.sfx('swap', t, 0.4);
+      if (sound) api.sfx(sound, t, 0.4);
       return `#${cid}`;
     },
     /** Hide a removal mark again (restore). */

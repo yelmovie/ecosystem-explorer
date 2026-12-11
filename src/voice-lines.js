@@ -272,13 +272,13 @@ export const voiceLines = [
   {
     "id": "concept-p05-1",
     "speaker": "모아",
-    "text": "풀은 메뚜기에게 먹혀.",
+    "text": "식물은 메뚜기에게 먹혀.",
     "src": "./assets/audio/voices/el-concept-p05-1.mp3"
   },
   {
     "id": "concept-p05-2",
     "speaker": "모아",
-    "text": "메뚜기는 개구리에게 먹혀.",
+    "text": "메뚜기는 개구리와 참새에게 먹혀.",
     "src": "./assets/audio/voices/el-concept-p05-2.mp3"
   },
   {
@@ -290,13 +290,13 @@ export const voiceLines = [
   {
     "id": "concept-p06-2",
     "speaker": "모아",
-    "text": "메뚜기가 사라져 한 먹이 길이 끊어졌어.",
+    "text": "메뚜기가 사라지자 A는 뱀까지 가는 길이 끊겼어.",
     "src": "./assets/audio/voices/el-concept-p06-2.mp3"
   },
   {
     "id": "concept-p06-3",
     "speaker": "모아",
-    "text": "다른 먹이 길이 남아도 물과 서식처는 중요해.",
+    "text": "B에는 메뚜기를 거치지 않는 길이 남았어.",
     "src": "./assets/audio/voices/el-concept-p06-3.mp3"
   },
   {
@@ -578,7 +578,7 @@ export const voiceLines = [
   {
     "id": "concept-p06-1",
     "speaker": "모아",
-    "text": "메뚜기로 이어진 한 먹이 길을 살펴봐.",
+    "text": "A는 한 갈래 사슬, B는 여러 갈래 그물이야.",
     "src": "./assets/audio/voices/el-concept-p06-1.mp3"
   },
   {
