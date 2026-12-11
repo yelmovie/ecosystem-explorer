@@ -26,16 +26,16 @@ export function createFilm(meta) {
     until(t, fn) { stop = t; try { return fn(); } finally { stop = null; } },
     sfx(name, t, volume = 0.7) { f.sounds.push({ name, t: r(t + 1 / FPS), volume }); },
     /** Illustration centred at (x,y), width w. Returns its inner selector for later moves. */
-    art(src, x, y, w, t, { how = 'pop', z = 10, sound = 'drop', alt = '' } = {}) {
+    art(src, x, y, w, t, { how = 'pop', z = 10, sound = 'drop', alt = '', flip = false } = {}) {
       const cid = id('art'), inner = `${cid}-i`;
-      clip(cid, t, `<img id="${inner}" class="art" src="assets/img/${src}.webp" alt="${esc(alt)}">`, `left:${x - w / 2}px;top:${y - w / 2}px;width:${w}px;height:${w}px;z-index:${z}`);
+      clip(cid, t, `<img id="${inner}" class="art" src="assets/img/${src}.webp" alt="${esc(alt)}">`, `left:${x - w / 2}px;top:${y - w / 2}px;width:${w}px;height:${w}px;z-index:${z}${flip ? ';transform:scaleX(-1)' : ''}`);
       enter(`#${inner}`, t, how);
       if (sound) api.sfx(sound, t, 0.5);
       return `#${inner}`;
     },
-    /** A photo plate (river scenes). */
-    photo(src, x, y, w, t, { how = 'fade', z = 5, label = '' } = {}) {
-      const cid = id('ph'), inner = `${cid}-i`, h = Math.round(w * 9 / 16);
+    /** A photo plate (river scenes 16:9; ratio 1 = a square picture card). */
+    photo(src, x, y, w, t, { how = 'fade', z = 5, label = '', ratio = 9 / 16 } = {}) {
+      const cid = id('ph'), inner = `${cid}-i`, h = Math.round(w * ratio);
       clip(cid, t, `<div id="${inner}" class="plate"><img src="assets/img/${src}.webp" alt="${esc(label)}"></div>`, `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;z-index:${z}`);
       enter(`#${inner}`, t, how);
       return `#${inner}`;
@@ -128,11 +128,25 @@ export function createFilm(meta) {
   return api;
 }
 
-/** Page shell: notebook paper, header, question, Moa's three beats, the one-line conclusion. */
+/** Page shell: notebook paper, header, question, Moa (one pose per cue, nodding while its voice line plays), the one-line conclusion. */
 export function page(f, css) {
-  const [c0, c1, c2] = f.cues, end = f.duration;
-  const moa = (start, stop, idn) => `<div id="moa-${idn}" class="clip moa" data-start="${start}" data-duration="${r(stop - start)}" data-track-index="${90 + idn}"><img id="moa-${idn}-i" src="assets/img/moa-human.webp" alt="모아"></div>`;
-  const moaT = [c0, c1 - 0.06, c2 + 0.34, end];
+  const [, , c2] = f.cues, end = f.duration;
+  // Moa: one clip per run of equal poses; neighbours cross-fade over 2X seconds around the cue.
+  const X = 0.15, runs = [];
+  f.cues.forEach((t, i) => { if (runs.at(-1)?.pose !== f.poses[i]) runs.push({ pose: f.poses[i], t }); });
+  runs.forEach((run, i) => { run.a = i ? run.t - X : 0; run.z = runs[i + 1] ? runs[i + 1].t + X : end; });
+  const moa = runs.map((run, i) => `<div id="moa-${i + 1}" class="clip moa" data-start="${r(run.a)}" data-duration="${r(run.z - run.a)}" data-track-index="${90 + i}"><img id="moa-${i + 1}-i" src="assets/img/moa-pose-${run.pose}.webp" alt="모아"></div>`);
+  const moaTw = runs.slice(1).map((run, i) => `tl.to('#moa-${i + 1}-i',{opacity:0,duration:${2 * X},ease:'power1.inOut'},${r(run.a)});\n      tl.fromTo('#moa-${i + 2}-i',{opacity:0},{opacity:1,duration:${2 * X},ease:'power1.inOut'},${r(run.a)});`);
+  // Talking: small uneven nods from the cue until its voice line (f.talk seconds, played by the app) ends.
+  const NOD = [[9, .34, 1.2, .04], [5, .26, -.8, .1], [8, .38, 1, .02], [4, .24, -.6, .16], [7, .32, .9, .06], [6, .3, -1.1, .12]]; // up px, seconds, degrees, pause
+  f.cues.forEach((cue, i) => {
+    const sel = `#moa-${runs.findLastIndex(run => run.t <= cue) + 1}-i`, stop = Math.min(cue + (f.talk?.[i] || 0), (f.cues[i + 1] ?? end) - X) - 0.1;
+    for (let t = cue + 0.1, n = i; t + NOD[n % 6][1] <= stop; n++) {
+      const [up, dur, deg, pause] = NOD[n % 6];
+      moaTw.push(`tl.to('${sel}',{y:${-up},rotation:${deg},duration:${r(dur * .45)},ease:'sine.out'},${r(t)});`, `tl.to('${sel}',{y:0,rotation:0,duration:${r(dur * .55)},ease:'sine.inOut'},${r(t + dur * .45)});`);
+      t += dur + pause;
+    }
+  });
   const sounds = f.sounds.sort((a, b) => a.t - b.t).map((s, i) => `<audio id="sfx${i}" class="clip" src="assets/sfx/${SFX[s.name][0]}.mp3" data-start="${s.t}" data-duration="${SFX[s.name][1]}" data-track-index="${200 + i}" data-volume="${s.volume}"></audio>`);
   const conclusion = f.conclusion.replace(f.keyword, `<mark>${esc(f.keyword)}</mark>`);
   return `<!doctype html>
@@ -155,9 +169,8 @@ ${css}
       ${f.parts.join('\n      ')}
       </div>
       ${f.top.join('\n      ')}
-      ${moa(moaT[0], moaT[1], 1)}
-      ${moa(moaT[1], moaT[2], 2)}
-      ${moa(moaT[2], moaT[3], 3)}
+      ${moa.join('\n      ')}
+      <div id="moa-ledge" class="clip" data-start="0" data-duration="${end}" data-track-index="96"><i id="moa-ledge-i"></i></div>
       <div id="end" class="clip" data-start="${r(c2 + 0.9)}" data-duration="${r(end - c2 - 0.9)}" data-track-index="99" data-layout-allow-caption-zone><p id="end-i">${conclusion}</p></div>
       ${sounds.join('\n      ')}
     </div>
@@ -165,8 +178,8 @@ ${css}
       const tl = gsap.timeline({ paused: true });
       tl.fromTo('#head-i',{opacity:0,y:-16},{opacity:1,y:0,duration:.45,ease:'expo.out'},0.05);
       tl.fromTo('#moa-1-i',{opacity:0,x:120},{opacity:1,x:0,duration:.6,ease:'power3.out'},0.15);
-      tl.fromTo('#moa-2-i',{scaleY:.92},{scaleY:1,duration:.25,ease:'back.out(1.6)'},${r(moaT[1])});
-      tl.fromTo('#moa-3-i',{scaleY:.9,y:10},{scaleY:1,y:0,duration:.3,ease:'back.out(1.8)'},${r(moaT[2])});
+      tl.fromTo('#moa-ledge-i',{opacity:0,x:120},{opacity:1,x:0,duration:.6,ease:'power3.out'},0.15);
+      ${moaTw.join('\n      ')}
       tl.to('#question-i',{opacity:0,y:-24,duration:.35,ease:'power2.in'},${r(c2 + 0.55)});
       tl.fromTo('#end-i',{opacity:0,y:30},{opacity:1,y:0,duration:.55,ease:'expo.out'},${r(c2 + 0.9)});
       ${f.tweens.join('\n      ')}

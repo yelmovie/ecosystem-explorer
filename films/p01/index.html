@@ -33,8 +33,11 @@ html,body{width:1920px;height:1080px;background:var(--paper);overflow:hidden}
 .heading{white-space:nowrap;font-weight:800;line-height:1.2}
 .stamp{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:4px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:30px;font-weight:800;white-space:nowrap}
 .phase{display:inline-block;padding:8px 22px;border-radius:14px;background:var(--leaf);color:var(--forest);font-size:34px;font-weight:800}
-.moa{position:absolute;right:40px;bottom:0;width:400px;height:620px;z-index:60}
-.moa img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:bottom center;transform-origin:50% 100%}
+/* 2026-12-11: Moa is a half-body pose above the caption band; the ledge hides where the drawing ends. */
+.moa{position:absolute;left:1432px;top:410px;width:480px;height:480px;z-index:60}
+.moa img{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 100%}
+#moa-ledge{position:absolute;left:1456px;top:860px;width:432px;height:36px;z-index:61}
+#moa-ledge-i{display:block;width:100%;height:100%;border-radius:18px;background:var(--forest);box-shadow:0 8px 0 rgba(32,63,52,.18)}
 /* 2026-11-18: 아래쪽은 영상 안 자막 자리라, 결론 한 줄은 질문 자리(위)에서 질문과 바뀌어 나온다. */
 #end{position:absolute;left:96px;top:92px;width:1380px;z-index:70}
 #end-i{display:inline-block;padding:18px 36px;border-radius:22px;background:var(--forest);color:#fffef7;font-size:54px;font-weight:800;line-height:1.25;box-shadow:0 10px 0 rgba(32,63,52,.18)}
@@ -52,20 +55,20 @@ html,body{width:1920px;height:1080px;background:var(--paper);overflow:hidden}
       <div id="ar2" class="clip part " data-start="1.4" data-duration="13.6" data-track-index="3" style="left:240px;top:680px;width:320px;height:80px;z-index:8"><svg width="320" height="80" viewBox="0 0 320 80"><path id="ar2-p" d="M40 40L250 40" stroke="#5cb6c9" stroke-width="8" stroke-linecap="butt" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path id="ar2-h" d="M280 40L250 56L250 24Z" fill="#5cb6c9" opacity="0"/></svg></div>
       <div id="ld4" class="clip part " data-start="2.4" data-duration="12.6" data-track-index="4" style="left:380px;top:640px;width:40px;height:200px;z-index:39"><svg width="40" height="200" viewBox="0 0 40 200"><path id="ld4-p" d="M20 180L20 20" stroke="var(--ink)" stroke-width="4" stroke-linecap="butt" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="ld4-c" cx="20" cy="20" r="8" fill="var(--ink)" opacity="0"/></svg></div>
       <div id="lb3" class="clip part anchor" data-start="2.4" data-duration="12.6" data-track-index="5" style="left:400px;top:820px;z-index:40"><div class="center"><div id="lb3-i" class="tag" style="font-size:40px">물: 흐르지만 자라지 않아</div></div></div>
-      <div id="art5" class="clip part " data-start="1.2" data-duration="13.8" data-track-index="6" style="left:695px;top:505px;width:190px;height:190px;z-index:10"><img id="art5-i" class="art" src="assets/img/sapling.webp" alt="어린 풀"></div>
+      <div id="art5" class="clip part " data-start="1.2" data-duration="13.8" data-track-index="6" style="left:655px;top:455px;width:270px;height:270px;z-index:10"><img id="art5-i" class="art" src="assets/img/alt-plants.webp" alt="풀"></div>
       <div id="art6" class="clip part " data-start="1.6" data-duration="13.4" data-track-index="7" style="left:1055px;top:475px;width:250px;height:250px;z-index:10"><img id="art6-i" class="art" src="assets/img/mushroom.webp" alt="버섯"></div>
-      <div id="art7" class="clip part " data-start="5.5" data-duration="9.5" data-track-index="8" style="left:655px;top:445px;width:270px;height:270px;z-index:10"><img id="art7-i" class="art" src="assets/img/plants.webp" alt=""></div>
-      <div id="ld9" class="clip part " data-start="6.2" data-duration="8.8" data-track-index="9" style="left:770px;top:360px;width:40px;height:130px;z-index:39"><svg width="40" height="130" viewBox="0 0 40 130"><path id="ld9-p" d="M20 20L20 110" stroke="var(--amber)" stroke-width="4" stroke-linecap="butt" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="ld9-c" cx="20" cy="110" r="8" fill="var(--amber)" opacity="0"/></svg></div>
-      <div id="lb8" class="clip part anchor" data-start="6.2" data-duration="8.8" data-track-index="10" style="left:790px;top:380px;z-index:40"><div class="center"><div id="lb8-i" class="tag accent" style="font-size:40px">풀: 자라</div></div></div>
-      <div id="ld11" class="clip part " data-start="7.2" data-duration="7.8" data-track-index="11" style="left:1160px;top:380px;width:40px;height:120px;z-index:39"><svg width="40" height="120" viewBox="0 0 40 120"><path id="ld11-p" d="M20 20L20 100" stroke="var(--amber)" stroke-width="4" stroke-linecap="butt" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="ld11-c" cx="20" cy="100" r="8" fill="var(--amber)" opacity="0"/></svg></div>
-      <div id="lb10" class="clip part anchor" data-start="7.2" data-duration="7.8" data-track-index="12" style="left:1180px;top:400px;z-index:40"><div class="center"><div id="lb10-i" class="tag accent" style="font-size:40px">버섯: 자라</div></div></div>
-      <div id="lb12" class="clip part anchor" data-start="10.2" data-duration="4.8" data-track-index="13" style="left:790px;top:790px;z-index:40"><div class="center"><div id="lb12-i" class="tag" style="font-size:36px">생물</div></div></div>
-      <div id="lb13" class="clip part anchor" data-start="10.4" data-duration="4.6" data-track-index="14" style="left:1180px;top:790px;z-index:40"><div class="center"><div id="lb13-i" class="tag" style="font-size:36px">생물</div></div></div>
+      <div id="ld8" class="clip part " data-start="6.2" data-duration="8.8" data-track-index="8" style="left:770px;top:360px;width:40px;height:130px;z-index:39"><svg width="40" height="130" viewBox="0 0 40 130"><path id="ld8-p" d="M20 20L20 110" stroke="var(--amber)" stroke-width="4" stroke-linecap="butt" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="ld8-c" cx="20" cy="110" r="8" fill="var(--amber)" opacity="0"/></svg></div>
+      <div id="lb7" class="clip part anchor" data-start="6.2" data-duration="8.8" data-track-index="9" style="left:790px;top:380px;z-index:40"><div class="center"><div id="lb7-i" class="tag accent" style="font-size:40px">풀: 자라</div></div></div>
+      <div id="ld10" class="clip part " data-start="7.2" data-duration="7.8" data-track-index="10" style="left:1160px;top:380px;width:40px;height:120px;z-index:39"><svg width="40" height="120" viewBox="0 0 40 120"><path id="ld10-p" d="M20 20L20 100" stroke="var(--amber)" stroke-width="4" stroke-linecap="butt" fill="none" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><circle id="ld10-c" cx="20" cy="100" r="8" fill="var(--amber)" opacity="0"/></svg></div>
+      <div id="lb9" class="clip part anchor" data-start="7.2" data-duration="7.8" data-track-index="11" style="left:1180px;top:400px;z-index:40"><div class="center"><div id="lb9-i" class="tag accent" style="font-size:40px">버섯: 자라</div></div></div>
+      <div id="lb11" class="clip part anchor" data-start="10.2" data-duration="4.8" data-track-index="12" style="left:790px;top:790px;z-index:40"><div class="center"><div id="lb11-i" class="tag" style="font-size:36px">생물</div></div></div>
+      <div id="lb12" class="clip part anchor" data-start="10.4" data-duration="4.6" data-track-index="13" style="left:1180px;top:790px;z-index:40"><div class="center"><div id="lb12-i" class="tag" style="font-size:36px">생물</div></div></div>
       </div>
       
-      <div id="moa-1" class="clip moa" data-start="0" data-duration="4.94" data-track-index="91"><img id="moa-1-i" src="assets/img/moa-human.webp" alt="모아"></div>
-      <div id="moa-2" class="clip moa" data-start="4.94" data-duration="5.4" data-track-index="92"><img id="moa-2-i" src="assets/img/moa-human.webp" alt="모아"></div>
-      <div id="moa-3" class="clip moa" data-start="10.34" data-duration="4.66" data-track-index="93"><img id="moa-3-i" src="assets/img/moa-human.webp" alt="모아"></div>
+      <div id="moa-1" class="clip moa" data-start="0" data-duration="5.15" data-track-index="90"><img id="moa-1-i" src="assets/img/moa-pose-look.webp" alt="모아"></div>
+      <div id="moa-2" class="clip moa" data-start="4.85" data-duration="5.3" data-track-index="91"><img id="moa-2-i" src="assets/img/moa-pose-point.webp" alt="모아"></div>
+      <div id="moa-3" class="clip moa" data-start="9.85" data-duration="5.15" data-track-index="92"><img id="moa-3-i" src="assets/img/moa-pose-thumb.webp" alt="모아"></div>
+      <div id="moa-ledge" class="clip" data-start="0" data-duration="15" data-track-index="96"><i id="moa-ledge-i"></i></div>
       <div id="end" class="clip" data-start="10.9" data-duration="4.1" data-track-index="99" data-layout-allow-caption-zone><p id="end-i">움직임보다 <mark>살아가는 특징</mark>을 살펴봐</p></div>
       <audio id="sfx0" class="clip" src="assets/sfx/drop_003.mp3" data-start="0.733" data-duration="0.19" data-track-index="200" data-volume="0.5"></audio>
       <audio id="sfx1" class="clip" src="assets/sfx/drop_003.mp3" data-start="1.233" data-duration="0.19" data-track-index="201" data-volume="0.5"></audio>
@@ -82,8 +85,61 @@ html,body{width:1920px;height:1080px;background:var(--paper);overflow:hidden}
       const tl = gsap.timeline({ paused: true });
       tl.fromTo('#head-i',{opacity:0,y:-16},{opacity:1,y:0,duration:.45,ease:'expo.out'},0.05);
       tl.fromTo('#moa-1-i',{opacity:0,x:120},{opacity:1,x:0,duration:.6,ease:'power3.out'},0.15);
-      tl.fromTo('#moa-2-i',{scaleY:.92},{scaleY:1,duration:.25,ease:'back.out(1.6)'},4.94);
-      tl.fromTo('#moa-3-i',{scaleY:.9,y:10},{scaleY:1,y:0,duration:.3,ease:'back.out(1.8)'},10.34);
+      tl.fromTo('#moa-ledge-i',{opacity:0,x:120},{opacity:1,x:0,duration:.6,ease:'power3.out'},0.15);
+      tl.to('#moa-1-i',{opacity:0,duration:0.3,ease:'power1.inOut'},4.85);
+      tl.fromTo('#moa-2-i',{opacity:0},{opacity:1,duration:0.3,ease:'power1.inOut'},4.85);
+      tl.to('#moa-2-i',{opacity:0,duration:0.3,ease:'power1.inOut'},9.85);
+      tl.fromTo('#moa-3-i',{opacity:0},{opacity:1,duration:0.3,ease:'power1.inOut'},9.85);
+      tl.to('#moa-1-i',{y:-9,rotation:1.2,duration:0.153,ease:'sine.out'},0.1);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.187,ease:'sine.inOut'},0.253);
+      tl.to('#moa-1-i',{y:-5,rotation:-0.8,duration:0.117,ease:'sine.out'},0.48);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.143,ease:'sine.inOut'},0.597);
+      tl.to('#moa-1-i',{y:-8,rotation:1,duration:0.171,ease:'sine.out'},0.84);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.209,ease:'sine.inOut'},1.011);
+      tl.to('#moa-1-i',{y:-4,rotation:-0.6,duration:0.108,ease:'sine.out'},1.24);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.132,ease:'sine.inOut'},1.348);
+      tl.to('#moa-1-i',{y:-7,rotation:0.9,duration:0.144,ease:'sine.out'},1.64);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.176,ease:'sine.inOut'},1.784);
+      tl.to('#moa-1-i',{y:-6,rotation:-1.1,duration:0.135,ease:'sine.out'},2.02);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.165,ease:'sine.inOut'},2.155);
+      tl.to('#moa-1-i',{y:-9,rotation:1.2,duration:0.153,ease:'sine.out'},2.44);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.187,ease:'sine.inOut'},2.593);
+      tl.to('#moa-1-i',{y:-5,rotation:-0.8,duration:0.117,ease:'sine.out'},2.82);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.143,ease:'sine.inOut'},2.937);
+      tl.to('#moa-1-i',{y:-8,rotation:1,duration:0.171,ease:'sine.out'},3.18);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.209,ease:'sine.inOut'},3.351);
+      tl.to('#moa-1-i',{y:-4,rotation:-0.6,duration:0.108,ease:'sine.out'},3.58);
+      tl.to('#moa-1-i',{y:0,rotation:0,duration:0.132,ease:'sine.inOut'},3.688);
+      tl.to('#moa-2-i',{y:-5,rotation:-0.8,duration:0.117,ease:'sine.out'},5.1);
+      tl.to('#moa-2-i',{y:0,rotation:0,duration:0.143,ease:'sine.inOut'},5.217);
+      tl.to('#moa-2-i',{y:-8,rotation:1,duration:0.171,ease:'sine.out'},5.46);
+      tl.to('#moa-2-i',{y:0,rotation:0,duration:0.209,ease:'sine.inOut'},5.631);
+      tl.to('#moa-2-i',{y:-4,rotation:-0.6,duration:0.108,ease:'sine.out'},5.86);
+      tl.to('#moa-2-i',{y:0,rotation:0,duration:0.132,ease:'sine.inOut'},5.968);
+      tl.to('#moa-2-i',{y:-7,rotation:0.9,duration:0.144,ease:'sine.out'},6.26);
+      tl.to('#moa-2-i',{y:0,rotation:0,duration:0.176,ease:'sine.inOut'},6.404);
+      tl.to('#moa-2-i',{y:-6,rotation:-1.1,duration:0.135,ease:'sine.out'},6.64);
+      tl.to('#moa-2-i',{y:0,rotation:0,duration:0.165,ease:'sine.inOut'},6.775);
+      tl.to('#moa-2-i',{y:-9,rotation:1.2,duration:0.153,ease:'sine.out'},7.06);
+      tl.to('#moa-2-i',{y:0,rotation:0,duration:0.187,ease:'sine.inOut'},7.213);
+      tl.to('#moa-2-i',{y:-5,rotation:-0.8,duration:0.117,ease:'sine.out'},7.44);
+      tl.to('#moa-2-i',{y:0,rotation:0,duration:0.143,ease:'sine.inOut'},7.557);
+      tl.to('#moa-3-i',{y:-8,rotation:1,duration:0.171,ease:'sine.out'},10.1);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.209,ease:'sine.inOut'},10.271);
+      tl.to('#moa-3-i',{y:-4,rotation:-0.6,duration:0.108,ease:'sine.out'},10.5);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.132,ease:'sine.inOut'},10.608);
+      tl.to('#moa-3-i',{y:-7,rotation:0.9,duration:0.144,ease:'sine.out'},10.9);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.176,ease:'sine.inOut'},11.044);
+      tl.to('#moa-3-i',{y:-6,rotation:-1.1,duration:0.135,ease:'sine.out'},11.28);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.165,ease:'sine.inOut'},11.415);
+      tl.to('#moa-3-i',{y:-9,rotation:1.2,duration:0.153,ease:'sine.out'},11.7);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.187,ease:'sine.inOut'},11.853);
+      tl.to('#moa-3-i',{y:-5,rotation:-0.8,duration:0.117,ease:'sine.out'},12.08);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.143,ease:'sine.inOut'},12.197);
+      tl.to('#moa-3-i',{y:-8,rotation:1,duration:0.171,ease:'sine.out'},12.44);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.209,ease:'sine.inOut'},12.611);
+      tl.to('#moa-3-i',{y:-4,rotation:-0.6,duration:0.108,ease:'sine.out'},12.84);
+      tl.to('#moa-3-i',{y:0,rotation:0,duration:0.132,ease:'sine.inOut'},12.948);
       tl.to('#question-i',{opacity:0,y:-24,duration:.35,ease:'power2.in'},10.55);
       tl.fromTo('#end-i',{opacity:0,y:30},{opacity:1,y:0,duration:.55,ease:'expo.out'},10.9);
       tl.fromTo('#art1-i',{opacity:0,scale:.82,y:18},{opacity:1,scale:1,y:0,duration:.5,ease:'back.out(1.6)'},0.7);
@@ -92,22 +148,22 @@ html,body{width:1920px;height:1080px;background:var(--paper);overflow:hidden}
       tl.fromTo('#ld4-p',{attr:{'stroke-dashoffset':1}},{attr:{'stroke-dashoffset':0},duration:.22,ease:'power1.out'},2.4);
       tl.fromTo('#ld4-c',{opacity:0},{opacity:1,duration:.12},2.58);
       tl.fromTo('#lb3-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},2.6);
-      tl.fromTo('#art5-i',{opacity:0,scale:.82,y:18},{opacity:1,scale:1,y:0,duration:.5,ease:'back.out(1.6)'},1.2);
-      tl.fromTo('#art6-i',{opacity:0,scale:.82,y:18},{opacity:1,scale:1,y:0,duration:.5,ease:'back.out(1.6)'},1.6);
-      tl.to('#art6-i',{...{"scale":0.72},duration:0.01,ease:'power2.inOut'},1.6);
+      tl.fromTo('#art5-i',{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},1.2);
+      tl.to('#art5-i',{...{"scale":0.5,"transformOrigin":"50% 100%"},duration:0.01,ease:'power2.inOut'},1.2);
+      tl.fromTo('#art6-i',{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},1.6);
+      tl.to('#art6-i',{...{"scale":0.72,"transformOrigin":"50% 100%"},duration:0.01,ease:'power2.inOut'},1.6);
       tl.fromTo('#stage',{scale:1},{scale:1.08,transformOrigin:'990px 600px',duration:.8,ease:'power2.inOut'},5.1);
       tl.to('#stage',{scale:1,duration:.7,ease:'power2.inOut'},8.9);
-      tl.to('#art5-i',{opacity:0,duration:0.5,ease:'power1.inOut'},5.5);
-      tl.fromTo('#art7-i',{opacity:0},{opacity:1,duration:.4,ease:'power1.out'},5.5);
-      tl.fromTo('#ld9-p',{attr:{'stroke-dashoffset':1}},{attr:{'stroke-dashoffset':0},duration:.22,ease:'power1.out'},6.2);
-      tl.fromTo('#ld9-c',{opacity:0},{opacity:1,duration:.12},6.38);
-      tl.fromTo('#lb8-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},6.4);
+      tl.to('#art5-i',{...{"scale":1},duration:1,ease:'power2.inOut'},5.5);
+      tl.fromTo('#ld8-p',{attr:{'stroke-dashoffset':1}},{attr:{'stroke-dashoffset':0},duration:.22,ease:'power1.out'},6.2);
+      tl.fromTo('#ld8-c',{opacity:0},{opacity:1,duration:.12},6.38);
+      tl.fromTo('#lb7-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},6.4);
       tl.to('#art6-i',{...{"scale":1},duration:1,ease:'power2.inOut'},6.5);
-      tl.fromTo('#ld11-p',{attr:{'stroke-dashoffset':1}},{attr:{'stroke-dashoffset':0},duration:.22,ease:'power1.out'},7.2);
-      tl.fromTo('#ld11-c',{opacity:0},{opacity:1,duration:.12},7.38);
-      tl.fromTo('#lb10-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},7.4);
-      tl.fromTo('#lb12-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},10.2);
-      tl.fromTo('#lb13-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},10.4);
+      tl.fromTo('#ld10-p',{attr:{'stroke-dashoffset':1}},{attr:{'stroke-dashoffset':0},duration:.22,ease:'power1.out'},7.2);
+      tl.fromTo('#ld10-c',{opacity:0},{opacity:1,duration:.12},7.38);
+      tl.fromTo('#lb9-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},7.4);
+      tl.fromTo('#lb11-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},10.2);
+      tl.fromTo('#lb12-i',{opacity:0,scale:.7},{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},10.4);
       tl.to('#art1-i',{opacity:0.45,duration:0.5,ease:'power1.inOut'},10.3);
       tl.set({}, {}, 15);
       window.__timelines["main"] = tl;

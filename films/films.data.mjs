@@ -2,20 +2,23 @@
 // adds only name tags and its one-line conclusion. Changes are relative stages
 // (처음 / 제거 후 / 복원 후, 대책 없이 / 보전), never counts, days or percentages.
 // Cue times: beat 1 = cues[0], beat 2 = cues[1], beat 3 = cues[2] (the app's captions switch there too).
+// poses: Moa's pose for each cue's line (look · point · think · surprise · thumb · cheer).
+// 2026-12-11: no picture file is in more than two films (the frog's two drawings are in three each: six stages use the frog).
 export const films = {
   p01: {
-    conclusion: '움직임보다 살아가는 특징을 살펴봐', keyword: '살아가는 특징', poses: ['look', 'point', 'cheer'],
+    conclusion: '움직임보다 살아가는 특징을 살펴봐', keyword: '살아가는 특징', poses: ['look', 'point', 'thumb'],
     build(k, [, b, c]) {
       const water = k.art('water', 400, 560, 250, 0.7, { alt: '흐르는 물' });
       k.arrow([280, 720], [520, 720], 1.4, { color: '#5cb6c9', width: 8, sound: null });
       k.label('물: 흐르지만 자라지 않아', 400, 820, 2.4, { to: [400, 660] });
-      const sap = k.art('sapling', 790, 600, 190, 1.2, { alt: '어린 풀' });
-      const mush = k.art('mushroom', 1180, 600, 250, 1.6, { alt: '버섯' });
-      k.move(mush, { scale: .72 }, 1.6, .01);
+      const grass = k.art('alt-plants', 790, 590, 270, 1.2, { how: 'fade', alt: '풀' }); // the same grass, small first, then grown (fade in: a pop would undo the small start)
+      k.move(grass, { scale: .5, transformOrigin: '50% 100%' }, 1.2, .01);
+      const mush = k.art('mushroom', 1180, 600, 250, 1.6, { how: 'fade', alt: '버섯' }); // this stage counts living things: the log has no moss
+      k.move(mush, { scale: .72, transformOrigin: '50% 100%' }, 1.6, .01);
       // Beat 2: the two living things grow; water does not.
       k.punch(990, 600, b + .1, 1.08, 3.8);
-      k.fade(sap, b + .5, 0, .5);
-      k.art('plants', 790, 580, 270, b + .5, { how: 'fade', sound: 'pop' });
+      k.move(grass, { scale: 1 }, b + .5, 1.0);
+      k.sfx('pop', b + .5, .5);
       k.label('풀: 자라', 790, 380, b + 1.2, { to: [790, 470], accent: true });
       k.move(mush, { scale: 1 }, b + 1.5, 1.0);
       k.label('버섯: 자라', 1180, 400, b + 2.2, { to: [1180, 480], accent: true });
@@ -27,10 +30,11 @@ export const films = {
     },
   },
   p02: {
-    conclusion: '생물과 비생물 요소가 함께 생태계를 이뤄', keyword: '생태계', poses: ['look', 'point', 'cheer'],
+    conclusion: '생물과 비생물 요소가 함께 생태계를 이뤄', keyword: '생태계', poses: ['point', 'look', 'cheer'],
     build(k, [, b, c]) {
       const spots = { tree: [300, 470], sun: [640, 400], frog: [980, 470], water: [450, 720], mushroom: [800, 730], soil: [1150, 720] };
-      const s = Object.fromEntries(Object.entries(spots).map(([id, [x, y]], i) => [id, k.art(id, x, y, 190, 0.6 + i * .25, { sound: i % 2 ? null : 'drop' })]));
+      const pic = { sun: 'alt-sun', frog: 'alt-frog', water: 'alt-water' }; // soil and mushroom stay: the second drawings add a worm and moss
+      const s = Object.fromEntries(Object.entries(spots).map(([id, [x, y]], i) => [id, k.art(pic[id] || id, x, y, 190, 0.6 + i * .25, { sound: i % 2 ? null : 'drop' })]));
       // Beat 1 end: living things gather on the left.
       k.move(s.tree, { y: 50 }, 3.0);
       k.move(s.frog, { x: -460, y: 50 }, 3.2);
@@ -49,31 +53,33 @@ export const films = {
     },
   },
   p03: {
-    conclusion: '생산자·소비자·분해자는 양분을 얻는 방법이 달라', keyword: '양분을 얻는 방법', poses: ['look', 'point', 'cheer'],
+    conclusion: '생산자·소비자·분해자는 양분을 얻는 방법이 달라', keyword: '양분을 얻는 방법', poses: ['point', 'look', 'thumb'],
     build(k, [, b, c]) {
-      k.art('sun', 260, 380, 170, 0.6, { alt: '햇빛' });
-      k.art('plants', 380, 650, 240, 1.1, { alt: '풀' });
-      k.arrow([300, 450], [370, 560], 1.7, { color: 'var(--amber)', width: 8, dashed: true, sound: null });
+      k.art('sun', 250, 370, 160, 0.6, { alt: '햇빛' });
+      k.photo('obs-plant', 380, 640, 250, 1.1, { ratio: 1, how: 'pop', label: '풀' });
+      k.sfx('drop', 1.1, .5);
+      k.arrow([285, 435], [345, 525], 1.7, { color: 'var(--amber)', width: 8, dashed: true, sound: null });
       k.label('생산자<small>햇빛으로 양분을 만들어</small>', 400, 830, 2.4, { to: [390, 770], accent: true, size: 38 });
       // Beat 2: a consumer eats.
-      k.art('grasshopper', 680, 640, 190, b + .2);
-      k.art('frog', 960, 610, 230, b + .6);
-      k.arrow([760, 640], [860, 620], b + 1.2, { width: 8 });
-      k.label('소비자<small>다른 생물을 먹어 양분을 얻어</small>', 820, 330, b + 1.9, { to: [930, 500], accent: true, size: 38 });
+      k.art('alt-grasshopper', 690, 650, 200, b + .2, { alt: '메뚜기' });
+      k.art('alt-frog', 990, 610, 240, b + .6, { flip: true, alt: '메뚜기 쪽으로 뛰는 개구리' });
+      k.arrow([790, 645], [880, 630], b + 1.2, { width: 8 });
+      k.label('소비자<small>다른 생물을 먹어 양분을 얻어</small>', 820, 330, b + 1.9, { to: [960, 510], accent: true, size: 38 });
       // Beat 3: a decomposer breaks down dead things.
-      k.art('leaves', 1250, 720, 180, c + .1, { alt: '낙엽' });
-      k.art('mushroom', 1270, 580, 220, c + .4, { alt: '죽은 나무의 버섯' });
-      k.label('분해자<small>죽은 생물을 분해해 양분을 얻어</small>', 1200, 430, c + .9, { to: [1270, 480], accent: true, size: 38 });
+      k.photo('obs-mushroom', 1250, 660, 250, c + .2, { ratio: 1, how: 'pop', label: '죽은 나무와 낙엽 사이의 버섯' });
+      k.sfx('drop', c + .2, .5);
+      k.label('분해자<small>죽은 생물을 분해해 양분을 얻어</small>', 1215, 452, c + .9, { to: [1250, 535], accent: true, size: 38 });
       k.sfx('found', c + 1.3, .5);
     },
   },
   p04: {
-    conclusion: '한 역할만 바꾸고 비교하면 그 역할이 보여', keyword: '비교', poses: ['look', 'surprise', 'cheer'],
+    conclusion: '한 역할만 바꾸고 비교하면 그 역할이 보여', keyword: '비교', poses: ['think', 'surprise', 'cheer'],
     build(k, [, b, c]) {
       k.phase(['처음', '분해자 제거 후', '복원 후'], [0.4, b + .2, c + .2]);
-      k.art('plants', 330, 620, 220, 0.7);
+      k.photo('obs-plant', 330, 620, 210, 0.7, { ratio: 1, how: 'pop', label: '풀' });
+      k.sfx('drop', 0.7, .5);
       k.art('frog', 640, 620, 210, 1.0, { sound: null });
-      const mush = k.art('mushroom', 950, 610, 230, 1.3);
+      const mush = k.art('alt-mushroom', 950, 610, 230, 1.3);
       const pile = k.art('leaves', 1250, 700, 200, 1.6, { alt: '낙엽' });
       k.move(pile, { scale: .6 }, 1.6, .01);
       k.until(c, () => k.label('분해자만 없애 볼게', 950, 380, 2.3, { to: [950, 500] }));
@@ -81,7 +87,7 @@ export const films = {
       // Beat 2: time passes, fallen leaves are not broken down.
       k.punch(1200, 680, b + .4, 1.12, 3.6);
       k.move(pile, { scale: 1.05 }, b + .7, 1.4);
-      const pile2 = k.art('leaves', 1170, 760, 170, b + 1.4, { how: 'rise', sound: 'drop' });
+      const pile2 = k.art('alt-leaves', 1170, 760, 170, b + 1.4, { how: 'rise', sound: 'drop' });
       k.until(c + .6, () => k.label('낙엽이 쌓여<small>분해가 느려졌어</small>', 1290, 470, b + 2.2, { to: [1250, 590], accent: true }));
       // Beat 3: restore and compare with the start.
       k.restore(mush, mark, c + .1);
@@ -93,11 +99,11 @@ export const films = {
   p05: {
     // 2026-12-11: the game's own web (식물·메뚜기·애벌레·개구리·참새·뱀 in the same places) and its words:
     // 「식물」 (not 풀), and the grasshopper is eaten by two animals, as the stage's prediction shows.
-    conclusion: '화살표: 먹히는 생물 → 먹는 생물', keyword: '먹히는 생물 → 먹는 생물', poses: ['look', 'point', 'cheer'],
+    conclusion: '화살표: 먹히는 생물 → 먹는 생물', keyword: '먹히는 생물 → 먹는 생물', poses: ['look', 'point', 'thumb'],
     build(k, [, b, c]) {
       const P = { plants: [300, 560], grasshopper: [620, 390], caterpillar: [620, 730], frog: [960, 390], sparrow: [960, 730], snake: [1280, 560] };
       const N = { plants: '식물', grasshopper: '메뚜기', caterpillar: '애벌레', frog: '개구리', sparrow: '참새', snake: '뱀' };
-      const node = (id, t, how = 'pop', sound = 'drop') => { k.art(id, ...P[id], 170, t, { how, sound, alt: N[id] }); k.label(N[id], P[id][0], P[id][1] + 118, t + .3, { size: 30, sound: null }); };
+      const node = (id, t, how = 'pop', sound = 'drop') => { k.art(`alt-${id}`, ...P[id], 190, t, { how, sound, alt: N[id] }); k.label(N[id], P[id][0], P[id][1] + 118, t + .3, { size: 30, sound: null }); };
       const link = (a, z, t, o = {}) => k.arrow(P[a], P[z], t, { color: 'var(--amber)', width: 9, gap: 100, ...o });
       node('plants', 0.5); node('grasshopper', 1.1);
       link('plants', 'grasshopper', 2.0);
@@ -118,7 +124,7 @@ export const films = {
   p06: {
     // 2026-12-11: the stage compares A (한 갈래 먹이사슬) and B (여러 갈래 먹이그물) with the same organism taken out,
     // and reads 「뱀까지 남은 먹이 길」 under each. The film replays that comparison.
-    conclusion: '먹이그물에는 다른 먹이 길이 남아', keyword: '다른 먹이 길', poses: ['look', 'surprise', 'cheer'],
+    conclusion: '먹이그물에는 다른 먹이 길이 남아', keyword: '다른 먹이 길', poses: ['think', 'surprise', 'point'],
     build(k, [, b, c]) {
       const at = x0 => ({ plants: [x0 + 70, 550], grasshopper: [x0 + 220, 430], caterpillar: [x0 + 220, 670], frog: [x0 + 400, 430], sparrow: [x0 + 400, 670], snake: [x0 + 550, 550] });
       const A = at(110), B = at(780), S = 105, G = 62;
@@ -153,30 +159,30 @@ export const films = {
     },
   },
   p07: {
+    // 2026-12-11: the stage's own three picture cards (오염 물질 흘려보내기 → 물의 오염 → 물속 생물이 살기 어려워짐),
+    // one after another, then the chain's three boxes above them.
     conclusion: '사람의 행동 → 환경 변화 → 생물의 영향', keyword: '환경 변화', poses: ['look', 'surprise', 'point'],
     build(k, [, b, c]) {
-      // Clean bank first, then the same bank after polluted water flows in.
-      k.photo('river-protect', 760, 560, 1060, 0.5, { label: '깨끗한 물가' });
-      k.until(2.4, () => k.label('깨끗한 물가', 400, 330, 1.2, { size: 34, sound: null }));
-      k.wipe('river-neglect', 760, 560, 1060, 2.4, { label: '오염된 물가' });
-      k.until(b, () => k.label('오염 물질을 흘려보내', 560, 360, 3.2, { to: [400, 500], accent: true }));
-      // Beat 2: the water itself, and who lives in it.
-      k.punch(560, 640, b + .1, 1.16, 3.7);
-      k.until(c, () => {
-        k.label('물이 오염돼', 700, 740, b + .9, { to: [560, 640] });
-        k.art('fish', 1090, 690, 230, b + 1.6, { how: 'rise', alt: '물고기' });
-        k.label('물속 생물이 살기 어려워져', 1030, 840, b + 2.3, { size: 36 });
-      });
+      const X = [320, 770, 1220], Y = 560, S = 340;
+      const card = (i, src, name, t) => { k.photo(src, X[i], Y, S, t, { ratio: 1, how: 'pop', label: name }); k.sfx('drop', t, .5); k.label(name, X[i], Y + S / 2 + 44, t + .5, { size: 30, sound: null }); };
+      const next = (i, t, y = Y, pad = S / 2 + 8) => k.arrow([X[i] + pad, y], [X[i + 1] - pad, y], t, { width: 8, sound: null, z: 45 });
+      card(0, 'cause-dump', '오염 물질 흘려보내기', 0.6);
+      next(0, 2.2);
+      card(1, 'cause-murky', '물의 오염', 2.7);
+      // Beat 2: who lives in that water.
+      k.punch(995, 560, b + .1, 1.08, 3.7);
+      next(1, b + .5);
+      card(2, 'cause-fish', '물속 생물이 살기 어려워짐', b + 1.0);
       // Beat 3: the chain, read left to right.
-      k.label('사람의 행동', 380, 820, c + .2, { size: 34 });
-      k.arrow([520, 820], [610, 820], c + .5, { width: 7, sound: null, z: 45 });
-      k.label('환경 변화', 750, 820, c + .7, { size: 34, accent: true });
-      k.arrow([870, 820], [960, 820], c + 1.0, { width: 7, sound: null, z: 45 });
-      k.label('생물의 영향', 1100, 820, c + 1.2, { size: 34 });
+      k.label('사람의 행동', X[0], 330, c + .2, { size: 34 });
+      next(0, c + .4, 330, 135);
+      k.label('환경 변화', X[1], 330, c + .6, { size: 34, accent: true });
+      next(1, c + .8, 330, 135);
+      k.label('생물의 영향', X[2], 330, c + 1.0, { size: 34 });
     },
   },
   p08: {
-    conclusion: '같은 장소를 같은 조건에서 전후 비교해', keyword: '같은 조건', poses: ['look', 'point', 'cheer'],
+    conclusion: '같은 장소를 같은 조건에서 전후 비교해', keyword: '같은 조건', poses: ['look', 'think', 'thumb'],
     build(k, [, b, c]) {
       const big = [k.photo('river-before', 760, 570, 1000, 0.5, { label: '변화 전 물가' })];
       k.phase(['변화 전', '대책 없이 지낸 뒤', '다시 처음에서 · 대책 실행', '같은 장소 비교'], [0.5, 2.6, b + .2, c + .2]);
@@ -195,7 +201,7 @@ export const films = {
     },
   },
   p09: {
-    conclusion: '작전을 바꾸고 결과를 비교해 더 나은 선택을 해', keyword: '결과를 비교', poses: ['look', 'point', 'cheer'],
+    conclusion: '작전을 바꾸고 결과를 비교해 더 나은 선택을 해', keyword: '결과를 비교', poses: ['think', 'point', 'thumb'],
     build(k, [, b, c]) {
       // 2026-12-11: plan names are the game's cards (하천 청소, 오염원 줄이기·서식처 보호·나무 심기).
       // Status words are the game's own (돌봄 필요 / 개선 중 / 좋아짐) for the same plans.
@@ -224,7 +230,7 @@ export const films = {
   p10: {
     // 2026-12-11: the stage's loop. A first design without the caterpillar passes, fails 「메뚜기 없이 시험」 (no way to the
     // frog, sparrow and snake), and the fix the game asks for is adding the caterpillar's links → 「수정안 시험」 passes.
-    conclusion: '시험하고 고치는 과정이 생태계 설계야', keyword: '시험하고 고치는', poses: ['look', 'surprise', 'cheer'],
+    conclusion: '시험하고 고치는 과정이 생태계 설계야', keyword: '시험하고 고치는', poses: ['point', 'think', 'cheer'],
     build(k, [, b, c]) {
       k.phase(['설계', '메뚜기 없이 시험', '수정안 시험'], [0.4, b + .1, c + .1]);
       k.art('sun', 260, 380, 110, 0.5, { sound: null });
@@ -233,7 +239,7 @@ export const films = {
       k.label('빛·물·흙', 710, 380, 1.3, { size: 32, sound: null });
       const P = { plants: [240, 640], grasshopper: [520, 500], caterpillar: [520, 780], frog: [800, 500], sparrow: [800, 780], snake: [1080, 640] };
       const n = Object.fromEntries(['plants', 'grasshopper', 'frog', 'sparrow', 'snake'].map((id, i) => [id, k.art(id, ...P[id], 150, 1.4 + i * .2, { sound: i % 2 ? null : 'drop' })]));
-      k.art('mushroom', 1300, 640, 150, 2.4, { sound: null, alt: '버섯' });
+      k.art('alt-mushroom', 1300, 640, 150, 2.4, { sound: null, alt: '버섯' });
       k.label('분해자', 1300, 520, 2.7, { size: 32 });
       const ink = { width: 6, gap: 85, dur: .35, sound: null }, grey = { color: '#c4c9bf', width: 8, gap: 85, sound: null, z: 9 };
       const green = { color: 'var(--forest)', width: 9, gap: 85, dur: .3, sound: null, z: 11 };
