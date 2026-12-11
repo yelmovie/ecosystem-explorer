@@ -69,7 +69,7 @@ export function mountMapEncounters({
   const doc=host.ownerDocument,view=doc.defaultView;
   const record=normalizeMapHits(progress,stages.map(stage=>stage.id));
   let finaleAt=0;
-  if(!stages.some(s=>(record[s.id]||0)<HITS))return {update:()=>({hero:null,ally:null}),destroy(){}};
+  if(!stages.some(s=>(record[s.id]||0)<HITS))return {update:()=>({hero:null,ally:null}),approach:target=>target,destroy(){}};
   tone('ready',0);
   const layer=doc.createElement('div');
   layer.className='map-encounter-layer';layer.dataset.encounterEffect=effect;
@@ -278,7 +278,12 @@ export function mountMapEncounters({
     }
     return {hero:output('hero',now),ally:output('ally',now)};
   }
-  return {update,destroy(){closed=true;handles.abort();attack.remove();layer.remove();}};
+  // A tap on a villain walks the hero to a spot beside it, so the swing and the villain both stay in view.
+  function approach(target,from){
+    const foe=foes.find(f=>f.hits<HITS&&Math.abs(target.x-f.point.x)<30&&target.y>f.point.y-56&&target.y<f.point.y+12);
+    return foe?{x:foe.point.x+(from.x<foe.point.x?-44:44),y:foe.point.y+2}:target;
+  }
+  return {update,approach,destroy(){closed=true;handles.abort();attack.remove();layer.remove();}};
 }
 
 const STYLES=`

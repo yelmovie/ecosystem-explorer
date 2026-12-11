@@ -1,6 +1,6 @@
 import { roles, predictions, decomposerExplanation, finalElements, organisms, strategies, causes, chainEdges, foodEdges, pathPredictions } from './data.js';
 import { finalCheck, strategyCost, reachable, recovery, careNeeds, needRight } from './engine.js';
-import { specimenArt, riverArt, restorationBoard, clueArt } from './visuals.js';
+import { specimenArt, riverArt, restorationBoard, clueArt, causeArt } from './visuals.js';
 import { experimentLabels, experimentSummary } from './metrics.js';
 import { foodEvidence } from './learning.js';
 import { readyToRecord, rolesTried, plansTried, reads, p06Unread } from './progress.js';
@@ -138,7 +138,7 @@ export function causeView(d,ui) {
   const keys=['action','change','impact'];
   const tokens=keys.flatMap((key,i)=>c[key].map((t,j)=>({key,j,t,sort:(i*2+j*3)%7}))).sort((a,b)=>a.sort-b.sort);
   return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><small>현장 ${d.solved.length+1}/2</small><h3>${c.title}</h3><p>${c.clue}</p></div></div><div class="cause-board">\
-<div class="cause-token-tray">${tokens.map(({key,j,t})=>btn(`<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
+<div class="cause-token-tray">${tokens.map(({key,j,t})=>btn(`${causeArt(t)}<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
   `data-drag="cause" data-item="${key}:${j}" aria-pressed="${d.picks[key]===j}"`)).join('')}</div><div class="cause-drop-chain">${[['action','사람의 행동'],['change','환경 변화'],['impact','생물의 영향']].map(([key,label],
   i)=>`<section data-drop="cause" data-group="${key}"><div class="cause-slot ${d.picks[key]!==undefined?'filled':''} ${d.recheck?.includes(key)?'recheck':''}"><small><span>${i+1}</span>${label}</small><b>${d.picks[key]===undefined?'—':c[key][d.picks[key]]}</b>\
 </div></section>`).join(`<span class="chain-arrow">${icon('next')}</span>`)}</div></div></div>${completedFooter('p07',false,'원인 추적 마치기')}`;

@@ -432,3 +432,19 @@ body:has(.teacher-skip) .activity-page{padding-bottom:24px}
 .map-marker[data-map-label-covered]:not(:focus-visible){opacity:0;pointer-events:none}
 /* 2026-11-21 C25: 문이 화면 안에 있으면 이름표 전체를 화면 안으로(map-camera.js mapLabelGuard가 값을 정함). */
 .map-screen .map-marker{translate:var(--edge-nudge,0px) 0}
+/* 2026-12-11 · whoever is speaking moves a little while the voice is heard (body[data-speaker] is set in app.js) */
+@keyframes speaker-bob{0%,100%{translate:0 0}50%{translate:0 -2.5%}}
+body[data-speaker="moa"] .title-guide .title-moa,body[data-speaker="doto"] .title-guide .title-doto,
+body[data-speaker="moa"] .map-screen .map-moa,body[data-speaker="doto"] .map-screen .map-doto{animation:speaker-bob .38s ease-in-out infinite}
+html:is(.reduced-motion,.reduce-motion) :is(.title-moa,.title-doto,.map-moa,.map-doto){animation:none!important}
+/* 2026-12-11 · entering a place: its scenery, Moa looking in, and what each activity asks for */
+html body dialog#modal.map-activity-modal:not(#_){width:min(600px,calc(100vw - 28px))}
+#modal .map-place-art{position:relative;height:clamp(110px,24dvh,190px);margin:0 0 10px;border-radius:16px;background:#dfe9d2 center 62%/cover no-repeat;overflow:hidden;box-shadow:inset 0 0 0 2px #ffffff80}
+#modal .map-place-art>img{position:absolute;right:4%;bottom:-18%;width:auto;height:118%}
+#modal .map-place-name{margin:0 0 10px;font-size:var(--body-size,20px);font-weight:800;color:#1f4a35;word-break:keep-all}
+html body #modal .map-activities .button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;min-height:76px;padding:10px 14px}
+#modal .map-activity-verb{min-width:52px;padding:6px 8px;border-radius:10px;background:#ffffffb8;color:#1f4a35;font-size:18px;font-weight:800;text-align:center}
+#modal .map-activity-copy{display:grid;gap:2px;min-width:0;text-align:left}
+#modal .map-activity-copy>b{font-size:var(--body-size,20px);line-height:1.3;word-break:keep-all}
+#modal .map-activity-copy>small{font-size:18px;font-weight:600;line-height:1.4;opacity:.86;word-break:keep-all}
+@media(max-height:520px){#modal .map-place-art{display:none}#modal .map-activity-copy>small{display:none}}

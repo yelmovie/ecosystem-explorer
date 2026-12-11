@@ -5,7 +5,7 @@ import { renderMetrics as metrics } from './metrics.js';
 import { activityGuidance, activityHint, learningNotes } from './learning.js';
 import { emphasizeConcept } from './concept-focus.js';
 import { nextUnplaced, readyToRecord, activityProgress } from './progress.js';
-import { specimenArt, riverArt } from './visuals.js';
+import { specimenArt, riverArt, setArtStage } from './visuals.js';
 import { replaying, canReplay } from './achievement.js';
 
 export { mountConceptRecall } from './concept-recall.js';
@@ -48,7 +48,7 @@ export function createActivityView(context) {
   }
   function predictionCard(id) {
     const item=stagePredictions[id];
-    return `<div class="stage-predict"><p class="stage-predict-ask">${esc(item.ask)}</p><div class="choices" role="group" aria-label="내 예상">\
+    return `<div class="stage-predict"><img class="stage-predict-moa" src="./assets/web/moa-pose-think.webp" alt="" width="480" height="480" decoding="async" draggable="false"><p class="stage-predict-ask">${esc(item.ask)}</p><div class="choices" role="group" aria-label="내 예상">\
 ${item.options.map(([key,text])=>choice(esc(text),'stage-predict',key)).join('')}</div></div>`;
   }
   function predictionReview(id) {
@@ -84,7 +84,7 @@ ${same?'':`<span>내 예상은 「${esc(mine.replace(/\.$/,''))}」</span>`}<spa
     if(!state.completed.includes(id)||replaying(state,id))return eligible?`<div class="work-footer">${btn(label,'complete',id,'button primary')}</div>`:'';
     const index=activities.findIndex(a=>a.id===id), next=index%2===1?null:activities[index+1];
     const replay = id === 'p04' && !eligible;
-    return `<div class="work-footer activity-complete">${replay?'':`<div class="completion-copy" role="status"><b>${icon('check')}<span>${emphasizeConcept(learningNotes[id].success,learningNotes[id].terms)}</span></b>${predictionReview(id)}</div>`}\
+    return `<div class="work-footer activity-complete">${replay?'':`<img class="completion-moa" src="./assets/web/moa-pose-cheer.webp" alt="" width="480" height="480" decoding="async" draggable="false"><div class="completion-copy" role="status"><b>${icon('check')}<span>${emphasizeConcept(learningNotes[id].success,learningNotes[id].terms)}</span></b>${predictionReview(id)}</div>`}\
 <div class="completion-actions">${canReplay(state,id)?btn('다시 도전','replay-start',id,'button subtle','aria-label="다시 도전: 도움을 덜 받고 한 번 더 해 보기"'):''}${btn(`${icon('play')} 개념 보기`,'concept',id,'button \
 subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next')}`,'completion-next',next?.id||'map',replay?'button subtle':'button primary',
     `aria-label="다음 탐험: ${next?.title||'탐험 지도'}"`)}</div></div>`;
@@ -185,7 +185,7 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
   function reportPage(){
     const { state } = context;
     const records=['p02','p04','p06','p08','p09'];
-    return `<div class="report-grid">${chapters.map((c,i)=>`<article class="report-record ${state.completed.includes(records[i])?'':'missing'}"><span class="stamp">${icon(c.icon)}</span><div><h3>${c.evidence}</h3>\
+    return `<div class="report-grid">${chapters.map((c,i)=>`<article class="report-record ${state.completed.includes(records[i])?'':'missing'}">${state.completed.includes(records[i])?`<img class="report-thumb" src="./assets/reward-cards/thumb-${i+1}-${i}.webp" alt="" width="96" height="144" decoding="async">`:`<span class="stamp">${icon(c.icon)}</span>`}<div><h3>${c.evidence}</h3>\
 <p>${state.completed.includes(records[i])?c.summary:'아직 조사하지 않은 기록이야.'}</p></div></article>`).join('')}</div><div class="work-footer">${btn(`${icon('book')} 내 조사 기록`,'report-details','',
     'button')}${btn(`설계 시작${icon('next')}`,'final-start','','button primary')}</div>`;
   }
@@ -222,6 +222,7 @@ ${out('num','cert-short')}<i>번</i></span><span class="cert-to-part cert-to-nam
     'button subtle')}${d.practice?practiceButton+certificateButton:certificateButton+practiceButton}</div>`;
   }
   function activityPage(a) {
+    setArtStage(a.id);
     const { state } = context;
     const views=[renderObservation,renderClassify,renderRoles,renderExperiment,renderWeb,renderCompare,renderCauses,renderTime,renderStrategy,()=>{const phase=state.drafts.p10.phase;return phase==='report'?reportPage():phase==='design'?finalDesign():endingPage(phase==='certificate');}];
     return `<main id="main" class="page activity-page stage-page" data-phase="${a.id==='p10'?state.drafts.p10.phase:'activity'}"><div class="mission-layout ${a.id==='p10'&&

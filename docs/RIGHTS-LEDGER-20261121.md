@@ -28,6 +28,8 @@
 | **IMG-11** `map-encounters/hero.png`, `ally.png`(둘 다 앱 미사용) | IMG-05의 `moa-walk-v4.webp`, `doto-walk-v4.webp` 한 칸을 잘라 기울이고 늘려 만든 6칸 시트(코드 변형, 새 그림 아님) | 2026-11-14, 커밋 `1ae03aa`. `_scratch/map-encounters-12-16/pack.swift` | 기록 없음. 재료가 IMG-05라 그 조건을 따른다 | `_scratch/map-encounters-12-16/pack.swift` | 확인됨 |
 | **IMG-12** `map-encounters/villain-left.png`(앱 미사용) | 시안 작업 파일 `_scratch/villain-concepts-20261114/map-mockup-work/cutouts-12-16.png`에서 잘라 냄. 같은 폴더의 `prompts-v2.md`는 악당 시안을 「Codex 기본 이미지 도구」로 만들었다고 적음. 잘라 낸 작업 파일 자체의 생성 기록은 못 찾음 | 2026-11-14, 커밋 `1ae03aa`. `_scratch/map-encounters-12-16/pack.swift`, `_scratch/villain-concepts-20261114/prompts-v2.md`(14번 프롬프트 28행) | 기록 없음 | `_shared/MAP-VILLAINS-HANDOFF-20261114.md`, `_scratch/villain-concepts-20261114/prompts-v2.md` | 확인됨(사용자 확인) |
 | **IMG-13** `favicon.svg` | 이 프로젝트에서 코드로 직접 작성. 사각형 1개(`rect`)와 잎 모양 경로 1개(`path`)로 된 SVG이고, 외부 파일·글꼴·라이브러리를 부르지 않는다 | 2026-10-28 프로젝트 첫 커밋 `70fcc94`(yelmovie)에서 추가된 뒤 바뀐 적 없음(`git log --follow favicon.svg`) | 자체 작성 코드. 외부 라이선스 의존 없음 | `favicon.svg` 원문, 커밋 `70fcc94` | 확인됨(2026-12-06) |
+| **IMG-14** `map-encounters/hero-poses.png`, `ally-poses.png` (2026-12-11부터 지도 공격·부딪힘 자세. IMG-10의 `hero-redraw.png`·`ally-redraw.png`는 앱 미사용이 됨) | Codex 기본 이미지 도구로 모아·도토의 걷는 그림(IMG-05)을 참고로 붙여 6자세를 새로 그리고, 자세별로 잘라 72px 칸에 맞춤 | 2026-12-11. 원본 `_scratch/design-14-20261211/moa-action-b.png`, `doto-action-a.png`, 가공 `strip.sh` | 기록 없음 | `_scratch/design-14-20261211/README.md` | 확인됨 |
+| **IMG-15** `learning-v3/cause-*.webp`(6), `learning-v3/alt-*.webp`(12), `web/moa-pose-*.webp`(6) | Codex 기본 이미지 도구로 기존 그림(IMG-04·05 계열)을 참고로 붙여 새로 그림. 시트 4장을 잘라 webp로 저장 | 2026-12-11. 원본 `_scratch/design-14-20261211/cause-sheet-a.png`, `organisms-b.png`, `elements-b.png`, `moa-poses-a.png`, 가공 `cutgrid.sh` | 기록 없음 | `_scratch/design-14-20261211/README.md` | 확인됨 |
 
 ## 영상 (2줄 · 21파일)
 
@@ -84,6 +86,7 @@
 확인됨 28 · 근거 약함 4 · 출처 미확인 0 (2026-12-06 IMG-13 확인. 그 전: 확인됨 27 · 근거 약함 4 · 출처 미확인 1. 총 32줄: 2026-11-22 점검에서 VID-03·VOX-06 포함해 다시 셈) — 2026-11-21 3-2a 보강 뒤. 보강 전: 확인됨 12 · 근거 약함 17 · 출처 미확인 1
 
 - 그림 13줄: 모두 확인됨(2026-12-06 IMG-13 확인, 요금제·약관 캡처 연결). 그 전: 확인됨 12, 출처 미확인 1(IMG-13). 2026-11-21 3-2a 보강으로 IMG-01~12가 확인됨이 됐다(위 「3-2a 보강」). 요금제·약관 캡처는 2026-12-06에 채웠다(맨 아래 절).
+- 2026-12-11: IMG-14·IMG-15 두 줄을 더했다(확인됨 30, 총 34줄, 그림 15줄). 같은 Codex 이미지 도구이고 요금제·약관 근거는 맨 아래 절의 캡처를 따른다.
 - 남은 열린 줄: VID-02 `map-finale.mp4`, VOX-02, VOX-03, FNT-02(근거 약함). 이야기 영상(VID-03)에 임시 장면은 없다.
 - 배포본에 들어 있지만 앱이 부르지 않는 파일: `web/moa-sheet`, `moa-title`, `moa-explorer-v3`, `doto-explorer-v3`, `moa-dialogue`, `doto-dialogue`, `og/og-image.jpg`, `map-encounters/hero.png`, `ally.png`, `villain-left.png`, `fonts/NanumSquareNeoTTF-dEb.woff2`, 옛 목소리 7개(`summary-1~5`, `ending`, `hint-p10`), `npc-welcome.m4a`. 배포본에서 빼면 조건을 확인해야 할 줄이 줄어든다.
 

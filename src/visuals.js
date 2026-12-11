@@ -4,10 +4,17 @@ export const learningAssets = Object.freeze(Object.fromEntries([
   'tree', 'mushroom', 'water', 'sun', 'soil', 'leaves', 'source', 'clean', 'sapling'
 ].map(id => [id, `./assets/learning-v2/${id}.webp`])));
 const aliases = { plant: 'plants', producer: 'plants', consumer: 'frog', decomposer: 'mushroom', light: 'sun', fungi: 'mushroom', habitat: 'tree', trees: 'sapling' };
+// A second drawing of some species (2026-12-11): the stages listed here show it, so neighbouring stages
+// do not repeat one picture. The species and its name stay the same; only the pose differs.
+const secondDrawing = new Set(['plants', 'grasshopper', 'caterpillar', 'frog', 'sparrow', 'snake', 'sun', 'water', 'leaves', 'sapling']);
+const secondStages = new Set(['p03', 'p05', 'p06']);
+let artStage = '';
+export function setArtStage(id) { artStage = id; }
 export function specimenArt(id, className = '') {
   const key = aliases[id] || id;
   if (!learningAssets[key]) throw new Error(`Unknown learning illustration: ${id}`);
-  return `<img class="specimen-art ${className}" src="${learningAssets[key]}" alt="" width="96" height="96" decoding="async" draggable="false">`;
+  const src = secondStages.has(artStage) && secondDrawing.has(key) ? `./assets/learning-v3/alt-${key}.webp` : learningAssets[key];
+  return `<img class="specimen-art ${className}" src="${src}" alt="" width="96" height="96" decoding="async" draggable="false">`;
 }
 export const riverScenes = Object.freeze({
   before: './assets/learning-v2/river-before.webp',
@@ -32,6 +39,12 @@ export function clueArt(id, className = '') {
   const [src, alt] = clueScenes[id] || [];
   if (!src) throw new Error(`Unknown clue scene: ${id}`);
   return `<img class="river-art ${className}" src="${src}" alt="${alt}" width="1280" height="720" decoding="async" draggable="false">`;
+}
+// P07 card pictures, keyed by the card's wording: every card, right or wrong, carries a picture of the same weight.
+const causePictures = { '오염 물질 흘려보내기': 'dump', '나무 베어 내기': 'logging', '물의 오염': 'murky', '서식처 감소': 'cleared', '물속 생물이 살기 어려워짐': 'fish', '새가 살아갈 공간이 줄어듦': 'bird' };
+export function causeArt(text) {
+  const id = causePictures[text];
+  return id ? `<img class="cause-art" src="./assets/learning-v3/cause-${id}.webp" alt="" width="360" height="360" decoding="async" draggable="false">` : '';
 }
 export function restorationBoard(ids) {
   const items = [

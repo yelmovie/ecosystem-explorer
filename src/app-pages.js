@@ -34,12 +34,16 @@ export const mapTargetLabel=(done=chapters.filter((_,i)=>chapterDone(UI.state,i)
   if(done===chapters.length)return '최종 보고';if(!UI.state.completed.length)return '첫 조사 시작';
   const i=nextChapter();return `${UI.state.completed.includes(activities[i*2].id)?'이어서':'다음'}: ${chapters[i].place}`;
 };
+const PLACE_ART=['./assets/web/bg-pond.webp','./assets/learning-v3/bg-garden.webp','./assets/web/bg-meadow.webp','./assets/learning-v3/bg-wetland.webp','./assets/learning-v3/bg-lab.webp'];
 export function showMapActivities(i) {
   const c=chapters[i], links=activities.slice(i*2,i*2+2);
   const next=chapterTarget(i);
-  openModal(`<div class="modal-heading"><h2>${c.place}</h2>${btn(icon('close'),'close','','icon-button','aria-label="닫기"')}</div><div class="map-activities">${links.map(a=>{
+  // The place greets the explorer with its own scenery; each activity card says what kind of work waits there.
+  openModal(`<div class="modal-heading"><h2>${c.place}</h2>${btn(icon('close'),'close','','icon-button','aria-label="닫기"')}</div>\
+<div class="map-place-art" style="background-image:url('${PLACE_ART[i]}')" aria-hidden="true"><img src="./assets/web/moa-pose-look.webp" alt="" width="480" height="480" decoding="async"></div>\
+<p class="map-place-name">${c.name}</p><div class="map-activities">${links.map(a=>{
     const open=accessible(UI.state,a.id), done=UI.state.completed.includes(a.id);
-    return btn(`${icon(done?'check':open?'next':'lock')} ${a.title}`,'go',a.id,a===next&&!done?'button primary':'button',open?'':'disabled');
+    return btn(`<span class="map-activity-verb">${a.verb}</span><span class="map-activity-copy"><b>${a.title}</b><small>${open?a.desc:'앞의 탐험을 마치면 열려.'}</small></span>${icon(done?'check':open?'next':'lock')}`,'go',a.id,a===next&&!done?'button primary':'button',open?'':'disabled');
   }).join('')}</div>`, 'map-activity-modal');
 }
 export function mapPage() {

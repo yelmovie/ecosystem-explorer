@@ -8,7 +8,7 @@ import { chapters } from './data.js';
 
 import { W, H, PLAZA, door, markerPosition, routeOnPaths, walkable, beforeDoor } from './map-path.js';
 export { markerPosition };
-const SPEED = .14;
+const SPEED = .12;
 const DOTO_OFFSET = { x: -33, y: 18 };
 let memory = { player: { ...PLAZA } };
 
@@ -22,7 +22,7 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
   let player = { ...memory.player }, pet = { x: player.x + DOTO_OFFSET.x, y: player.y + DOTO_OFFSET.y }, route = [], hold = { x: 0, y: 0 }, keys = new Set();
   const actorArt=(image,node)=>({image,ctx:node.getContext('2d'),frame:-1});
   const moaArt=actorArt(assets.moa,moa),dotoArt=actorArt(assets.doto,doto);
-  let facing='down',petFacing='down',stride=0,petStride=0;
+  let facing='down',petFacing='down',stride=0,petStride=0,trail=[],lastDraw=0;
   const direction=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down');
   let frame = 0, last = 0, disposed = false, moving = false, chosen = selected, pending = null, lastStep = -Infinity;
   function clearTravel(){const busy=pending?.guided;route=[];pending=null;if(busy)onTravel?.(false);}
@@ -73,7 +73,7 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
       moving=Math.hypot(player.x-before.x,player.y-before.y)>.01;
 
     } else if (route.length) {
-      const t = route[0], dx = t.x - player.x, dy = t.y - player.y, dist = Math.hypot(dx, dy), d = SPEED * 1.5 * dt;
+      const t = route[0], dx = t.x - player.x, dy = t.y - player.y, dist = Math.hypot(dx, dy), d = SPEED * 1.35 * dt;
 
       if (dist <= d) { player = { ...t }; route.shift(); }
       else { const nx = player.x + dx / dist * d, ny = player.y + dy / dist * d; if (walkable({x:nx,y:ny})) player = { x: nx, y: ny }; else clearTravel(); }
@@ -98,11 +98,17 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
     const sel=door(chosen),pulse=reduced?0:Math.sin(t/380)*1.5;
     ctx.fillStyle='#fff1a544';ctx.beginPath();ctx.ellipse(sel.x,sel.y,15+pulse,7+pulse/2,0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#ffdb74';ctx.lineWidth=1.4;ctx.stroke();
-    const petTarget={x:player.x+DOTO_OFFSET.x,y:player.y+DOTO_OFFSET.y};
+    // Doto walks the path the explorer walked, about 34px behind; a jump (restored position, reduced motion) starts a new trail.
+    const gap=trail.length?Math.hypot(player.x-trail[0].x,player.y-trail[0].y):Infinity;
+    if(gap>60)trail=[{...player}];else if(gap>3){trail.unshift({...player});trail.length=Math.min(trail.length,40);}
+    let petTarget={x:player.x+DOTO_OFFSET.x,y:player.y+DOTO_OFFSET.y};
+    // Standing still, Doto steps out to the explorer's side so the cat is not hidden behind her.
+    if(moving)for(let i=1,back=0;i<trail.length;i++){back+=Math.hypot(trail[i].x-trail[i-1].x,trail[i].y-trail[i-1].y);if(back>=34){petTarget=trail[i];break;}}
     const dx=petTarget.x-pet.x,dy=petTarget.y-pet.y,dist=Math.hypot(dx,dy);
-    const speed=reduced?1:.12;
+    const speed=reduced?1:1-Math.exp(-Math.min(80,t-lastDraw)/120);lastDraw=t;
     if(dist>1){petFacing=direction(dx,dy);petStride+=dist*speed;}
     pet.x+=dx*speed;pet.y+=dy*speed;
+    ctx.fillStyle='#1a2a1848';for(const [p,r] of [[pet,7],[player,9]]){ctx.beginPath();ctx.ellipse(p.x,p.y+1,r,r*.36,0,0,Math.PI*2);ctx.fill();}
     const reactions=encounters.update({hero:player,ally:pet,project:p=>({x:p.x*camera.scale+camera.x,y:p.y*camera.scale+camera.y}),scale:camera.scale*1.1,now:t});
     function place(node,art,point,dir,phase,walk,pose,poseArt){
       node.style.left=point.x/W*100+'%';node.style.top=point.y/H*100+'%';
@@ -112,10 +118,10 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
       if(pose&&poseArt?.complete&&poseArt.naturalWidth){
         art.ctx.clearRect(0,0,64,72);art.ctx.imageSmoothingEnabled=false;
         node.style.setProperty('--sprite-facing',1);
-        if(drawEncounterActor(art.ctx,poseArt,{x:32,y:69},60,pose)){art.frame=-1;return;}
+        if(drawEncounterActor(art.ctx,poseArt,{x:32,y:68},pose)){art.frame=-1;return;}
       }
       const row=dir==='down'?1:dir==='up'?2:0;
-      const col=walk&&!reduced?1+Math.floor(phase/5)%3:0,key=row*4+col;
+      const col=walk&&!reduced?1+Math.floor(t/140)%3:0,key=row*4+col; // about 7 steps a second
       if(art.frame!==key&&art.image.complete&&art.image.naturalWidth){
         art.frame=key;node.dataset.frame=String(col);
         art.ctx.clearRect(0,0,64,72);art.ctx.imageSmoothingEnabled=false;
@@ -155,7 +161,7 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
   function blur() {clearTravel();keys.clear();hold={x:0,y:0};}
   const afterGesture=()=>{apply();syncTools();};
   const clearPointer=bindMapCameraPointer(viewport,{camera,player:()=>player,blocked,control:el=>!!el.closest('.map-companion'),onStart:blur,onMove:afterGesture,signal,
-    onTap(e){if(e.target.closest('button')||camera.mode==='hand')return;const r=viewport.getBoundingClientRect();const target=camera.world({x:e.clientX-r.left,y:e.clientY-r.top});clearTravel();walkTo(target);}
+    onTap(e){if(e.target.closest('button')||camera.mode==='hand')return;const r=viewport.getBoundingClientRect();const target=camera.world({x:e.clientX-r.left,y:e.clientY-r.top});clearTravel();walkTo(encounters.approach(target,player));}
   });
   root.querySelector('.map-tools')?.addEventListener('click',e=>{
    const b=e.target.closest('[data-map-toggle]');if(!b||blocked())return;

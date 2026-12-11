@@ -7,6 +7,8 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
 let voiceControls = [], modalVoiceCleanup = () => {}, modalMediaCleanup = () => {}, hintVoiceCleanup = () => {};
 // A concept video keeps media priority while its caption voices start and stop.
 const narration = createNarration({ isMuted: () => !state.voice, duck: value => mediaPriority(value || (modal.open && modal.matches('.concept-modal,.story-modal'))), onEnd: id => chainedVoice[id] && narration.play(chainedVoice[id]) });
+// Who is speaking right now (moa / doto / villain), for pictures that move while a voice is heard.
+narration.subscribe(s => { const who = s.status === 'playing' && s.audible === true && voiceLines.find(line => line.id === s.id)?.speaker; document.body.dataset.speaker = who ? (who === '모아' ? 'moa' : who === '도토' ? 'doto' : 'villain') : ''; });
 // Lines that follow another line when it finishes: home welcome → story bubble, ending scene → our strategy's change.
 const chainedVoice = { welcome: 'home-story' };
 const voiceByText = (text, prefix) => voiceLines.find(line => line.id.startsWith(prefix) && line.text === String(text).replace(/\s+/g, ' ').trim());

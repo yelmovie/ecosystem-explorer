@@ -11,16 +11,16 @@ export function encounterStage(index,id,name,point){
   const [prop,one,two,hitOne,hitTwo,finish]=story[index];
   return {id:String(id),name,speaker:"매듭 악당",x:point.x,y:point.y,lines:[one,two],prop,hit:[hitOne,hitTwo],finish};
 }
-export function loadEncounterActor(name){const image=new Image();image.src=base+name+'-redraw.png';return image;}
-export function drawEncounterActor(context,image,point,size,pose,{native=-1}={}){
+export function loadEncounterActor(name){const image=new Image();image.src=base+name+'-poses.png';return image;}
+// Pose strips are drawn at the walk sheets' scale (72px cells, feet on the bottom edge, facing right), so they paint 1:1.
+export function drawEncounterActor(context,image,point,pose){
   if(!pose||!image.complete||!image.naturalWidth)return false;
   const cell=image.naturalHeight;
   const index=pose.kind==='attack'?4+Number(pose.frame>0):Math.min(3,pose.frame);
   context.save();
   context.translate(point.x+pose.dx,point.y);
-  context.scale(pose.direction*native,1);
-  const side=size/.84;
-  context.drawImage(image,index*cell,0,cell,cell,-side/2,-side*.935,side,side);
+  context.scale(pose.direction,1);
+  context.drawImage(image,index*cell,0,cell,cell,-cell/2,-cell,cell,cell);
   context.restore();
   return true;
 }
