@@ -14,7 +14,7 @@ export { timeReflection } from './experiences.js';
 export { mountInteractions } from './interactions.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { playbackStep, playbackDelay } from './playback.js';
-export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb } from './progress.js';
+export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb, reads } from './progress.js';
 export { playFeedback } from './feedback.js';
 export { specimenArt } from './visuals.js';
 
@@ -48,8 +48,8 @@ export function createActivityView(context) {
   }
   function predictionCard(id) {
     const item=stagePredictions[id];
-    return `<div class="stage-predict"><p class="stage-predict-ask"><b>먼저 예상해 봐</b>${esc(item.ask)}</p><div class="choices" role="group" aria-label="내 예상">\
-${item.options.map(([key,text])=>choice(esc(text),'stage-predict',key)).join('')}</div><p class="stage-predict-note">맞히지 않아도 괜찮아. 해 본 뒤에 내 예상과 견줘 볼 거야.</p></div>`;
+    return `<div class="stage-predict"><p class="stage-predict-ask">${esc(item.ask)}</p><div class="choices" role="group" aria-label="내 예상">\
+${item.options.map(([key,text])=>choice(esc(text),'stage-predict',key)).join('')}</div></div>`;
   }
   function predictionReview(id) {
     const item=stagePredictions[id], pick=context.state.predictions?.[id], mine=item?.options.find(([key])=>key===pick)?.[1];
@@ -61,12 +61,12 @@ ${same?'':`<span>내 예상은 「${esc(mine.replace(/\.$/,''))}」</span>`}<spa
   }
   function currentGuidance() {
     const { state, route } = context;
-    if(predicting(route))return { text:'먼저 예상을 골라 봐. 맞히지 않아도 괜찮아.', selector:'[data-action="stage-predict"]', group:true };
+    if(predicting(route))return { text:'떠오르는 생각대로 하나 골라 봐. 해 본 뒤에 견줘 볼 거야.', selector:'[data-action="stage-predict"]', group:true };
     return activityGuidance(route,state.drafts[route],guidanceContext());
   }
   function currentHint(level) {
     const { state, route } = context;
-    if(predicting(route))return ['정답을 맞히는 단계가 아니야. 지금 떠오르는 생각과 가장 가까운 보기를 골라 봐.','앞에서 본 것을 떠올려 봐. 그래도 모르겠으면 끌리는 보기를 골라도 돼.','어느 보기를 골라도 다음으로 넘어가. 해 본 뒤에 예상과 견줘 볼 거야.'][Math.min(level,2)];
+    if(predicting(route))return ['정답을 맞히는 단계가 아니야. 앞에서 보고 들은 것을 떠올려 봐.','그래도 모르겠으면 끌리는 보기를 골라도 돼.','어느 보기를 골라도 다음으로 넘어가. 틀려도 괜찮아.'][Math.min(level,2)];
     return activityHint(route,state.drafts[route],guidanceContext(),level);
   }
   function helper(a) {
@@ -129,19 +129,20 @@ decoding="async" draggable="false"></span>\
     const { state } = context;
     const d=state.drafts.p03;
     if(!context.selectedRole)context.selectedRole=nextUnplaced(roles,d.roles);
+    // 2026-12-11: boxes say how each gets food; the role names show once every card is in place (observe first, name last).
+    const solved=roles.every(r=>d.roles[r.id]===r.id),ways={producer:'스스로 양분을 만들어',consumer:'다른 생물을 먹어',decomposer:'죽은 생물을 분해해'};
     const card=r=>btn(`<span>${specimenArt(r.id)}</span><div><b>${r.target}</b><small>${r.clue}</small>\
-</div>${d.roles[r.id]?`<i class="stamp-mark" aria-hidden="true">${roles.find(v=>v.id===d.roles[r.id]).name}</i>`:''}`,'role-pick',r.id,
+</div>${solved&&d.roles[r.id]?`<i class="stamp-mark" aria-hidden="true">${roles.find(v=>v.id===d.roles[r.id]).name}</i>`:''}`,'role-pick',r.id,
     `role-token ${context.selectedRole===r.id?'selected':''} ${d.roles[r.id]?'stamped':''}`,`data-drag="role" data-item="${r.id}" ${d.roles[r.id]?'':`data-drop="stamp" data-group="${r.id}"`} aria-pressed="${context.selectedRole===r.id}"`);
     return `<div class="role-tray">${roles.filter(r=>!d.roles[r.id]).map(card).join('')||''}</div>\
-<div class="role-zones">${roles.map(r=>`<section class="role-zone" data-drop="role" data-group="${r.id}">${btn(`<b>${r.name}</b><small>${{producer:'스스로 양분을 만들어.',consumer:'다른 생물을 먹어.',
-    decomposer:'죽은 생물을 분해해.'}[r.id]}</small>`,'role-place',r.id,'zone-label role-stamp',
-    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 ${r.name}에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>\
-${roles.every(r=>d.roles[r.id]===r.id)?`<div class="transfer role-transfer"><span class="transfer-drag" data-drag="role" data-item="mold" title="위 역할 칸으로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" \
+<div class="role-zones">${roles.map(r=>`<section class="role-zone" data-drop="role" data-group="${r.id}">${btn(solved?`<b>${r.name}</b><small>${ways[r.id]}.</small>`:`<b>${ways[r.id]}</b>`,'role-place',r.id,'zone-label role-stamp',
+    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 「${ways[r.id]}」 칸에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>\
+${solved?`<div class="transfer role-transfer"><span class="transfer-drag" data-drag="role" data-item="mold" title="위 역할 칸으로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" \
 decoding="async" draggable="false"></span>\
 <div><p><b>처음 보는 곳</b> ${roleTransfer.text} 곰팡이는 어떤 역할일까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${roleTransfer.success}</p>`:''}</div>\
 ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',roles.every(r=>d.roles[r.id]===r.id)&&!!d.transfer,'역할 확인하기')}`;
   }
-  function renderExperiment(){return experimentView(context.state.drafts.p04,{btn,choice,icon,tag,metrics,completedFooter});}
+  function renderExperiment(){const { state } = context;return experimentView(state.drafts.p04,{btn,choice,icon,tag,metrics,completedFooter,done:state.completed.includes('p04')&&!replaying(state,'p04')});}
 
   function webGraph(edges, { active = organisms.map(o=>o.id), selected = '', removed = '', action = 'edge', small = false, graphId = 'web', tap = [], tapAction = '' }={}) {
     const { state } = context;

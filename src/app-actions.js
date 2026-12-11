@@ -31,7 +31,7 @@ export function validateComplete(id) {
     case'p01':return d.found.length===4;
     case'p02':{if(specimens.some(s=>d.groups[s.id]!==s.type)){toast('상자에 놓은 카드를 다시 눌러. 각 카드의 특징을 두 상자의 기준과 비교해 봐.',true);return false;}if(d.transfer!=='nonliving'){toast(seawaterFeedback.retry,true);return false;}return true;}
     case'p03':{const wrong=roles.find(r=>d.roles[r.id]!==r.id);if(wrong){toast(`${wrong.target} 카드에 적힌 모습을 다시 읽어 봐.`,true);return false;}return true;}
-    case'p04':return d.restored&&d.step===2&&d.answer===roles.find(r=>r.id===d.removed)?.prediction;
+    case'p04':return UI.activityScreen.readyToRecord(id,d);
     case'p05':return foodEdges.every(e=>d.edges.includes(e));
     case'p06':return UI.activityScreen.readyToRecord(id,d);
     case'p07':return d.solved.length===2;
@@ -68,11 +68,11 @@ export function connect(d,id,final=false) {
 }
 export function checkCause(d) {
   if(!['action','change','impact'].every(k=>d.picks[k]!==undefined))return;
-  if(d.recheck?.length)return; // wait until every marked slot has been changed once
+  if(d.recheck?.length)return; // after a wrong try, wait for a change before checking again
   if(!['action','change','impact'].every(k=>d.picks[k]===0)){
     const names={action:'사람의 행동',change:'환경 변화',impact:'생물의 영향'},wrong=['action','change','impact'].filter(k=>d.picks[k]!==0).map(k=>names[k]),key=`p07:${d.row}`;
-    d.recheck=['action','change','impact'].filter(k=>d.picks[k]!==0);
-    if(nudge(key,UI.activityScreen.retryNotes.p07(wrong,causes[d.row].keys))>=3){d.picks={action:0};d.recheck=[];}
+    d.recheck=['any']; // not which slot: wait for any change before checking again
+    nudge(key,UI.activityScreen.retryNotes.p07(wrong,causes[d.row].keys));
     return;
   }
   delete misses[`p07:${d.row}`];d.recheck=[];
@@ -129,7 +129,7 @@ export function placeRoleTransfer(d,value){
 export function placeCause(d,item,group){
   const [key,n]=item.split(':');
   if(key!==group){noteMiss('p07');toast('사람의 행동인지, 환경 변화인지, 생물의 영향인지 살펴봐.',true);think(1);return false;}
-  d.picks[group]=Number(n);if(d.recheck)d.recheck=d.recheck.filter(k=>k!==group);playSound('connect');return true;
+  d.picks[group]=Number(n);if(d.recheck)d.recheck=[];playSound('connect');return true;
 }
 // Listeners registered once by app.js, where they stood before the move.
 export function installActions() {
@@ -267,6 +267,7 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     if(value!==UI.route||!canReplay(UI.state,value)||UI.simulatedPlayback)return;
     UI.replayKeep={id:value,drafts:JSON.parse(JSON.stringify(UI.state.drafts[value]))};startReplay(UI.state,value);
     UI.state.drafts[value]=initialState().drafts[value];for(const key of Object.keys(misses))if(key.startsWith(value+':'))delete misses[key];
+    for(const key of UI.activityScreen?.reads||[])if(key.startsWith(value+':'))UI.activityScreen.reads.delete(key);
     UI.hintOpen=false;UI.hintLevel=0;UI.selectedSpecimen='';UI.selectedRole='';save();render();window.scrollTo(0,0);
     toast('다시 도전! 이번에는 도움을 덜 받고 해 볼까? 카드와 지도는 그대로야.');return;
   }
@@ -289,6 +290,9 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'prediction':if(d.ran)return;d.prediction=value;d.ran=true;d.restored=false;d.step=0;d.answer='';UI.playback.running=true;UI.playback.cursor=0;playSound('experiment');break;
     case'experiment-skip':if(!d.ran||d.step>=2)return;d.step=2;break;
     case'experiment-restore':if(d.step===2&&!d.restored){d.restored=true;UI.playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;
+    case'experiment-read':{const[target,pick]=value.split(':');if(d.step<2||d.restored||target!==d.removed)return;
+      const moved=roles.find(r=>r.id===target).metrics.map(v=>Math.abs(v-65));
+      if(Number(pick)===moved.indexOf(Math.max(...moved))){UI.activityScreen.reads.add('p04:'+target);delete misses['p04:read'];playSound('discover');}else nudge('p04:read',UI.activityScreen.retryNotes.p04read());break;}
     case'experiment-answer':{if(d.step<2)return;const right=value===roles.find(r=>r.id===d.removed).prediction;
       // A wrong pick is not kept, so it never looks chosen.
       if(!right){d.answer='';nudge(`p04:${d.removed}`,UI.activityScreen.retryNotes.p04(d.removed,value));break;}
@@ -304,6 +308,8 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
       if(value&&!d.tested.includes(value)&&!d.predict[value]&&!UI.simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
         toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
       d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
+    case'compare-read':{const[target,pick]=value.split(':');if(target!==d.removed)return;
+      if(pick==='B'){UI.activityScreen.reads.add('p06:'+target);delete misses['p06:read'];playSound('discover');}else nudge('p06:read',UI.activityScreen.retryNotes.p06read());break;}
     case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',UI.activityScreen.retryNotes.p06(value));}break;
     case'time-policy':d.policy=value;d.position=0;recordTime(d);UI.timeSweep=true;playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;

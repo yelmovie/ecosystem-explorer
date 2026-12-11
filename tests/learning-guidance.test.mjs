@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, restoreState, finalCheck } from '../src/engine.js';
-import { activityGuidance, activityHint, learningNotes, curriculum } from '../src/learning.js';
-import { foodEdges, organisms, practiceActions } from '../src/data.js';
+import { activityGuidance, activityHint, learningNotes, curriculum, retryNotes } from '../src/learning.js';
+import { causes, foodEdges, organisms, practiceActions } from '../src/data.js';
 import { voiceLines } from '../src/voice-lines.js';
 
 test('every activity has a core concept, misconception clarification and discussion question', () => {
@@ -101,4 +101,12 @@ test('role experiment hints point to evidence without exposing the observed outc
     draft.restored = true;
     assert.match(activityHint('p04', draft, {}, 2), /세 막대.*처음 상태/);
   }
+});
+
+test('2026-12-11: wrong-try notes point back to the evidence, never at the answer', () => {
+  const p07 = retryNotes.p07(['사람의 행동'], causes[0].keys);
+  assert.match(p07[0], /세 칸 가운데 1칸/);
+  assert.ok(p07.every(t => !t.includes('사람의 행동 칸') && !t.includes(causes[0].action[0])), 'p07 does not name the slot or its card');
+  const late = [retryNotes.p06('kept')[2], retryNotes.p08('clear')[2], retryNotes.p09([], 'water')[2], retryNotes.p09([], 'none')[2]];
+  for (const t of late) assert.doesNotMatch(t, /보기를 봐|가장 짧은 막대|저절로 나아지지 않았어|어떤 보기가 맞을까/);
 });

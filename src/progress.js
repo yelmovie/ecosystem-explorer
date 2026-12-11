@@ -1,19 +1,26 @@
 import { specimens, roles, foodEdges, organisms } from './data.js';
-import { strategyCost, needRight } from './engine.js';
+import { strategyCost, needRight, careNeeds } from './engine.js';
 
 // Readiness is shared by automatic recording and explicit review. It never mutates a draft.
+// 2026-12-11 (Q4): p04 asks for two roles taken out and explained, p09 for a changed plan run again. Both read what
+// the save already keeps (p04 log: one entry per explained try; p09 history: the last plans run, order ignored).
+export const rolesTried = d => new Set((d.log || []).map(x => String(x).split(':')[0])).size;
+export const plansTried = d => new Set((d.history || []).map(h => { try { return JSON.parse(h).slice().sort().join(); } catch { return h; } })).size;
+// shortcut: readings checked on screen (p06 「which model kept a path」) are not saved; after a reload the current
+// removal is read again. Keys look like 'p06:frog'. Upgrade to a saved field only if the save format may change.
+export const reads = new Set();
 export function readyToRecord(id, d) {
   if (!d) return false;
   switch (id) {
     case 'p01': return d.found.length === 4;
     case 'p02': return specimens.every(s => d.groups[s.id] === s.type) && d.transfer === 'nonliving';
     case 'p03': return roles.every(r => d.roles[r.id] === r.id) && d.transfer === 'decomposer';
-    case 'p04': return d.ran && d.restored && d.step === 2 && d.answer === roles.find(r => r.id === d.removed)?.prediction;
+    case 'p04': return d.ran && d.restored && d.step === 2 && d.answer === roles.find(r => r.id === d.removed)?.prediction && rolesTried(d) >= 2;
     case 'p05': return foodEdges.every(e => d.edges.includes(e));
     case 'p06': return ['grasshopper', 'frog'].every(id => d.tested.includes(id)) && d.answer === 'paths';
     case 'p07': return ['0', '1'].every(id => d.solved.includes(id));
     case 'p08': return ['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].every(id => d.seen.includes(id)) && d.answer === 'evidence';
-    case 'p09': return d.ran && needRight(d) && d.selected.includes(d.reason) && strategyCost(d.selected) <= 6;
+    case 'p09': return d.ran && needRight(d) && d.selected.includes(d.reason) && strategyCost(d.selected) <= 6 && plansTried(d) >= 2 && !careNeeds(d.selected).length;
     default: return false;
   }
 }
@@ -27,12 +34,12 @@ export function activityProgress(id, d) {
     case 'p01': return [d.found.length, 4];
     case 'p02': return n([...specimens.map(s => !!d.groups[s.id]), d.transfer === 'nonliving']);
     case 'p03': return n([...roles.map(r => !!d.roles[r.id]), d.transfer === 'decomposer']);
-    case 'p04': return n([!!d.prediction, d.ran, !!d.answer, d.restored && d.step === 2]);
+    case 'p04': { const t = rolesTried(d); return n([t >= 1 || !!d.prediction, t >= 1 || d.ran, t >= 1, t >= 2 || (t >= 1 && d.ran), t >= 2]); }
     case 'p05': return n(foodEdges.map(e => d.edges.includes(e)));
     case 'p06': return n([d.tested.includes('grasshopper'), d.tested.includes('frog'), d.answer === 'paths']);
     case 'p07': return n(['0', '1'].map(row => d.solved.includes(row)));
     case 'p08': return n([...['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].map(k => d.seen.includes(k)), d.answer === 'evidence']);
-    case 'p09': return n([d.selected.length > 0, d.ran, d.ran && needRight(d), d.ran && needRight(d) && d.selected.includes(d.reason)]);
+    case 'p09': { const t = plansTried(d); return n([d.selected.length > 0 || t >= 1, t >= 1, t >= 2, t >= 2 && d.ran && needRight(d), readyToRecord('p09', d)]); }
     case 'p10': return [['report', 'design', 'ending', 'certificate'].indexOf(d.phase) + 1, 4];
     default: return [0, 1];
   }

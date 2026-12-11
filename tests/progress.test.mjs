@@ -10,12 +10,12 @@ test('automatic recording keeps the required learning evidence for every activit
   d.p01.found=['plant','water','sun','mushroom'];
   d.p02.groups=Object.fromEntries(specimens.map(s=>[s.id,s.type]));d.p02.transfer='nonliving';
   d.p03.roles=Object.fromEntries(roles.map(r=>[r.id,r.id]));d.p03.transfer='decomposer';
-  Object.assign(d.p04,{ran:true,step:2,restored:true,answer:'leaves'});
+  Object.assign(d.p04,{ran:true,step:2,restored:true,answer:'leaves',log:['producer:food','decomposer:leaves']});
   d.p05.edges=[...foodEdges];
   Object.assign(d.p06,{tested:['grasshopper','frog'],answer:'paths',removed:''});
   d.p07.solved=['0','1'];
   Object.assign(d.p08,{seen:['neglect:before','neglect:after','protect:before','protect:after'],answer:'evidence'});
-  Object.assign(d.p09,{selected:['source','habitat'],ran:true,reason:'source',need:'forest'});
+  Object.assign(d.p09,{selected:['source','habitat','trees'],ran:true,reason:'source',need:'none',history:['["clean"]','["source","habitat","trees"]']});
   for(const id of Object.keys(d).slice(0,9))assert.equal(readyToRecord(id,d[id]),true,id);
   d.p02.groups.water='living';assert.equal(readyToRecord('p02',d.p02),false);
   d.p03.roles.consumer='producer';assert.equal(readyToRecord('p03',d.p03),false);
@@ -61,9 +61,11 @@ test('P09 asks for a reading of the result before the reason counts', async () =
   const d = { selected:['clean'], ran:true, reason:'clean', history:[], need:'' };
   assert.equal(readyToRecord('p09', d), false, 'no reading yet');
   d.need = 'water'; assert.equal(needRight(d), false); assert.equal(readyToRecord('p09', d), false);
-  d.need = 'forest'; assert.equal(readyToRecord('p09', d), true, 'any place that still needs care is a right reading');
-  d.selected = ['source','habitat','trees']; d.reason = 'trees';
-  assert.equal(readyToRecord('p09', d), false); d.need = 'none'; assert.equal(readyToRecord('p09', d), true);
+  d.need = 'forest'; assert.equal(readyToRecord('p09', d), false, '2026-12-11: one plan is not enough, it is changed and run again');
+  d.history = ['["clean"]', '["clean"]']; assert.equal(readyToRecord('p09', d), false, 'the same plan twice is one plan');
+  d.history = ['["source","trees"]', '["clean"]']; assert.equal(readyToRecord('p09', d), false, '2026-12-11: a right reading of a plan that still leaves care needs is not the end');
+  d.selected = ['source','habitat','trees']; d.reason = 'trees'; d.history = ['["clean"]', '["source","habitat","trees"]'];
+  assert.equal(readyToRecord('p09', d), false); d.need = 'none'; assert.equal(readyToRecord('p09', d), true, 'a changed plan that restores all three places, read right');
   const saved = restoreState({ version:1, drafts:{ p09:{ selected:['clean'], ran:true, reason:'clean', need:'<x>' } } });
   assert.equal(saved.drafts.p09.need, '', 'an unknown reading is dropped; an old save without one still opens');
 });
@@ -90,4 +92,14 @@ test('P03 needs the new-place answer, and an unknown answer from a save is dropp
   assert.equal(readyToRecord('p03', { roles: roles3, transfer: 'decomposer' }), true);
   assert.equal(restoreState({ version:1, drafts:{ p03:{ roles: roles3, transfer:'consumer' } } }).drafts.p03.transfer, '');
   assert.equal(restoreState({ version:1, completed:['p01','p02','p03'], evidence:{ p03:{ roles: roles3 } } }).completed.includes('p03'), true, 'a finished P03 stays finished');
+});
+
+// 2026-12-11 (Q4): one guessed explanation no longer records P04; two roles are taken out and explained.
+test('P04 is recorded after two different roles were explained', async () => {
+  const one = { removed:'decomposer', prediction:'leaves', step:2, ran:true, answer:'leaves', restored:true, log:['decomposer:leaves'] };
+  assert.equal(readyToRecord('p04', one), false);
+  assert.equal(readyToRecord('p04', { ...one, log:['decomposer:food','decomposer:leaves'] }), false, 'the same role twice is one role');
+  assert.equal(readyToRecord('p04', { ...one, log:['producer:food','decomposer:leaves'] }), true);
+  const { activityProgress } = await import('../src/progress.js');
+  assert.deepEqual(activityProgress('p04', { ...one, log:['producer:food','decomposer:leaves'] }), [5, 5]);
 });
