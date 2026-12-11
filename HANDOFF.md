@@ -100,3 +100,10 @@
 - 다듬기: p02·p03 마지막 새 예(바닷물 병·곰팡이 빵)를 위 상자로 끌어 넣어도 됨(버튼도 그대로, `placeTransfer`·`placeRoleTransfer`). p04 실험 중에도 바구니에 「뺀 생물」이 남음. p05 고른 출발 생물에 숨 쉬는 고리, 연결 칭찬은 그물 모양(먹이 두 가지/먹는 생물 두 종류)에 따라 달라짐. p07 틀린 칸은 주황으로 남고, 표시된 칸을 다 바꾼 뒤에 다시 채점(한 칸씩 고칠 때 힌트 단계가 오르지 않음). p02 첫 오답 문장에서 「0장」 표기를 뺌.
 - 검증: `npm run check`, `npm test` 109/109, `npm run build`. 바뀐 7개 화면을 1180×820·1024×768·844×390에서 버튼 겹침·잘림·가로 넘침 0. 스크린샷 `.tmp/kid-play-20261207/`.
 - 남은 것: `scripts/verify-responsive.cjs`는 지금 잠금 해제 규칙과 맞지 않아 p02부터 `.work-area`를 못 찾고 멈춘다(이번 변경 전부터). p07 첫 현장을 마친 사슬이 바로 다음 현장으로 바뀌는 것, p10 요소가 장면이 아니라 위쪽 칩으로만 보이는 것은 손대지 않았다.
+
+## 2026-12-11 · 좌측 상단 지도 버튼(홈→되돌아가기→지도)
+
+- 지침 `_shared/NAV-BUTTONS-20261211.md` 14번 줄. 공통 `header()`(`src/app-pages.js`)에 지도 아이콘 버튼(`aria-label="탐험 지도로 가기"`, 기존 `go('map')` 경로)을 되돌아가기 다음에 넣었다. 시작·지도 화면에는 그리지 않는다. 아이콘은 `src/app.js` `paths.map`(선 아이콘). 커밋 `0c3a5c5`.
+- 긴 안내 줄(`has-note`)이 1024·1112·1180 폭에서 새 버튼을 덮어서, 가운데 안내 줄 최대 폭 여백을 232/300px → 368px로 바꿨다(`src/flow-polish.css`·`src/activity-polish.css`, 줄 높이 그대로). 커밋 `1ad1fc9`.
+- 검증: `npm run check`, `npm test` 109/109, 빌드. HEAD만 빌드한 사본과 운영 주소에서 1280×720·1024×768·844×390 지도(홈·이전만)·p03·p10 인증서(홈·이전·지도) 확인, 지도 버튼→#map·이전→#map·홈→#home, 콘솔 오류 0. 스크린샷 `_scratch/nav-buttons-20261211/14/`.
+- 운영 반영: `deploy.sh 14nav "14 environments" worker-cfg ecosystem-explorer` → Worker `68d6bad5-d73b-47ff-9582-0ef7b58ee49a`(1ad1fc9). `src/app.js`·`app-pages.js`·`flow-polish.css`·`activity-polish.css`·`sw.js`·`/` 빌드=운영 SHA-256 MATCH.
