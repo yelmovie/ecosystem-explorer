@@ -52,3 +52,9 @@ p06 맺음 문장 「먹이그물에는 다른 먹이 길이 남아」와 p06 �
 ## 다른 곳에서 본 것(손대지 않음)
 
 - 개념 영상을 멈추면 「개념 확인 완료! … 개념 글로 읽기 / 탐험 계속하기」 패널이 화면 아래 자막 자리를 덮는다(앱 기존 동작, 재생 중에는 자막이 보임).
+
+## 운영 반영
+
+- 커밋 `60cab97` 푸시 → `deploy.sh 14cv "14 environments" worker-cfg ecosystem-explorer`(설정은 `cfg/14.json`과 같음) → Worker `ecosystem-explorer` 버전 `c3c7efac-13f4-4325-bbd1-39e0e03149ec`(100%).
+- 운영 주소 https://ecosystem-explorer.yelsam.workers.dev/ (운영 시트 14번 G열 주소, 11-14 시트 대조 기록·공통 지침과 같음).
+- 운영 대조: 영상 4편·포스터 4장·VTT 2개·새 음원 5개·`src/learning.js`·`concept-recall.js`·`voice-lines.js` 18개 파일 git = 빌드 = 운영 SHA-256 일치, 첫 화면 index 일치. 영상 4편 `Range: bytes=0-1023` → 206, `video/mp4`. 운영 영상 SHA-256: p05 `5f865e17…`, p06 `41614e27…`, p09 `8602f359…`, p10 `26c720d5…`.

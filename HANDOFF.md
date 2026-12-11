@@ -114,4 +114,4 @@
 - p05: 화면 낱말 「식물」, 메뚜기가 개구리·참새 두 생물에게 먹히는 장면과 스테이지 그물 전체로 다시 만듦. 대사 1·2번 새로. p06: 스테이지처럼 「A 한 갈래 먹이사슬」·「B 여러 갈래 먹이그물」을 나란히 두고 메뚜기를 빼서 「뱀까지 남은 길 × 없음 / ✓ 있음」을 비교, 대사 세 줄 새로(물·서식처 이야기 뺌). p09: 작전 카드 이름표만 게임 카드 이름으로. p10: 그물에 참새·뱀, 단계 「설계 → 메뚜기 없이 시험 → 수정안 시험」과 애벌레를 더해 고치는 장면(대사 그대로).
 - 새 대사 5줄은 모아(ElevenLabs Jusen, eleven_v4, [warm], −16 LUFS) `assets/audio/voices/el-concept-p05-1·2, p06-1·2·3.mp3`, 기록 `docs/VOICE-FILL-20261118.json`. 키트 `remove()`에 소리 끄기 옵션 추가(기본값 그대로).
 - 다시 만들 때: `SHARP_MODULE=<sharp 경로> node films/build.mjs` → `TMPDIR=<외장> node films/render.mjs pNN`(자막 없는 영상이 `assets/concepts`에 덮임) → `docs/concept-captions-20261118/make-cues.mjs`는 출력 폴더가 스크립트의 상위 폴더(`docs/`)라 작업 폴더에 복사해서 돌린다 → `burn.py` → `node scripts/make-vtt.mjs`.
-
+- 운영 반영: 커밋 `60cab97` → Worker `c3c7efac-13f4-4325-bbd1-39e0e03149ec`. 영상·음원·코드 18개 파일과 index가 빌드=운영 SHA-256 일치, 영상 4편 Range 206.
