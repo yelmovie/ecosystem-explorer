@@ -12,6 +12,8 @@
 
 ## NPC narration
 
+> 2026-12-11: 모아 대사 69줄(파일 68개)을 여자 목소리 ElevenLabs `Sora K - Pure, Friendly Voice`(`JpGoUJuLFthrFkcdBy4k`, `eleven_v4`)로 다시 녹음했다. 모아는 그림·영상 모두 여자아이인데 예전 목소리 `Jusen`은 남자 목소리였다. 파일 이름은 그대로이고, 줄별 출처·SHA-256은 `docs/VOICE-MOA-20261211.json`이 앞의 두 기록보다 우선한다. 도토(Aria)·매듭 악당(Harry)은 그대로다.
+
 > 2026-11-18: 아래 Supertonic 기록은 예전 기록이다. 현재 대사 음성은 ElevenLabs `eleven_v4`(유료 요금제, 상업 이용 가능)이며 줄별 출처는 `docs/VOICE-FILL-20261118.json`과 `docs/VOICE-PROVENANCE-20261110.json`에 있다(hint-p10 한 줄은 Seed Audio 복제, 재생성 예정).
 - Existing Korean F1 welcome narration preserved; no new generation, recording, or recognition.
 - Original source metadata: `6fbe294a-f11b-4639-9dac-18987cea7c15.json`, model `momo-voice`, Korean `ko`, voice `F1`, generated 2026-11-07T22:02:14.526Z. The metadata identifies Supertonic 3 / OpenRAIL-M. Its script exactly matches the runtime caption.

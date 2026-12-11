@@ -55,11 +55,21 @@ test('대사는 기존 안내·힌트·장 요약·개념과 일치하고 고유
 
 test('최종 음성 파일의 출처 SHA와 화면 대사가 일치한다',()=>{
  const read=name=>JSON.parse(readFileSync(new URL('../docs/'+name,import.meta.url),'utf8'));
- const fill=read('VOICE-FILL-20261118.json'),filled=new Set(fill.lines.map(line=>line.key));
- for(const line of fill.lines){const bytes=readFileSync(new URL('../'+line.file,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),line.sha256,line.key);const wired=voiceLines.find(item=>item.id===line.key);assert.equal(wired.text,line.text,line.key);assert.equal(wired.src,'./'+line.file,line.key);}
+ // 12-11: every Moa line was re-recorded in a female voice; that manifest supersedes the older two for those keys.
+ const moa=read('VOICE-MOA-20261211.json'),redone=new Set(moa.lines.map(line=>line.key));
+ for(const line of moa.lines){const bytes=readFileSync(new URL('../'+line.file,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),line.sha256,line.key);const wired=voiceLines.find(item=>item.id===line.key);assert.equal(wired.text,line.text,line.key);assert.equal(wired.src,'./'+line.file,line.key);}
+ const fill=read('VOICE-FILL-20261118.json'),filled=new Set([...fill.lines.map(line=>line.key),...redone]);
+ for(const line of fill.lines.filter(line=>!redone.has(line.key))){const bytes=readFileSync(new URL('../'+line.file,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),line.sha256,line.key);const wired=voiceLines.find(item=>item.id===line.key);assert.equal(wired.text,line.text,line.key);assert.equal(wired.src,'./'+line.file,line.key);}
  const manifest=read('VOICE-PROVENANCE-20261110.json');
  for(const line of manifest.lines.filter(line=>!filled.has(line.id))){const bytes=readFileSync(new URL('../'+line.target,import.meta.url));assert.equal(createHash('sha256').update(bytes).digest('hex'),line.sha256,line.id);assert.equal(voiceLines.find(item=>item.id===line.id).text,line.text);}
  for(const line of voiceLines)readFileSync(new URL('../'+line.src.replace('./',''),import.meta.url));
+});
+
+test('모아 대사는 모두 모아의 여자 목소리 한 가지로 녹음됐다',()=>{
+ const moa=JSON.parse(readFileSync(new URL('../docs/VOICE-MOA-20261211.json',import.meta.url),'utf8'));
+ const voice=moa.voices.find(v=>v.speaker==='모아');assert.equal(voice.gender,'female');
+ const byKey=new Map(moa.lines.map(line=>[line.key,line]));
+ for(const line of voiceLines.filter(line=>line.speaker==='모아')){const rec=byKey.get(line.id);assert.ok(rec,line.id);assert.equal(rec.voiceId,voice.voiceId,line.id);}
 });
 
 test('끝까지 재생된 대사만 onEnd로 다음 대사를 이어 준다', async()=>{

@@ -60,6 +60,8 @@
 
 ## 목소리 (ElevenLabs, 앱과 같은 목소리)
 
+2026-12-11: 아래 표의 모아 줄은 여자 목소리 `Sora K - Pure, Friendly Voice`(`JpGoUJuLFthrFkcdBy4k`)로 다시 녹음해 같은 파일 이름에 넣었다. 지금 값은 `docs/VOICE-MOA-20261211.json`에 있다(표의 Jusen·LUFS는 예전 기록).
+
 | 줄 | 화자·목소리 | 출처 | LUFS / 피크 dBTP |
 |---|---|---|---|
 | story-intro-1 | 모아 · Jusen - Gentle, Warm & Clear (`YOZOWs68mTmTaeoy4Fpr`) | 기존 `el-home-story`를 잘라 씀 | −16.9 / −1.8 |
