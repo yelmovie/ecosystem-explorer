@@ -32,6 +32,8 @@
 
 p06 맺음 문장 「먹이그물에는 다른 먹이 길이 남아」와 p06 강조 낱말은 「한 갈래·여러 갈래·끊겼어·남았어」로 바꿨다. 새 대사 다섯 줄은 모아 목소리(ElevenLabs Jusen `YOZOWs68mTmTaeoy4Fpr`, `eleven_v4`, `[warm]`, −16 LUFS 정규화)로 만들고 기록은 `docs/VOICE-FILL-20261118.json`에 있다.
 
+> 12-11 뒤 변경: 모아 목소리를 여자 목소리(ElevenLabs Sora K `JpGoUJuLFthrFkcdBy4k`)로 바꾸면서 이 다섯 줄도 같은 문장·같은 파일 이름으로 다시 녹음했다(커밋 `076a7e9`, 기록 `docs/VOICE-MOA-20261211.json`이 우선). 아래 Jusen 측정값은 바꾸기 전 녹음 기준이다.
+
 ## 만든 방법
 
 - 그림: `films/films.data.mjs`의 p05·p06·p09·p10 장면(키트 `films/kit/kit.mjs`, 그림은 `assets/learning-v2`의 기존 그림만 씀) → `node films/build.mjs` → `hyperframes check` 4편 오류 0 → `films/render.mjs`(1280×720 H.264) → `_shared/caption-motion-20261118/burn.py`로 영상 안 자막(아래 24px, 상자 #123d31·강조 #ffd776, 큐는 `learning.js`·`concept-recall.js`에서) → `assets/concepts/pNN.mp4`, 자막 없는 사본 해시는 `docs/concept-captions-20261118/SHA256SUMS-uncaptioned`.
