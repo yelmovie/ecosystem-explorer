@@ -5,7 +5,7 @@ import { CREDIT, accessible, activities, btn, chapterDone, chapters, esc, eviden
 export function header() {
   return `${UI.studentState&&!UI.route.startsWith('p')?`<div class="preview-banner" role="status">교사 시연 · 학생 기록은 저장하지 않아. ${btn('학생 탐험으로 돌아가기','preview-exit','','button secondary')}</div>`:''}<header class="topbar">\
 <div class="nav-group">${btn(icon('home'),'go','home','icon-button',`aria-label="홈" ${UI.route==='home'?'disabled':''}`)}${btn(icon('back'),'back','','icon-button',`aria-label="이전" ${UI.route==='home'&&
-  !UI.historyRoutes.length?'disabled':''}`)}<a class="brand" href="#home">${icon('leaf')}<span>생명의 그물 지도<small>모아의 생태 탐험</small></span></a></div><nav class="chapter-progress" aria-label="장별 진행">${chapters.map((c,
+  !UI.historyRoutes.length?'disabled':''}`)}${['home','map'].includes(UI.route)?'':btn(icon('map'),'go','map','icon-button','aria-label="탐험 지도로 가기"')}<a class="brand" href="#home">${icon('leaf')}<span>생명의 그물 지도<small>모아의 생태 탐험</small></span></a></div><nav class="chapter-progress" aria-label="장별 진행">${chapters.map((c,
   i)=>`<span class="${chapterDone(UI.state,i)?'done':activities.find(a=>a.id===UI.route)?.chapter===i?'current':''}" title="${i+1}장 ${c.name}">${chapterDone(UI.state,i)?icon('check'):i+1}</span>`).join('<i></i>')}</nav>\
 <div class="nav-group">${UI.route==='map'?rewardSlots():`<span class="evidence-counter">${icon('book')}<span>조사 기록 <b>${evidenceCount(UI.state)}/5</b></span></span>`}${btn(icon(UI.state.muted?'mute':'sound'),'mute','',
   'icon-button',`aria-label="${UI.state.muted?'전체 소리 켜기':'전체 소리 끄기'}" aria-pressed="${UI.state.muted}"`)}${btn(icon('settings'),'settings','','icon-button','aria-label="설정"')}</div></header>`;
