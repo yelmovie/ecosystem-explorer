@@ -115,3 +115,18 @@
 - 새 대사 5줄은 모아(ElevenLabs Jusen, eleven_v4, [warm], −16 LUFS) `assets/audio/voices/el-concept-p05-1·2, p06-1·2·3.mp3`, 기록 `docs/VOICE-FILL-20261118.json`(같은 날 모아 목소리를 여자 목소리 Sora K `JpGoUJuLFthrFkcdBy4k`로 바꿔 같은 파일 이름으로 다시 녹음함, 기록 `docs/VOICE-MOA-20261211.json`, 커밋 `076a7e9`). 키트 `remove()`에 소리 끄기 옵션 추가(기본값 그대로).
 - 다시 만들 때: `SHARP_MODULE=<sharp 경로> node films/build.mjs` → `TMPDIR=<외장> node films/render.mjs pNN`(자막 없는 영상이 `assets/concepts`에 덮임) → `docs/concept-captions-20261118/make-cues.mjs`는 출력 폴더가 스크립트의 상위 폴더(`docs/`)라 작업 폴더에 복사해서 돌린다 → `burn.py` → `node scripts/make-vtt.mjs`.
 - 운영 반영: 커밋 `60cab97` → Worker `c3c7efac-13f4-4325-bbd1-39e0e03149ec`. 영상·음원·코드 18개 파일과 index가 빌드=운영 SHA-256 일치, 영상 4편 Range 206.
+
+## 2026-12-11 디자인 고도화(그림·지도 이동·모아) — 커밋 `1fa5d3b` 외
+
+사용자 요청: 지도 공격 때 모아 그림이 아닌 것이 나온다, 화면이 비어 보인다, 그림이 작다, 모아가 말하는 느낌, 같은 그림 반복, 다른 번호 프로젝트보다 떨어진다.
+
+- 비교 조사: 9~16번과 견준 결과는 `.tmp/design-20261211/compare.md`(저장소 밖 작업 폴더). 걷는 발 빠르기(초당 28번 → 7번), 도토가 옆에 붙어 다님, 장소 들어가기 창이 글자 버튼 2개, 활동 그림이 작고 적음, 정답·오답 반응이 글자뿐인 점을 고쳤다.
+- 지도 공격·부딪힘 자세: `assets/map-encounters/hero-poses.png`·`ally-poses.png`(432×72, 6칸, 걷는 시트와 같은 배율·발 위치). `map-encounter-theme.js`의 `drawEncounterActor`가 1:1로 그린다. 악당을 누르면 `encounters.approach()`가 옆자리(±44px)로 걸어가게 한다. 예전 `hero-redraw.png`·`ally-redraw.png`는 앱에서 안 쓴다.
+- 지도 이동(`src/map.js`): `SPEED` .14 → .12, 자동 이동 1.5배 → 1.35배, 발 프레임은 시간 기준(140ms), 발밑 그림자, 도토는 걸어온 길의 34px 뒤를 따라오고 멈추면 옆으로 나온다.
+- 지도 캐릭터를 고해상도 그림으로 바꾸지 않은 이유: 「지도만 2.5D 픽셀아트」가 이 문서 맨 위의 확정 사항이라 그대로 두고, 새 자세도 같은 픽셀 화풍으로 맞췄다.
+- 새 그림(Codex 이미지 도구, 원본·프롬프트 요약 `_scratch/design-14-20261211/README.md`, 권리 기록 IMG-14·15): p07 카드 6장(`learning-v3/cause-*`), 생물·요소 두 번째 그림 12장(`learning-v3/alt-*`), 모아 상반신 6자세(`web/moa-pose-*`).
+- 두 번째 그림은 `visuals.js`의 `setArtStage()`로 p03·p05·p06에서만 쓴다. `alt-soil`(지렁이)·`alt-mushroom`(이끼 낀 나무)은 생물·비생물을 가르는 화면에 쓰지 않는다.
+- p07 카드는 6장 모두 같은 크기의 그림을 단다(정답만 달라 보이지 않게). 카드 문구가 바뀌면 `visuals.js`의 `causePictures`도 같이 고친다(`tests/design-pictures-20261211.test.mjs`가 잡는다).
+- 모아: 예상 카드(생각), 완료 띠(만세), 안내 줄 알림(가리키기·오답이면 생각), 장소 들어가기 창(돋보기). 말하는 사람은 `app.js`가 `body[data-speaker]`(moa/doto/villain)로 알리고, 홈·지도·힌트 말풍선의 그림이 그동안 끄덕인다.
+- 그림 크기: `activity-polish.css` 끝의 12-11 구역. 844×390(폰 가로)은 기존 세로 스크롤 배치 그대로다.
+- 하지 않은 것: 장소별 새 인물·이야기 대사(새 녹음 필요), 대화 타자 효과, 길 안내 구슬·먼지, 3D 달리기.

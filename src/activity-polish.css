@@ -151,3 +151,10 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .mission-guide .co
 /* P10 report: a finished record shows the card earned at that place instead of a small symbol. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .report-record>.report-thumb{flex:0 0 auto;width:auto;height:clamp(66px,11dvh,100px);border-radius:8px;box-shadow:0 2px 6px #1f3a2a40;align-self:center}
 @media(max-height:520px){html body #app:is(.activity-shell,.activity-flow) .stage-page .report-record>.report-thumb{display:none}}
+/* Doto's hint card: the cat is large enough to read as the one talking, and nods while its voice plays. */
+@media(min-height:521px){
+  html body #app:is(.activity-shell,.activity-flow) .stage-page .hint-bubble:not(#_){grid-template-columns:clamp(64px,6.5vw,88px) minmax(0,1fr)}
+  html body #app:is(.activity-shell,.activity-flow) .stage-page .hint-bubble-doto:not(#_){width:100%;height:auto;aspect-ratio:1}
+}
+body[data-speaker="doto"] .hint-bubble-doto{animation:speaker-bob .38s ease-in-out infinite}
+html:is(.reduced-motion,.reduce-motion) .hint-bubble-doto{animation:none!important}
