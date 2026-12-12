@@ -135,9 +135,8 @@ export function activityGuidance(id, d, context = {}) {
     }
     case 'p07': {
       const next = ['action','change','impact'].find(key => d.picks[key]===undefined);
-      const names = {action:'사람의 행동',change:'환경 변화',impact:'생물의 영향'};
       return next
-        ? options(`단서를 보고 「${names[next]}」에 들어갈 말을 골라.`,`[data-action="cause-pick"][data-value^="${next}:"]`)
+        ? options('단서에 맞는 카드를 골라.',`[data-action="cause-pick"][data-value^="${next}:"]`)
         : options('단서와 다시 비교해 볼 카드를 골라.','[data-action="cause-pick"]');
     }
     case 'p08': {
@@ -210,7 +209,7 @@ export const retryNotes = {
   p04read: () => ['짙은 세로선(처음)에서 가장 멀리 간 막대를 찾아봐.', '세 막대 끝을 처음 선과 하나씩 견줘 봐.', '막대마다 처음 선과 끝 사이가 얼마나 벌어졌는지 견줘 봐. 어느 쪽이 가장 멀어?'],
   p06read: () => ['두 판 아래 「뱀까지 남은 먹이 길」 칸을 다시 읽어 봐.', '판마다 풀부터 뱀까지 화살표를 따라가 봐. 어디에서 끊겨?', '칸마다 ✓와 × 가운데 무엇이 적혔는지 하나씩 소리 내어 읽어 봐.'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
-  p07: (wrong, keys) => [`세 칸 가운데 ${wrong.length}칸이 단서와 맞지 않아. 칸 제목과 카드를 단서와 하나씩 견줘 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
+  p07: (wrong, keys) => [`${wrong.length}칸이 달라.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
   p08: pick => [{ automatic: '모든 물가가 저절로 똑같이 회복될까? 두 물가의 「변화 후」를 견줘 봐.', clear: '대책 없이 지낸 물가의 「변화 후」를 다시 봐. 물 색이 어땠어?' }[pick] || '두 대책 카드를 다시 눌러 배수구 아래의 물을 견줘 봐.',
     '대책 없이 지낸 물가의 「변화 후」에서 물 색과 쓰레기는 어떻게 됐어?', '두 물가의 「변화 후」를 다시 쓸어 봐. 무엇이 달랐고, 그 차이는 어떤 행동에서 생겼을까?'],
   p09: (ids, pick) => [pick === 'none' ? '세 줄 가운데 「돌봄 필요」가 적힌 줄이 정말 없어? 막대 오른쪽 말을 읽어 봐.' : `「${placeNames[pick]}」 줄 오른쪽에 적힌 말을 읽어 봐. 아직 돌봄이 필요하다고 적혀 있어?`,

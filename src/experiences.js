@@ -136,11 +136,15 @@ export function causeView(d,ui) {
   if(d.solved.length===2)return `<div class="cause-findings">${causes.map(c=>`<article><h3>${icon('check')}${c.title}</h3><ol class="cause-finding-path">${[['사람의 행동',c.action[0]],['환경 변화',c.change[0]],['생물의 영향',
   c.impact[0]]].map(([label,text])=>`<li><small>${label}</small><b>${text}</b></li>`).join('')}</ol></article>`).join('')}${impactNote(d,ui)}</div>${completedFooter('p07',true,'원인 추적 마치기')}`;
   const keys=['action','change','impact'];
-  const tokens=keys.flatMap((key,i)=>c[key].map((t,j)=>({key,j,t,sort:(i*2+j*3)%7}))).sort((a,b)=>a.sort-b.sort);
-  return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><small>현장 ${d.solved.length+1}/2</small><h3>${c.title}</h3><p>${c.clue}</p></div></div><div class="cause-board">\
-<div class="cause-token-tray">${tokens.map(({key,j,t})=>btn(`${causeArt(t)}<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
+  // I5 (12-12): one slot at a time. Only the slot to fill now shows its name and its two cards; filled slots stay
+  // in view, later ones stay closed. Once all three are filled (a wrong chain), every card comes back to swap any slot.
+  const next=keys.find(k=>d.picks[k]===undefined);
+  const tokens=keys.flatMap((key,i)=>c[key].map((t,j)=>({key,j,t,sort:(i*2+j*3)%7}))).filter(t=>!next||t.key===next).sort((a,b)=>a.sort-b.sort);
+  return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><h3>${c.title}</h3><p>${c.clue}</p></div></div><div class="cause-board">\
+<div class="cause-token-tray${next?' one-slot':''}">${tokens.map(({key,j,t})=>btn(`${causeArt(t)}<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
   `data-drag="cause" data-item="${key}:${j}" aria-pressed="${d.picks[key]===j}"`)).join('')}</div><div class="cause-drop-chain">${[['action','사람의 행동'],['change','환경 변화'],['impact','생물의 영향']].map(([key,label],
-  i)=>`<section data-drop="cause" data-group="${key}"><div class="cause-slot ${d.picks[key]!==undefined?'filled':''} ${d.recheck?.includes(key)?'recheck':''}"><small><span>${i+1}</span>${label}</small><b>${d.picks[key]===undefined?'—':c[key][d.picks[key]]}</b>\
+  i)=>`<section data-drop="cause" data-group="${key}">${d.picks[key]===undefined&&key!==next?`<div class="cause-slot locked"><small><span>${i+1}</span></small><b>${icon('lock')}</b>`
+  :`<div class="cause-slot ${d.picks[key]!==undefined?'filled':'current'} ${d.recheck?.includes(key)?'recheck':''}"><small><span>${i+1}</span>${label}</small><b>${d.picks[key]===undefined?'—':c[key][d.picks[key]]}</b>`}\
 </div></section>`).join(`<span class="chain-arrow">${icon('next')}</span>`)}</div></div></div>${completedFooter('p07',false,'원인 추적 마치기')}`;
 }
 

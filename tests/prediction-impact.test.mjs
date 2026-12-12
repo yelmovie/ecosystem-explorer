@@ -79,3 +79,17 @@ test('+1 shows the links one human activity may reach, with evidence and without
     assert.doesNotMatch(html.slice(html.indexOf('cause-plus')), /\d+\s*(마리|%)|animate/);
   }
 });
+
+test('p07 opens one cause slot at a time and keeps filled slots in view (I5, 12-12)', () => {
+  const names = ['사람의 행동', '환경 변화', '생물의 영향'], cards = html => html.match(/data-action="cause-pick" data-value="(\w+):/g).map(m => m.split('"')[3].split(':')[0]);
+  const d = { row: 0, picks: {}, solved: [], impact: '' };
+  let html = causeView(d, ui);
+  assert.deepEqual(names.map(n => html.includes(n)), [true, false, false], 'only the first slot is named');
+  assert.deepEqual([...new Set(cards(html))], ['action'], 'only its two cards');
+  d.picks.action = 0; html = causeView(d, ui);
+  assert.deepEqual(names.map(n => html.includes(n)), [true, true, false]);
+  assert.ok(html.includes(causes[0].action[0]) && cards(html).every(k => k === 'change'), 'the filled slot stays, the next one opens');
+  d.picks.change = 1; d.picks.impact = 1; html = causeView(d, ui);
+  assert.deepEqual(names.map(n => html.includes(n)), [true, true, true], 'the whole chain at the end');
+  assert.equal(cards(html).length, 6, 'a wrong chain can swap any slot');
+});

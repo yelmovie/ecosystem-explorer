@@ -128,7 +128,7 @@ export function placeRoleTransfer(d,value){
 }
 export function placeCause(d,item,group){
   const [key,n]=item.split(':');
-  if(key!==group){noteMiss('p07');toast('사람의 행동인지, 환경 변화인지, 생물의 영향인지 살펴봐.',true);think(1);return false;}
+  if(key!==group){noteMiss('p07');toast(`이 카드는 「${{action:'사람의 행동',change:'환경 변화',impact:'생물의 영향'}[key]}」 칸에 놓아 봐.`,true);think(1);return false;}
   d.picks[group]=Number(n);if(d.recheck)d.recheck=[];playSound('connect');return true;
 }
 // Listeners registered once by app.js, where they stood before the move.

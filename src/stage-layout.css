@@ -607,3 +607,8 @@ body:has(#app.activity-shell){overflow:hidden;overscroll-behavior:none}
   .cert-stamp{animation:none!important}
 }
 #app.activity-shell .stage-page .cert-paper .cert-to-name{flex-basis:100%;justify-content:center}
+/* I5 (12-12): p07 opens one cause slot at a time (two cards, the slot to fill now, later slots closed). */
+#app:is(.activity-shell,.activity-flow) .stage-page .cause-token-tray.one-slot{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+#app:is(.activity-shell,.activity-flow) .stage-page .cause-slot.current{background:#fff7dc;box-shadow:inset 0 0 0 3px #e0b44f}
+#app:is(.activity-shell,.activity-flow) .stage-page .cause-slot.locked{align-items:center;opacity:.6}
+#app:is(.activity-shell,.activity-flow) .stage-page .cause-slot.locked>b>.icon{width:26px;height:26px;color:var(--muted)}
