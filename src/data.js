@@ -42,6 +42,9 @@ export const specimens = [
   { id: 'tree', name: '나무', emoji: '🌳', type: 'living' }, { id: 'frog', name: '개구리', emoji: '🐸', type: 'living' },
   { id: 'mushroom', name: '버섯', emoji: '🍄', type: 'living' }, { id: 'water', name: '물', emoji: '💧', type: 'nonliving' },
   { id: 'sun', name: '햇빛', emoji: '☀️', type: 'nonliving' }, { id: 'soil', name: '흙', emoji: '⛰️', type: 'nonliving' },
+  // 2026-12-16: four more cards so the two boxes hold five each (비생물 요소: 햇빛·공기·물·흙·돌).
+  { id: 'sparrow', name: '참새', emoji: '🐦', type: 'living' }, { id: 'stone', name: '돌', emoji: '🪨', type: 'nonliving' },
+  { id: 'dragonfly', name: '잠자리', emoji: '🪰', type: 'living' }, { id: 'air', name: '공기', emoji: '💨', type: 'nonliving' },
 ];
 // P03 +1: the same three roles in a new place (2022 교과서: 곰팡이·세균·버섯 = 분해자). why: the first hint for each wrong pick.
 export const roleTransfer = { answer: 'decomposer', text: '오래된 빵에 곰팡이가 피었고, 곰팡이가 핀 곳은 물러져 부서지고 있어.',
@@ -62,6 +65,16 @@ export const roles = [
     proof: '개구리는 메뚜기를 잡아먹었지.' },
   { id: 'decomposer', name: '분해자', emoji: '🍄', clue: '죽은 나무에 붙어 자라. 그 나무가 푸석하게 부서지고 있어.', target: '버섯', result: '낙엽과 죽은 나무가 분해되지 않고 쌓여.', prediction: 'leaves', metrics: [65, 65, 96],
     proof: '버섯이 자란 죽은 나무는 푸석하게 부서지고 있었지.' },
+];
+// P03 cards (2026-12-16): two observed living things for each way of getting food. The first three keep the role ids
+// as their ids, so a save made before this day still reads. role: the box the card belongs in. art: its picture.
+export const roleCards = [
+  { id: 'producer', role: 'producer', name: '풀', art: 'producer', clue: roles[0].clue },
+  { id: 'consumer', role: 'consumer', name: '개구리', art: 'consumer', clue: roles[1].clue },
+  { id: 'decomposer', role: 'decomposer', name: '버섯', art: 'decomposer', clue: roles[2].clue },
+  { id: 'caterpillar', role: 'consumer', name: '애벌레', art: 'caterpillar', clue: '배춧잎을 갉아 먹어. 잎에 구멍이 났어.' },
+  { id: 'littercap', role: 'decomposer', name: '낙엽버섯', art: 'littercap', clue: '쌓인 낙엽 위에 돋아났어. 그 아래 낙엽이 잘게 부스러지고 있어.' },
+  { id: 'sunflower', role: 'producer', name: '해바라기', art: 'sunflower', clue: '넓은 잎이 햇빛 쪽을 향해 있어. 물만 주었는데도 키가 자랐어.' },
 ];
 // Mineral nutrients return to the environment; producers still make their own food.
 export const decomposerExplanation = '분해자는 죽은 생물과 낙엽을 잘게 분해해. 분해된 것은 흙으로 돌아가 풀이 자라는 데 다시 쓰여. 분해자가 없으면 낙엽이 쌓이기만 해.';

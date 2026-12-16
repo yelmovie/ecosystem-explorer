@@ -176,6 +176,7 @@
 | 파일(묶음) | 만든 곳 | 만든 날·기록 위치 | 이용 조건 | 근거 파일 경로 | 상태 |
 |---|---|---|---|---|---|
 | **IMG-18** `learning-v3/moldy-bread.webp`(640×640, 69KB) | `gpt-imagegen` 스킬(Codex 이미지 도구, GPT 이미지). 참고 그림 `web/bg-pond.webp` | 2026-12-02, 프롬프트 `.tmp/activity-polish-20261201/gen/queue2.sh`, 원본 `asset-bank/activity-finish-20261202/` | IMG-14~17과 같음 | `assets/CREDITS.md` 「2026-12-02」, sha256 앞 16자 `15e4be34d641de05` | 확인 |
+| **IMG-19** `map-web/seed`·`bloom-0~2`·`bird-up`·`bird-down`·`dust`·`leaf-arrow`·`quest-star`·`quest-scroll`(webp 10장, 5~22KB) | Codex CLI 0.178.0 기본 이미지 도구(ChatGPT 로그인, GPT 이미지). 참고 그림: `map-web`의 다람쥐·나비·잎·메달·리본 | 2026-12-16 KST. 프롬프트·원본 PNG `_scratch/design-14-20261216/`(`quest-sheet.png` sha256 앞 16자 `418126b309680e1a`, `quest-scroll.png` `4496ed06d9c12616`) | IMG-14~17과 같음 | `assets/CREDITS.md` 「2026-12-16」 | 확인 |
 | **VOX-07** `audio/voices/el-hint-p01-3-v2.mp3`·`el-hint-p09-4.mp3` | ElevenLabs Creator, Creative Flows(MCP) `eleven_v4`, 도토 목소리 `O2KReOFLpoR65nz6C9Se` | 2026-12-02, flow `m8tdcQaCQ7Rlkg2bgxU5`, 받아쓰기 기록 `docs/VOICE-FILL-20261118.json` | VOX-01과 같음(유료 요금제, 상업 이용) | `docs/VOICE-FILL-20261118.json` | 확인 |
 
 ## 2026-12-06 요금제·약관 캡처 연결

@@ -2,7 +2,9 @@
 export const learningAssets = Object.freeze(Object.fromEntries([
   'plants', 'grasshopper', 'caterpillar', 'frog', 'sparrow', 'snake',
   'tree', 'mushroom', 'water', 'sun', 'soil', 'leaves', 'source', 'clean', 'sapling'
-].map(id => [id, `./assets/learning-v2/${id}.webp`])));
+].map(id => [id, `./assets/learning-v2/${id}.webp`]).concat(
+  // 2026-12-16: new cards for p02 (stone, air, dragonfly) and p03 (sunflower, littercap), plus a clover drawing.
+  ['stone', 'air', 'dragonfly', 'sunflower', 'littercap', 'clover'].map(id => [id, `./assets/learning-v3/card-${id}.webp`]))));
 const aliases = { plant: 'plants', producer: 'plants', consumer: 'frog', decomposer: 'mushroom', light: 'sun', fungi: 'mushroom', habitat: 'tree', trees: 'sapling' };
 // A second drawing of some species (2026-12-11): the stages listed here show it, so neighbouring stages
 // do not repeat one picture. The species and its name stay the same; only the pose differs.

@@ -17,7 +17,7 @@ test('every activity has a core concept, misconception clarification and discuss
 
 test('guidance points to correction and the next unvisited comparison instead of a completed control', () => {
   const state = initialState();
-  state.drafts.p02.groups = {tree:'nonliving',frog:'living',mushroom:'living',water:'nonliving',sun:'nonliving',soil:'nonliving'};
+  state.drafts.p02.groups = {tree:'nonliving',frog:'living',mushroom:'living',water:'nonliving',sun:'nonliving',soil:'nonliving',sparrow:'living',stone:'nonliving',dragonfly:'living',air:'nonliving'};
   const correction=activityGuidance('p02',state.drafts.p02);
   assert.match(correction.selector,/specimen-pick/);
   assert.equal(correction.group,true);

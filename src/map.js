@@ -12,7 +12,7 @@ const SPEED = .12;
 const DOTO_OFFSET = { x: -33, y: 18 };
 let memory = { player: { ...PLAZA } };
 
-export function mountMap(root, state, { assets, save, preview=false, tone, say, reduced = false, selected = 0, restoredSites = [], onArrive, onTravel, onStep, onEncounterSave, cardTurn = () => false } = {}) {
+export function mountMap(root, state, { assets, save, preview=false, tone, say, reduced = false, selected = 0, restoredSites = [], onArrive, onTravel, onStep, onMove, onEncounterSave, cardTurn = () => false } = {}) {
   const viewport = root.querySelector('.map-viewport'), world = root.querySelector('.map-world'), canvas = root.querySelector('#map-canvas');
   const moa = root.querySelector('.map-moa'), doto = root.querySelector('.map-doto'), hint = root.querySelector('.map-companion');
   const ctx = canvas.getContext('2d'); canvas.width = W; canvas.height = H;
@@ -139,7 +139,7 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
   function tick(t) {
     if (disposed) return;
     const dt = Math.min((t - last) || 16, 50); last = t;
-    if(blocked()){blur();moving=false;}else step(dt);
+    if(blocked()){blur();moving=false;}else{step(dt);onMove?.(player,moving);}
     if(disposed)return;
     if(!blocked()){camera.update(player,dt/1000);apply();}
     draw(t);

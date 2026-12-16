@@ -194,3 +194,12 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 | `audio/sfx/map-hit-heavy-v2.mp3` | 3타 명중(결정타) | `map-hit-heavy.mp3`를 +14 dB·리미터(−3.3 dBTP). 보통 타격보다 6.7 dB 작게 들리던 것을 맞춤 | `map-hit-heavy.mp3`와 같음(위 표) |
 | `audio/voices/{welcome,guide-p01~p10,hint-p01~p09}-lv.mp3` (20개) | 같은 대사 | 원본에 +2.2 dB(나머지 110줄과 같은 −13.4 LUFS, 피크 −1 dBTP 아래) | 원본 대사와 같음(`docs/VOICE-PROVENANCE-20261110.json`) |
 | `concepts/p02.mp4` (같은 이름) | 개념 영상 p02 | 영상은 그대로 복사하고 소리만 −3.4 dB(클리핑 +0.9 dBTP → −2.8). 원본은 `references/originals-20261205/p02.mp4`(Git 제외)와 Git 기록에 있음 | 개념 영상과 같음 |
+
+## 지도 놀이 그림 (2026-12-16)
+
+지도 위 씨앗·꽃·잎 화살표·참새·먼지·위쪽 띠(`src/map-quest.js`)에 쓰는 그림 10장. 글자는 넣지 않았다.
+
+| 새 파일 | 쓰는 곳 | 만든 방법 | 출처 · 라이선스 |
+|---|---|---|---|
+| `map-web/{seed,bloom-0,bloom-1,bloom-2,bird-up,bird-down,dust,leaf-arrow,quest-star}.webp` (9장) | 지도 길 위 씨앗과 꽃, 길 안내 잎, 돌아온 참새, 발밑 먼지, 띠의 별 | GPT 이미지 1장(3×3 시트)을 칸별로 잘라 webp로 저장 | Codex 기본 이미지 도구(GPT 이미지), 2026-12-16 생성. 원본·프롬프트 `_scratch/design-14-20261216/` (`docs/RIGHTS-LEDGER-20261121.md` IMG-19) |
+| `map-web/quest-scroll.webp` | 지도 위쪽 진행 띠 바탕 | GPT 이미지 1장을 여백만 걷어 900×134 webp로 저장 | 위와 같음 |

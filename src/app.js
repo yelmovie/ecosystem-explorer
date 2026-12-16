@@ -27,7 +27,7 @@ function voiceControl(host, id, caption = false) {
 import { loadScreen, loadStyle, waitForScreen, mapAssetsReady } from './screen-loaders.js';
 import { createRecordStore } from './storage.js';
 import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, playStep, stopAudio, mediaPriority, filmOpen, startMusic, setMusic } from './audio.js';
-import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions, stagePredictions } from './data.js';
+import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions, stagePredictions } from './data.js';
 import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck, needRight } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
 import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, placeRoleTransfer, placeTransfer, toggleStrategy } from './app-actions.js';
@@ -85,7 +85,7 @@ let feedbackEvent;
 let timeSweep=false,sweepFrame=0;
 let selectedSpecimen='', selectedRole='', hintLevel=0, hintOpen=false, designTab='elements', chainedSource='';
 let playback={running:false,speed:1,cursor:0,message:'',finished:false}, simulatedPlayback=false;
-let route = '', mapView, mapWeb, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
+let route = '', mapView, mapWeb, mapQuest, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
 let mapScreen, mapAssets, activityScreen, activityView, interactions, failure;
 let screenRequest, extraRequest;
 const missionEntry = () => btn('생태 설계 미션', 'play-mission', '', 'play-mission-entry');
@@ -189,7 +189,7 @@ function loadRoute(isMap) {
   const request = screenRequest = new AbortController();
   const { signal } = request;
   // The card styles load with the map; a failed stylesheet must not keep the map from opening.
-  const code = isMap ? (mapScreen || Promise.all([loadScreen.map(), loadStyle('./reward-cards.css').catch(() => {}), loadStyle('./map-web.css').catch(() => {})]).then(([module]) => module)) : Promise.all([
+  const code = isMap ? (mapScreen || Promise.all([loadScreen.map(), loadStyle('./reward-cards.css').catch(() => {}), loadStyle('./map-web.css').catch(() => {}), loadStyle('./map-quest.css').catch(() => {})]).then(([module]) => module)) : Promise.all([
     loadScreen.activity(),
     loadStyle('./concept-focus.css', document.getElementById('experience-style')),
     loadStyle('./stage-layout.css', document.getElementById('glass-style')),
@@ -236,7 +236,7 @@ function render(focusHeading = false) {
   narration.stop(); voiceControls.forEach(cleanup => cleanup()); voiceControls = [];
   hintVoiceCleanup(); hintVoiceCleanup = () => {}; mapVoiceCleanup(); mapVoiceCleanup = () => {}; hintOpen = false;
   const active=document.activeElement;const focusAction=active?.dataset?.action,focusValue=active?.dataset?.value;
-  mapView?.dispose();mapView=null;mapWeb?.dispose();mapWeb=null;
+  mapView?.dispose();mapView=null;mapWeb?.dispose();mapWeb=null;mapQuest?.dispose();mapQuest=null;
   document.documentElement.classList.toggle('reduced-motion',state.reduced);
   configureAudio(state);
   setMusic(route==='p10'&&['ending','certificate'].includes(state.drafts.p10.phase)?'final':'main');
@@ -262,11 +262,14 @@ function render(focusHeading = false) {
     const restoredSites=studentState?[]:[...pendingRestoration];
     mapView=mapScreen.mountMap(main,state,{assets:mapAssets,save,preview:!!studentState,tone:(kind,hits)=>{configureAudio(state);playMapCue(kind,hits);},say:villainVoice,onEncounterSave:(before,
     patch)=>mapScreen.awardRewardCards(before,patch,{hits:()=>state.mapHits,stage:rewardStage,speaking:()=>narration.state.status==='playing',settled:()=>mapWeb?.sync()}),cardTurn:mapScreen.rewardCardTurn,reduced:state.reduced||
-    matchMedia('(prefers-reduced-motion: reduce)').matches,selected:mapChapter,restoredSites,onStep:playStep,onArrive:i=>{if(i!==mapChapter)selectChapter(i);},onTravel:busy=>{const b=document.querySelector('.map-go');
+    matchMedia('(prefers-reduced-motion: reduce)').matches,selected:mapChapter,restoredSites,onStep:playStep,onMove:(p,walking)=>mapQuest?.move(p,walking),onArrive:i=>{if(i!==mapChapter)selectChapter(i);},onTravel:busy=>{const b=document.querySelector('.map-go');
     if(!b)return;b.disabled=busy;if(busy)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');b.innerHTML=busy?'길을 따라 이동 중…':`${mapTargetLabel()} ${icon('next')}`;}});
     mapScreen.guideRestored(chapters.map((_,i)=>chapterDone(state,i)));
     mapWeb=mapScreen.mountWeb(main,{state,restoredSites,reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
       sound:()=>{if(narration.state.status!=='playing'){configureAudio(state);playSound('connect');}}});
+    // 2026-12-16: seeds, flowers, leaf arrows, banner and sparrows (decoration and play; not part of the record).
+    mapQuest=mapScreen.mountQuest(main,{state,preview:!!studentState,next:nextChapter(),reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
+      sound:kind=>{if(narration.state.status!=='playing'){configureAudio(state);playSound(kind);}},say:text=>toast(text)});
     if(!studentState){pendingRestoration.clear();const now=openPlaces(state),fresh=now.some((open,i)=>open&&!heardOpen[i]);heardOpen=now;if(fresh)announceOpening();}
     if(studentState||chapters.some((_,i)=>chapterDone(state,i)))mapScreen.mountRepair(main,{state,save,sound:kind=>{configureAudio(state);playSound(kind);},kind:'clean',preview:!!studentState,available:chapters.map((c,
     i)=>({id:i,label:c.title||c.name||`${i+1}번 구역`})).filter(c=>studentState||chapterDone(state,c.id))});
@@ -414,10 +417,10 @@ const interactionHandlers = {app,
     if(kind==='classify'&&route==='p02'&&item==='seawater'&&['living','nonliving'].includes(group)){if(!placeTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='role'&&route==='p03'&&item==='mold'&&roles.some(r=>r.id===group)){if(!placeRoleTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='classify'&&route==='p02'&&specimens.some(s=>s.id===item)&&['living','nonliving'].includes(group)){d.groups[item]=group;selectedSpecimen='';checkSort(d);}
-    else if(kind==='role'&&route==='p03'&&roles.some(r=>r.id===item)&&roles.some(r=>r.id===group)){d.roles[item]=group;selectedRole='';checkRoles(d);}
+    else if(kind==='role'&&route==='p03'&&roleCards.some(c=>c.id===item)&&roles.some(r=>r.id===group)){d.roles[item]=group;selectedRole='';checkRoles(d);}
     else if(kind==='element'&&route==='p10'&&finalElements.some(e=>e.id===item)){if(!d.elements.includes(item))d.elements.push(item);d.tested=false;}
     else if(kind==='cause'&&route==='p07'){if(!placeCause(d,item,group))return;checkCause(d);}
-    else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roles.some(r=>r.id===group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roles,d.roles);checkRoles(d);}
+    else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roleCards.some(c=>c.id===group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roleCards,d.roles);checkRoles(d);}
     else if(kind==='coin'&&route==='p09'&&strategies.some(s=>s.id===group)&&!d.selected.includes(group)){if(!toggleStrategy(d.selected,group))return;d.ran=false;d.reason='';d.need='';}
     else if(kind==='lens'&&route==='p01'&&observations.some(o=>o.id===group)){d.current=group;playSound('discover');autoRecord();save();render();return;}
     else if(kind==='pull'&&route==='p04'&&!d.ran&&roles.some(r=>r.id===item)){d.removed=item;d.restored=false;d.step=0;d.answer='';d.prediction='';}

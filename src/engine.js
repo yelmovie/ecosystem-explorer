@@ -1,5 +1,5 @@
 import { normalizeMapHits } from './map-encounter-progress.js';
-import { activities, foodEdges, organisms, strategies, finalElements, practiceActions, stagePredictions } from './data.js';
+import { activities, foodEdges, organisms, strategies, finalElements, practiceActions, stagePredictions, specimens, roleCards } from './data.js';
 import { restoreAchievement } from './achievement.js';
 export const SAVE_KEY = 'life-web-map:mvp:v1';
 export function initialState() {
@@ -73,9 +73,15 @@ export function restoreState(raw) {
   const observationIds=['plant','water','sun','mushroom'];
   base.drafts.p01.found=[...new Set(base.drafts.p01.found.filter(x=>observationIds.includes(x)))];
   if(!observationIds.includes(base.drafts.p01.current))base.drafts.p01.current='';
-  base.drafts.p02.groups=Object.fromEntries(Object.entries(base.drafts.p02.groups).filter(([k,v])=>['tree','frog','mushroom','water','sun','soil'].includes(k)&&['living','nonliving'].includes(v)));
+  base.drafts.p02.groups=Object.fromEntries(Object.entries(base.drafts.p02.groups).filter(([k,v])=>specimens.some(s=>s.id===k)&&['living','nonliving'].includes(v)));
   if(!['living','nonliving'].includes(base.drafts.p02.transfer))base.drafts.p02.transfer='';
-  base.drafts.p03.roles=Object.fromEntries(Object.entries(base.drafts.p03.roles).filter(([k,v])=>['producer','consumer','decomposer'].includes(k)&&['producer','consumer','decomposer'].includes(v)));
+  base.drafts.p03.roles=Object.fromEntries(Object.entries(base.drafts.p03.roles).filter(([k,v])=>roleCards.some(c=>c.id===k)&&['producer','consumer','decomposer'].includes(v)));
+  // 2026-12-16: p02 and p03 gained cards. A stage finished with the earlier cards keeps its finished look:
+  // the cards added later are shown in their boxes instead of coming back to the tray.
+  {const g=base.drafts.p02.groups,old=['tree','frog','mushroom','water','sun','soil'];
+    if((base.drafts.p02.transfer==='nonliving'||base.completed.includes('p02'))&&old.every(id=>g[id]===specimens.find(s=>s.id===id).type))for(const s of specimens)g[s.id]??=s.type;
+    const r=base.drafts.p03.roles;
+    if((raw.drafts?.p03?.transfer==='decomposer'||base.completed.includes('p03'))&&['producer','consumer','decomposer'].every(id=>r[id]===id))for(const c of roleCards)r[c.id]??=c.role;}
   if (!['producer', 'consumer', 'decomposer'].includes(base.drafts.p04.removed)) base.drafts.p04.removed = 'decomposer';
   for(const key of ['prediction','answer'])if(!['food','plants','leaves'].includes(base.drafts.p04[key]))base.drafts.p04[key]='';
   if(!['grasshopper','frog'].includes(base.drafts.p06.removed))base.drafts.p06.removed='';

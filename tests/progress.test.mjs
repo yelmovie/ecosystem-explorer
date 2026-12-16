@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, restoreState, finalCheck } from '../src/engine.js';
-import { specimens, roles, foodEdges } from '../src/data.js';
+import { specimens, roles, roleCards, foodEdges } from '../src/data.js';
 import { readyToRecord, nextUnplaced, nextConnection, importFoodWeb } from '../src/progress.js';
 
 test('automatic recording keeps the required learning evidence for every activity', () => {
@@ -9,7 +9,7 @@ test('automatic recording keeps the required learning evidence for every activit
   for(const id of Object.keys(d))assert.equal(readyToRecord(id,d[id]),false,id);
   d.p01.found=['plant','water','sun','mushroom'];
   d.p02.groups=Object.fromEntries(specimens.map(s=>[s.id,s.type]));d.p02.transfer='nonliving';
-  d.p03.roles=Object.fromEntries(roles.map(r=>[r.id,r.id]));d.p03.transfer='decomposer';
+  d.p03.roles=Object.fromEntries(roleCards.map(c=>[c.id,c.role]));d.p03.transfer='decomposer';
   Object.assign(d.p04,{ran:true,step:2,restored:true,answer:'leaves',log:['producer:food','decomposer:leaves']});
   d.p05.edges=[...foodEdges];
   Object.assign(d.p06,{tested:['grasshopper','frog'],answer:'paths',removed:''});
@@ -79,15 +79,25 @@ test('the 「n/m」 chip counts the steps a draft has done and never goes past t
   assert.deepEqual(activityProgress('p10', fresh.p10), [1, 4]);
   const { readFileSync } = await import('node:fs');
   const done = JSON.parse(readFileSync(new URL('./fixtures/completed-save-v1.json', import.meta.url), 'utf8')).drafts;
-  for (const id of ['p01', 'p02', 'p05', 'p07', 'p08']) { const [n, m] = activityProgress(id, done[id]); assert.equal(n, m, id); }
+  for (const id of ['p01', 'p05', 'p07', 'p08']) { const [n, m] = activityProgress(id, done[id]); assert.equal(n, m, id); }
+  // 2026-12-16: p02 and p03 gained cards. A save finished with the earlier cards is filled in when it is restored.
+  const { restoreState } = await import('../src/engine.js');
+  const restored = restoreState(JSON.parse(readFileSync(new URL('./fixtures/completed-save-v1.json', import.meta.url), 'utf8'))).drafts;
+  { const [n, m] = activityProgress('p02', restored.p02); assert.equal(n, m, 'p02'); assert.equal(m, specimens.length + 1); }
+  assert.deepEqual(activityProgress('p02', { groups: { tree: 'living' }, transfer: '' }), [1, 11]);
   // An old finished P03 has no new-place answer: one step short in the draft, shown full on screen because it is finished (activity-screen.js).
-  assert.deepEqual(activityProgress('p03', { ...done.p03, transfer: '' }), [3, 4]);
+  assert.deepEqual(activityProgress('p03', { ...done.p03, transfer: '' }), [3, 7]);
 });
 
 // 2026-12-02: P03 ends with a new place (mould on old bread); an old save that has only the three cards stays open.
 test('P03 needs the new-place answer, and an unknown answer from a save is dropped', async () => {
   const { restoreState } = await import('../src/engine.js');
-  const roles3 = { producer:'producer', consumer:'consumer', decomposer:'decomposer' };
+  const roles3 = Object.fromEntries(roleCards.map(c=>[c.id,c.role])), old3 = { producer:'producer', consumer:'consumer', decomposer:'decomposer' };
+  assert.equal(roleCards.length, 6);
+  for (const role of roles) assert.equal(roleCards.filter(c=>c.role===role.id).length, 2, role.id);
+  assert.equal(readyToRecord('p03', { roles: old3, transfer: 'decomposer' }), false, 'three cards are no longer the whole stage');
+  assert.equal(readyToRecord('p03', restoreState({ version:1, drafts:{ p03:{ roles: old3, transfer:'decomposer' } } }).drafts.p03), true, 'a P03 finished with three cards is filled in');
+  assert.deepEqual(Object.keys(restoreState({ version:1, drafts:{ p03:{ roles: { producer:'producer' }, transfer:'' } } }).drafts.p03.roles), ['producer'], 'an unfinished P03 is left as it was');
   assert.equal(readyToRecord('p03', { roles: roles3, transfer: '' }), false);
   assert.equal(readyToRecord('p03', { roles: roles3, transfer: 'decomposer' }), true);
   assert.equal(restoreState({ version:1, drafts:{ p03:{ roles: roles3, transfer:'consumer' } } }).drafts.p03.transfer, '');

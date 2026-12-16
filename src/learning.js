@@ -1,7 +1,7 @@
 import { learningNotes } from './teaching-content.js';
 export { learningNotes, curriculum } from './teaching-content.js';
 import { finalCheck, needRight, careNeeds } from './engine.js';
-import { activities, specimens, seawaterFeedback, roles } from './data.js';
+import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
 import { rolesTried, plansTried, reads, p06Unread } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
@@ -109,10 +109,10 @@ export function activityGuidance(id, d, context = {}) {
       return options('바닷물 자체를 두 상자 중 어디에 놓을까?','[data-action="transfer"]');
     }
     case 'p03': {
-      const selected = context.selectedRole || roles.find(role => !d.roles[role.id])?.id;
-      if (!selected && roles.every(role => d.roles[role.id]===role.id)) return options('처음 보는 곳의 곰팡이는 어떤 역할일까? 골라 봐.','[data-action="role-transfer"]');
+      const selected = context.selectedRole || roleCards.find(card => !d.roles[card.id])?.id;
+      if (!selected && roleCards.every(card => d.roles[card.id]===card.role)) return options('처음 보는 곳의 곰팡이는 어떤 역할일까? 골라 봐.','[data-action="role-transfer"]');
       return selected
-        ? options(`${roles.find(role => role.id===selected).target}에게 맞는 역할 도장을 골라.`,'[data-action="role-place"]')
+        ? options(`${roleCards.find(card => card.id===selected).name}에게 맞는 역할 도장을 골라.`,'[data-action="role-place"]')
         : options('다시 살펴볼 카드를 골라 봐.','[data-action="role-pick"]');
     }
     case 'p04':
@@ -193,7 +193,7 @@ export const retryNotes = {
       ? `생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 돌아왔어. 놓았던 상자의 기준과 다시 견줘 봐.`
       : `${inLiving ? '생물' : '비생물'} 상자에 둔 카드 ${back.length}장이 돌아왔어. 그 상자의 기준과 다시 견줘 봐.`,
     '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
-  p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 잡아먹는 생물은 하나뿐이야. 그 카드부터 자리를 찾아 주자.'],
+  p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 먹는 모습이 적힌 카드부터 자리를 찾아 주자. 그다음에 죽은 것에 붙어 자라는 카드를 찾아봐.'],
   p04: (role, pick) => [({
       producer: { plants: '풀은 늘었어? 모형 그림에서 풀이 어떻게 됐는지 봐.', leaves: '쌓인 낙엽 막대는 처음과 같아. 달라진 두 막대를 찾아봐.' },
       consumer: { food: '먹이가 줄었는지 볼 동물이 남아 있어? 풀이 어떻게 됐는지 봐.', leaves: '쌓인 낙엽 막대는 처음과 같아. 길어진 막대를 찾아봐.' },
@@ -218,7 +218,7 @@ export const retryNotes = {
 };
 // Said back after a right answer: the evidence the student just saw.
 export const proofNotes = {
-  p02: '생물은 스스로 자라고 살아가. 물·햇빛·흙은 자라지 않지만 생물이 살아가는 데 꼭 필요해.',
-  p03: '풀은 햇빛을 받아 자라고, 개구리는 메뚜기를 잡아먹고, 버섯은 죽은 나무에 붙어 자랐지. 이번에는 처음 보는 곳에서 찾아보자.',
+  p02: '생물은 스스로 자라고 살아가. 물·햇빛·흙·공기·돌은 자라지 않지만 생물이 살아가는 환경이 돼.',
+  p03: '풀과 해바라기는 햇빛을 받아 자라고, 개구리와 애벌레는 다른 생물을 먹고, 버섯은 죽은 것에 붙어 자랐지. 이번에는 처음 보는 곳에서 찾아보자.',
   p08: '대책 없이 지낸 물가는 더 흐려졌고, 오염원을 줄이고 서식처를 지킨 물가는 맑아지고 풀이 자랐지.',
 };

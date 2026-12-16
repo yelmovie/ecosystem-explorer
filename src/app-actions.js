@@ -1,5 +1,6 @@
 // Moved from app.js on 2026-12-05 (E2: file size). The code is the same; app.js variables are read and set through UI.
 import { UI } from './app.js';
+import { roleCards } from './data.js';
 import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
 import { chapterTarget, hasRecord, mapTarget, nextChapter, selectChapter, showMapActivities, showReport } from './app-pages.js';
 import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, levelNames, loadScreen,
@@ -30,7 +31,7 @@ export function validateComplete(id) {
   switch(id){
     case'p01':return d.found.length===4;
     case'p02':{if(specimens.some(s=>d.groups[s.id]!==s.type)){toast('상자에 놓은 카드를 다시 눌러. 각 카드의 특징을 두 상자의 기준과 비교해 봐.',true);return false;}if(d.transfer!=='nonliving'){toast(seawaterFeedback.retry,true);return false;}return true;}
-    case'p03':{const wrong=roles.find(r=>d.roles[r.id]!==r.id);if(wrong){toast(`${wrong.target} 카드에 적힌 모습을 다시 읽어 봐.`,true);return false;}return true;}
+    case'p03':{const wrong=roleCards.find(c=>d.roles[c.id]!==c.role);if(wrong){toast(`${wrong.name} 카드에 적힌 모습을 다시 읽어 봐.`,true);return false;}return true;}
     case'p04':return UI.activityScreen.readyToRecord(id,d);
     case'p05':return foodEdges.every(e=>d.edges.includes(e));
     case'p06':return UI.activityScreen.readyToRecord(id,d);
@@ -109,11 +110,11 @@ export function checkSort(d){
   UI.selectedSpecimen=back[0].id;nudge('p02:sort',UI.activityScreen.retryNotes.p02(back,back.filter(s=>s.type==='nonliving').length));
 }
 export function checkRoles(d){
-  if(!roles.every(r=>d.roles[r.id]))return;
-  const back=roles.filter(r=>d.roles[r.id]!==r.id);
+  if(!roleCards.every(c=>d.roles[c.id]))return;
+  const back=roleCards.filter(c=>d.roles[c.id]!==c.role);
   if(!back.length){delete misses['p03:roles'];if(!UI.state.completed.includes('p03'))toast(UI.activityScreen.proofNotes.p03);return;}
   for(const r of back)delete d.roles[r.id];
-  UI.selectedRole=back[0].id;nudge('p03:roles',UI.activityScreen.retryNotes.p03(back.map(r=>r.target)));
+  UI.selectedRole=back[0].id;nudge('p03:roles',UI.activityScreen.retryNotes.p03(back.map(c=>c.name)));
 }
 // The new example at the end of p02/p03 can be tapped as a choice or dropped into a box: both land here.
 export function placeTransfer(d,value){
@@ -122,7 +123,7 @@ export function placeTransfer(d,value){
   return true;
 }
 export function placeRoleTransfer(d,value){
-  if(!roles.every(r=>d.roles[r.id]===r.id))return false;
+  if(!roleCards.every(c=>d.roles[c.id]===c.role))return false;
   if(value===roleTransfer.answer){d.transfer=value;playSound('discover');delete misses['p03:transfer'];}else{d.transfer='';nudge('p03:transfer',[roleTransfer.why[value],roleTransfer.hint,roleTransfer.last]);}
   return true;
 }
@@ -281,7 +282,7 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'specimen-pick':UI.selectedSpecimen=UI.selectedSpecimen===value?'':value;playSound('pick');break;
     case'specimen-place':if(!UI.selectedSpecimen){toast('옮길 카드를 고르면 분류를 바꿀 수 있어.');return;}d.groups[UI.selectedSpecimen]=value;UI.selectedSpecimen=UI.activityScreen.nextUnplaced(specimens,d.groups);playSound('connect');checkSort(d);break;
     case'role-pick':UI.selectedRole=UI.selectedRole===value?'':value;playSound('pick');break;
-    case'role-place':if(!UI.selectedRole){toast('관찰 카드를 고르면 역할을 바꿀 수 있어.');return;}d.roles[UI.selectedRole]=value;UI.selectedRole=UI.activityScreen.nextUnplaced(roles,d.roles);playSound('connect');checkRoles(d);break;
+    case'role-place':if(!UI.selectedRole){toast('관찰 카드를 고르면 역할을 바꿀 수 있어.');return;}d.roles[UI.selectedRole]=value;UI.selectedRole=UI.activityScreen.nextUnplaced(roleCards,d.roles);playSound('connect');checkRoles(d);break;
     case'observe':d.current=d.current===value?'':value;playSound('pick');break;
     case'observe-answer':{const o=observations.find(o=>o.id===d.current);if(!o||d.found.includes(o.id))return;if(Number(value)===o.correct){d.found.push(o.id);d.current='';playSound('discover');
     delete misses[`p01:${o.id}`];toast(o.proof);}else nudge(`p01:${o.id}`,[o.why?.[value]||o.retry[0],o.retry[1],o.retry[2]]);break;}

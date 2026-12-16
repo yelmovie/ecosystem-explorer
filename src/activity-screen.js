@@ -1,4 +1,4 @@
-import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, organisms, foodEdges, strategies, practiceActions, stagePredictions } from './data.js';
+import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, organisms, foodEdges, strategies, practiceActions, stagePredictions } from './data.js';
 import { evidenceCount, recovery, reachable, strategyCost } from './engine.js';
 import { experimentView, finalView, causeView, compareView, timeView, strategyView } from './experiences.js';
 import { renderMetrics as metrics } from './metrics.js';
@@ -128,19 +128,22 @@ decoding="async" draggable="false"></span>\
   function renderRoles() {
     const { state } = context;
     const d=state.drafts.p03;
-    if(!context.selectedRole)context.selectedRole=nextUnplaced(roles,d.roles);
+    if(!context.selectedRole)context.selectedRole=nextUnplaced(roleCards,d.roles);
     // 2026-12-11: boxes say how each gets food; the role names show once every card is in place (observe first, name last).
-    const solved=roles.every(r=>d.roles[r.id]===r.id),ways={producer:'스스로 양분을 만들어',consumer:'다른 생물을 먹어',decomposer:'죽은 생물을 분해해'};
-    const card=r=>btn(`<span>${specimenArt(r.id)}</span><div><b>${r.target}</b><small>${r.clue}</small>\
-</div>${solved&&d.roles[r.id]?`<i class="stamp-mark" aria-hidden="true">${roles.find(v=>v.id===d.roles[r.id]).name}</i>`:''}`,'role-pick',r.id,
-    `role-token ${context.selectedRole===r.id?'selected':''} ${d.roles[r.id]?'stamped':''}`,`data-drag="role" data-item="${r.id}" ${d.roles[r.id]?'':`data-drop="stamp" data-group="${r.id}"`} aria-pressed="${context.selectedRole===r.id}"`);
-    return `<div class="role-tray">${roles.filter(r=>!d.roles[r.id]).map(card).join('')||''}</div>\
+    // 2026-12-16: six cards (roleCards), two for each way. The tray shows big pictures; the picked card's note is read below it.
+    const solved=roleCards.every(c=>d.roles[c.id]===c.role),ways={producer:'스스로 양분을 만들어',consumer:'다른 생물을 먹어',decomposer:'죽은 생물을 분해해'};
+    const card=c=>btn(`<span>${specimenArt(c.art)}</span><div><b>${c.name}</b><small>${c.clue}</small>\
+</div>${solved&&d.roles[c.id]?`<i class="stamp-mark" aria-hidden="true">${roles.find(v=>v.id===d.roles[c.id]).name}</i>`:''}`,'role-pick',c.id,
+    `role-token ${context.selectedRole===c.id?'selected':''} ${d.roles[c.id]?'stamped':''}`,`data-drag="role" data-item="${c.id}" ${d.roles[c.id]?'':`data-drop="stamp" data-group="${c.id}"`} aria-pressed="${context.selectedRole===c.id}"`);
+    const picked=roleCards.find(c=>c.id===context.selectedRole&&!d.roles[c.id]);
+    return `<div class="role-tray">${roleCards.filter(c=>!d.roles[c.id]).map(card).join('')||''}</div>\
+${picked?`<p class="role-note" role="status"><b>${picked.name}</b><span>${picked.clue}</span></p>`:''}\
 <div class="role-zones">${roles.map(r=>`<section class="role-zone" data-drop="role" data-group="${r.id}">${btn(solved?`<b>${r.name}</b><small>${ways[r.id]}.</small>`:`<b>${ways[r.id]}</b>`,'role-place',r.id,'zone-label role-stamp',
-    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 「${ways[r.id]}」 칸에 놓기"`)}${roles.filter(v=>d.roles[v.id]===r.id).map(card).join('')}</section>`).join('')}</div>\
+    `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 「${ways[r.id]}」 칸에 놓기"`)}<div class="placed-roles">${roleCards.filter(c=>d.roles[c.id]===r.id).map(card).join('')}</div></section>`).join('')}</div>\
 ${solved?`<div class="transfer role-transfer"><span class="transfer-drag" data-drag="role" data-item="mold" title="위 역할 칸으로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" \
 decoding="async" draggable="false"></span>\
 <div><p><b>처음 보는 곳</b> ${roleTransfer.text} 곰팡이는 어떤 역할일까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${roleTransfer.success}</p>`:''}</div>\
-${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',roles.every(r=>d.roles[r.id]===r.id)&&!!d.transfer,'역할 확인하기')}`;
+${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',solved&&!!d.transfer,'역할 확인하기')}`;
   }
   function renderExperiment(){const { state } = context;return experimentView(state.drafts.p04,{btn,choice,icon,tag,metrics,completedFooter,done:state.completed.includes('p04')&&!replaying(state,'p04')});}
 

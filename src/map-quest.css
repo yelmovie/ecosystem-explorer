@@ -1,0 +1,57 @@
+/* 2026-12-16 map game feel: seeds and flowers, leaf arrows, banner, sparrows, cloud shadows, dust (src/map-quest.js).
+   Artwork only; code places and moves it. transform/opacity animations, all off with reduced motion. */
+.map-screen :is(.quest-layer, .quest-sky) { position: absolute; inset: 0; pointer-events: none; }
+.map-screen .quest-sky { z-index: 4; overflow: hidden; }
+.map-screen .quest-layer > img { position: absolute; height: auto; image-rendering: pixelated; }
+.map-screen .quest-seed { width: 2.5%; transform: translate(-50%, -88%); filter: drop-shadow(0 0 3px #ffe58a) drop-shadow(0 2px 1.5px #17291880); animation: quest-bob 1.6s ease-in-out var(--delay, 0s) infinite; }
+.map-screen .quest-seed.is-taken { animation: quest-take .4s ease-out forwards; }
+.map-screen .quest-bloom { width: 3.3%; transform: translate(-50%, -86%); transform-origin: 50% 100%; filter: drop-shadow(0 2px 1.5px #17291866); }
+.map-screen .quest-bloom.is-new { animation: quest-grow .7s cubic-bezier(.3, 1.7, .5, 1) both; }
+.map-screen .quest-arrow { width: 2.1%; transform: translate(-50%, -50%) rotate(var(--turn, 0deg)); opacity: .28; filter: drop-shadow(0 1px 1px #17291870); animation: quest-lead 1.6s ease-in-out var(--delay, 0s) infinite; }
+.map-screen .quest-bit { width: 1.5%; transform: translate(-50%, -50%); animation: quest-fly .9s ease-out forwards; }
+.map-screen .quest-dust { width: 2.2%; transform: translate(-50%, -70%); opacity: .7; animation: quest-puff .6s ease-out forwards; }
+.map-screen .quest-cloud { position: absolute; left: -30%; top: 8%; width: 34%; height: 30%; border-radius: 50%; background: radial-gradient(closest-side, #0f241c2e, #0f241c14 55%, #0f241c00); animation: quest-cloud 64s linear infinite; }
+.map-screen .quest-cloud.is-second { top: 56%; width: 26%; height: 24%; animation-duration: 88s; animation-delay: -41s; }
+.map-screen .quest-bird { position: absolute; left: -6%; width: 3.1%; aspect-ratio: 1; animation: quest-cross var(--speed, 11s) linear forwards; filter: drop-shadow(0 6px 3px #17291850); }
+.map-screen .quest-bird.is-left { animation-name: quest-cross-left; }
+.map-screen .quest-bird.is-left > img { scale: -1 1; }
+.map-screen .quest-bird > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; animation: quest-flap .34s steps(1) infinite; }
+.map-screen .quest-bird > img + img { animation-delay: -.17s; }
+@keyframes quest-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14%; } }
+@keyframes quest-take { to { translate: 0 -90%; scale: 1.5; opacity: 0; } }
+@keyframes quest-grow { 0% { scale: .1; opacity: 0; } 60% { scale: 1.2; opacity: 1; } 100% { scale: 1; } }
+@keyframes quest-lead { 0%, 100% { opacity: .28; scale: .9; } 35% { opacity: 1; scale: 1.2; } }
+@keyframes quest-fly { to { translate: var(--dx) var(--dy); rotate: var(--spin); opacity: 0; } }
+@keyframes quest-puff { to { translate: 0 -40%; scale: 1.7; opacity: 0; } }
+@keyframes quest-cloud { to { translate: 480% 12%; } }
+@keyframes quest-cross { to { translate: 3600% var(--rise, 0%); } }
+@keyframes quest-cross-left { from { translate: 3600% 0; } to { translate: 0 var(--rise, 0%); } }
+@keyframes quest-flap { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* Banner: top centre, between the header buttons. A status line, not a control. */
+.map-screen .quest-banner {
+  position: absolute; z-index: 5; left: 50%; top: max(10px, env(safe-area-inset-top)); translate: -50% 0;
+  display: flex; align-items: center; gap: clamp(8px, 1.4vw, 18px); box-sizing: border-box;
+  height: clamp(48px, 7.4vh, 62px); max-width: calc(100% - 500px); padding: 0 clamp(26px, 3.4vw, 46px);
+  background: url('../assets/map-web/quest-scroll.webp') center / 100% 100% no-repeat; color: #4a3413;
+  filter: drop-shadow(0 4px 5px #17291855); pointer-events: none; white-space: nowrap;
+}
+.map-screen .quest-places { display: flex; align-items: center; gap: clamp(2px, .5vw, 7px); }
+.map-screen .quest-places > img { width: clamp(22px, 3.5vh, 32px); height: auto; filter: grayscale(1) brightness(.82) opacity(.6); }
+.map-screen .quest-places > img.is-done { filter: none; }
+.map-screen .quest-places > img.is-next { filter: grayscale(.35) opacity(.95); animation: quest-bob 1.7s ease-in-out infinite; }
+.map-screen .quest-count { display: flex; align-items: center; gap: 4px; padding-left: clamp(8px, 1.2vw, 16px); border-left: 2px solid #a8802f66; font-weight: 900; font-size: clamp(18px, 2.7vh, 24px); line-height: 1; }
+.map-screen .quest-count > img { width: clamp(24px, 3.9vh, 34px); height: auto; image-rendering: pixelated; }
+.map-screen .quest-count > small { font-size: .78em; font-weight: 700; color: #6b5328; }
+.map-screen .quest-count.is-pop > img { animation: quest-grow .5s cubic-bezier(.3, 1.7, .5, 1); }
+.map-screen .quest-banner.is-full .quest-count > b { color: #b0660a; }
+/* While a dialog, a card or the field guide is up, the banner steps back like the place names do. */
+#app[inert] .quest-banner { opacity: 0; }
+@media (max-width: 760px), (max-height: 430px) { .map-screen .quest-banner { max-width: calc(100% - 330px); padding: 0 22px; } .map-screen .quest-places > img:not(.is-done, .is-next) { display: none; } }
+
+html.reduced-motion .map-screen :is(.quest-seed, .quest-arrow, .quest-bloom, .quest-cloud, .quest-places > img, .quest-count > img) { animation: none !important; }
+html.reduced-motion .map-screen .quest-arrow { opacity: .8; }
+@media (prefers-reduced-motion: reduce) {
+  .map-screen :is(.quest-seed, .quest-arrow, .quest-bloom, .quest-cloud, .quest-places > img, .quest-count > img) { animation: none !important; }
+  .map-screen .quest-arrow { opacity: .8; }
+}

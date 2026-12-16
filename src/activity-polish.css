@@ -158,3 +158,62 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .report-record>.re
 }
 body[data-speaker="doto"] .hint-bubble-doto{animation:speaker-bob .38s ease-in-out infinite}
 html:is(.reduced-motion,.reduce-motion) .hint-bubble-doto{animation:none!important}
+
+/* ===== 2026-12-16 태블릿 비율: 카드 그림을 화면 크기에 맞게 키움 (p02·p03 카드 추가, p05·p06 생물 그림) =====
+   폰 가로(844×390)는 기존 배치 그대로 둔다. */
+@media (min-width:900px) and (min-height:600px){
+/* p02: 열 장 카드. 고를 카드 줄은 한 줄, 상자 안 카드는 큰 그림으로 3+2 배치. */
+html body #app.activity-shell .stage-page [data-stage="p02"] .specimen-tray:not(#_):not(#__){gap:clamp(2px,.6cqw,10px);align-items:flex-start}
+html body #app.activity-shell .stage-page [data-stage="p02"] .specimen-tray .drag-card:not(#_):not(#__){flex:1 1 0;max-width:150px;padding:2px;gap:2px}
+html body #app.activity-shell .stage-page [data-stage="p02"] .specimen-tray .drag-card .specimen-art:not(#_):not(#__){width:clamp(60px,min(8.3cqw,13cqh),116px);height:clamp(60px,min(8.3cqw,13cqh),116px)}
+html body #app.activity-shell .stage-page [data-stage="p02"] .placed-cards:not(#_):not(#__){gap:clamp(4px,1cqh,14px) clamp(6px,1.4cqw,20px);align-content:center}
+html body #app.activity-shell .stage-page [data-stage="p02"] .placed-cards .drag-card:not(#_):not(#__){flex:0 1 30%;padding:2px;gap:2px;min-height:0}
+html body #app.activity-shell .stage-page [data-stage="p02"] .placed-cards .drag-card .specimen-art:not(#_):not(#__){width:clamp(84px,min(12.5cqw,20cqh),172px);height:clamp(84px,min(12.5cqw,20cqh),172px)}
+html body #app.activity-shell .stage-page [data-stage="p02"]:has(>.transfer) .placed-cards .drag-card .specimen-art:not(#_):not(#__){width:clamp(76px,min(10.5cqw,15.5cqh),140px);height:clamp(76px,min(10.5cqw,15.5cqh),140px)}
+html body #app.activity-shell .stage-page [data-stage="p02"] .drag-card>b:not(#_):not(#__){font-size:var(--body-size);padding:2px 14px}
+/* p03: 여섯 장 카드. 고를 카드 줄은 그림과 이름, 고른 카드의 관찰 글은 아래 띠에서 크게 읽는다. */
+html body #app.activity-shell .stage-page [data-stage="p03"]:not(#_):not(#__){grid-template-rows:auto auto minmax(0,1fr) auto}
+html body #app.activity-shell .stage-page [data-stage="p03"]:has(>.role-tray:empty):not(#_):not(#__){grid-template-rows:minmax(0,1fr) auto}
+html body #app.activity-shell .stage-page [data-stage="p03"]:has(>.role-tray:empty):has(>.role-transfer):not(#_):not(#__){grid-template-rows:minmax(0,1fr) auto auto}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-tray:not(#_):not(#__){justify-content:center;align-items:flex-start;gap:clamp(4px,1cqw,16px)}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-tray .role-token:not(#_):not(#__){flex:0 1 170px;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:2px;min-height:0}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-tray .role-token .specimen-art:not(#_):not(#__){width:clamp(84px,min(10.5cqw,15cqh),136px);height:clamp(84px,min(10.5cqw,15cqh),136px)}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-token>div:not(#_):not(#__){padding:2px 14px;border-radius:999px;background:var(--scene-paper,#fffdf3);border:1px solid #ffffffd0;box-shadow:0 3px 8px #16302326}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-token>div>b:not(#_):not(#__){font-size:var(--body-size);white-space:nowrap}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-token>div>small:not(#_):not(#__){display:none}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-token.selected>div:not(#_):not(#__){background:#ffe48f;border-color:#fff6d0}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-note:not(#_):not(#__){justify-self:center;display:flex;align-items:center;gap:14px;max-width:min(100%,900px);margin:0;padding:10px 22px;border-radius:18px;background:#fffdf3f2;border:2px solid #f1d98a;box-shadow:0 8px 20px #16302330;font-size:var(--body-size);line-height:1.35;color:#2c3b33;animation:role-note-in .22s ease-out}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-note>b:not(#_):not(#__){flex:none;padding:2px 14px;border-radius:999px;background:#ffe48f;color:#4a3a12}
+@keyframes role-note-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-zone:not(#_):not(#__){display:grid;grid-template-rows:auto minmax(0,1fr)}
+html body #app.activity-shell .stage-page [data-stage="p03"] .placed-roles:not(#_):not(#__){display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:clamp(4px,1cqh,12px) clamp(6px,1.2cqw,18px);min-height:0}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-zone .role-token:not(#_):not(#__){flex:0 1 46%;flex-direction:column;align-items:center;gap:2px;padding:2px;min-height:0}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-zone .role-token .specimen-art:not(#_):not(#__){width:clamp(84px,min(11.6cqw,22cqh),164px);height:clamp(84px,min(11.6cqw,22cqh),164px)}
+html body #app.activity-shell .stage-page [data-stage="p03"]:has(>.role-transfer) .role-zone .role-token .specimen-art:not(#_):not(#__){width:clamp(76px,min(9.5cqw,14cqh),128px);height:clamp(76px,min(9.5cqw,14cqh),128px)}
+html body #app.activity-shell .stage-page [data-stage="p03"] .role-zone .stamp-mark:not(#_):not(#__){right:auto;left:50%;top:-4px;width:clamp(58px,6.4cqw,84px);height:clamp(58px,6.4cqw,84px);margin-left:clamp(10px,2.4cqw,34px);font-size:clamp(12px,1.25cqw,16px)}
+/* 빈 상자: 카드를 놓을 자리를 점선 동그라미로 보여 준다(글 없음, 장식). */
+html body #app.activity-shell .stage-page :is([data-stage="p02"] .placed-cards,[data-stage="p03"] .placed-roles):empty:not(#_):not(#__){position:relative}
+html body #app.activity-shell .stage-page :is([data-stage="p02"] .placed-cards,[data-stage="p03"] .placed-roles):empty:not(#_):not(#__)::after{content:"";position:absolute;left:50%;top:50%;width:clamp(96px,min(13cqw,22cqh),170px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #ffffffd9;background:radial-gradient(circle,#fffdf366 0 55%,#fffdf300 72%);box-shadow:0 0 0 10px #ffffff1f;animation:drop-spot 2.6s ease-in-out infinite}
+@keyframes drop-spot{50%{transform:translate(-50%,-50%) scale(1.06);opacity:.75}}
+/* p05: 초원 위 생물 그림을 더 크게. p06: 두 판의 생물도 판 크기에 맞게. */
+html body #app.activity-shell .stage-page [data-stage="p05"] .web-node .specimen-art:not(#_):not(#__){width:clamp(88px,min(12cqw,19cqh),156px);height:clamp(82px,min(11.2cqw,17.6cqh),146px)}
+html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node:not(#_):not(#__){width:clamp(70px,25cqw,112px)}
+html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node .specimen-art:not(#_):not(#__){width:clamp(56px,22.5cqw,92px);height:clamp(52px,20.6cqw,84px)}
+}
+@media (prefers-reduced-motion:reduce){html body #app .stage-page .role-note{animation:none!important}}
+html.reduced-motion body #app .stage-page .role-note{animation:none!important}
+html.reduced-motion body #app .stage-page :is(.placed-cards,.placed-roles):empty::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){html body #app .stage-page :is(.placed-cards,.placed-roles):empty::after{animation:none!important}}
+/* 2026-12-16 폰 가로·좁은 화면: p03 여섯 장도 그림과 이름만 보이고, 고른 카드의 관찰 글은 띠에서 읽는다. */
+@media not ((min-width:900px) and (min-height:600px)){
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-tray:not(#_):not(#__){display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 10px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-token:not(#_):not(#__){flex:0 1 30%;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:2px;min-height:0;width:auto}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-token .specimen-art:not(#_):not(#__){width:64px;height:64px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-token>div:not(#_):not(#__){padding:2px 12px;border-radius:999px;background:var(--scene-paper,#fffdf3)}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-token>div>b:not(#_):not(#__){white-space:nowrap}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-token>div>small:not(#_):not(#__){display:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-token.selected>div:not(#_):not(#__){background:#ffe48f}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-note:not(#_):not(#__){display:flex;align-items:center;gap:10px;margin:8px 0;padding:8px 14px;border-radius:16px;background:#fffdf3f2;border:2px solid #f1d98a;font-size:18px;line-height:1.35;color:#2c3b33}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-note>b:not(#_):not(#__){flex:none;padding:2px 12px;border-radius:999px;background:#ffe48f}
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .placed-roles:not(#_):not(#__){display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+}
