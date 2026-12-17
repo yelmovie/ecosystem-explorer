@@ -45,7 +45,12 @@ async function main() {
     const page = await context.newPage();
     watch(page);
     const pick = (action, value) => page.locator(selector(action, value)).first();
-    const click = async (action, value) => { const target = pick(action, value); await (studentPathOnly ? target.tap() : target.click()); };
+    // Since 2026-12-05 the choices rest for a moment after a wrong try (A8); a student waits for them too.
+    const rested = () => page.waitForFunction(() => !document.querySelector('.work-area.is-thinking'));
+    // Since 2026-12-05 most activities open with one prediction card (L1). Any answer continues; it is never graded.
+    const predict = async () => { const card = page.locator('.stage-predict [data-action="stage-predict"]').first(); await card.waitFor(); await (studentPathOnly ? card.tap() : card.click()); await card.waitFor({ state: 'detached' }); };
+    const opened = async id => { await page.locator('[data-stage="' + id + '"]').waitFor(); if (await page.locator('.stage-predict').count()) await predict(); };
+    const click = async (action, value) => { await rested(); const target = pick(action, value); await (studentPathOnly ? target.tap() : target.click()); };
     // 운영은 화면 코드를 필요할 때 받아 오므로, 새로고침 뒤 작업 화면이 다시 그려질 때까지 기다린 다음 센다.
     const reloadReady = async () => { await page.reload(); await page.locator('.work-area, .ending-scene, .cert-paper').first().waitFor(); await page.waitForTimeout(300); };
     const saved = () => savedOn(page);
@@ -90,6 +95,7 @@ async function main() {
       await click(action, to);
     };
     const drag = async (from, to) => {
+      await rested();
       const a = await from.boundingBox(), b = await to.boundingBox();
       assert.ok(a && b, 'drag targets visible');
       if (studentPathOnly) {
@@ -117,7 +123,7 @@ async function main() {
         if(studentPathOnly){await click('map-enter',String(Math.floor((Number(nextId.slice(1))-1)/2)));await page.locator(`#modal.map-activity-modal [data-action="go"][data-value="${nextId}"]`).click();}
         else await page.goto(base + '/#' + nextId);
       }
-      await page.waitForURL('**/#' + nextId);
+      await page.waitForURL('**/#' + nextId); await opened(nextId);
       checks.push(id + ': last learning action records once, one click continues');
     };
 
@@ -127,6 +133,7 @@ async function main() {
       await click('new-start');await page.locator('#modal.story-modal [data-action="story-skip"]').tap();
       await page.waitForURL('**/#map');await click('map-enter','0');await page.locator('#modal.map-activity-modal [data-action="go"][data-value="p01"]').click();await page.waitForURL('**/#p01');
     }else await page.goto(base + '/#p01');
+    await opened('p01');
     await click('hint');
     assert.match(await page.locator('.companion-hint').innerText(), /1\/3/);
     await click('hint-more'); await click('hint-more');
@@ -135,7 +142,9 @@ async function main() {
     await click('observe', 'plant'); await click('observe-answer', '1');
     assert.equal((await saved()).drafts.p01.found.length, 0, 'incorrect observation does not record a clue');
     for (const [id, answer] of [['plant', 0], ['water', 1], ['sun', 0], ['mushroom', 1]]) {
-      await click('observe', id); await click('observe-answer', String(answer));
+      // A wrong answer keeps its clue open, so the first one is already there.
+      if((await saved()).drafts.p01.current!==id)await click('observe', id);
+      await click('observe-answer', String(answer));
       if(id!=='mushroom')assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'observe','focus moves to an undiscovered clue');
     }
     await click('observe', 'mushroom');
@@ -149,23 +158,24 @@ async function main() {
     await page.keyboard.press('Enter');
     assert.equal((await saved()).drafts.p02.groups.frog, 'living');
     assert.equal(await page.evaluate(() => document.activeElement?.dataset.action), 'specimen-place', 'keyboard focus survives placement');
-    for (const [id, group] of [['mushroom', 'living'], ['water', 'living'], ['sun', 'nonliving'], ['soil', 'nonliving']]) {
+    for (const [id, group] of [['mushroom', 'living'], ['water', 'living'], ['sun', 'nonliving'], ['soil', 'nonliving'],
+      ['sparrow', 'living'], ['stone', 'nonliving'], ['dragonfly', 'living'], ['air', 'nonliving']]) { // ten cards since 2026-12-16
       await select('specimen-pick', id); await click('specimen-place', group);
     }
-    await click('transfer', 'living');
+    // Since 2026-12-01 a full board checks itself: the wrong card comes back and the question waits for a right board.
+    assert.equal((await saved()).drafts.p02.groups.water, undefined, 'the wrong card returns to the tray');
+    assert.equal((await saved()).drafts.p02.groups.tree, 'living', 'right cards stay where they are');
+    assert.equal(await pick('transfer', 'living').count(), 0, 'the seawater question waits for a right classification');
     assert.ok(!(await saved()).completed.includes('p02'), 'wrong classification cannot auto-complete');
-    await click('complete', 'p02');
-    assert.ok(!(await saved()).completed.includes('p02'), 'manual validation also rejects the wrong classification');
     await select('specimen-pick', 'water'); await click('specimen-place', 'nonliving');
-    await click('complete','p02');
+    await click('transfer', 'living');
     assert.ok(!(await saved()).completed.includes('p02'),'seawater itself is still incorrectly classified');
-    assert.match(await page.locator('.transfer-feedback').innerText(),/바닷물 자체[\s\S]*생물과 구분/);
-    assert.match(await page.locator('#notice').innerText(),/바닷물 자체/);
+    assert.match(await page.locator('.mission-guide .next-cue').innerText(),/바닷물 자체/);
     await click('hint');await click('hint-more');await click('hint-more');
     const waterHint=await page.locator('.companion-hint').innerText();
     assert.match(waterHint,/물 카드.*바닷물 자체/);assert.doesNotMatch(waterHint,/그림/);
     await click('hint-close');await auditFeedback('p02-retry');
-    await pick('transfer','nonliving').focus();await page.keyboard.press('Enter');
+    await rested();await pick('transfer','nonliving').focus();await page.keyboard.press('Enter');
     assert.match(await page.locator('.transfer-feedback').innerText(),/비생물 요소[\s\S]*생물 요소/);
     await auditFeedback('p02-correct');
     await next('p02', 'p03');
@@ -174,8 +184,15 @@ async function main() {
     assert.equal(await pick('role-pick', 'consumer').getAttribute('aria-pressed'), 'true', 'next role card is selected');
     await click('role-place', 'decomposer');
     await select('role-pick', 'decomposer'); await click('role-place', 'decomposer');
+    for (const [id, role] of [['caterpillar', 'consumer'], ['littercap', 'decomposer'], ['sunflower', 'producer']]) { // six cards since 2026-12-16
+      await select('role-pick', id); await click('role-place', role);
+    }
+    assert.equal((await saved()).drafts.p03.roles.consumer, undefined, 'the wrong role card returns to the tray');
     assert.ok(!(await saved()).completed.includes('p03'), 'incorrect role keeps activity open for correction');
     await select('role-pick', 'consumer'); await click('role-place', 'consumer');
+    // Since 2026-12-02 a new place (mouldy bread) is sorted before the activity is recorded.
+    assert.ok(!(await saved()).completed.includes('p03'), 'the new place is still to be sorted');
+    await click('role-transfer', 'consumer'); await click('role-transfer', 'decomposer');
     await next('p03', 'p04');
 
     await click('prediction', 'food');
@@ -184,25 +201,30 @@ async function main() {
     assert.ok(!(await saved()).completed.includes('p04'), 'elapsed time alone does not complete the experiment');
     // Since 2026-11-17 a correct explanation restores the model by itself (no separate restore button).
     if(studentPathOnly){
-      assert.equal(await page.locator('.experiment-explanation,.experiment-observed').count(),0,'the observation and explanation follow the student’s reasoning');
+      assert.equal(await page.locator('.experiment-explanation,.experiment-compare').count(),0,'the observation and explanation follow the student’s reasoning');
       await page.getByText('모형 안내',{exact:true}).click();assert.match(await page.locator('.stage-note').innerText(),/모형값.*실제 양분의 양/);await page.getByText('모형 안내',{exact:true}).click();
       await click('hint');await click('hint-more');await click('hint-more');
       const hint=await page.locator('.companion-hint').innerText();assert.match(hint,/세로선과 지금 막대를 비교/);assert.doesNotMatch(hint,/처음보다|늘어난|올라야|증가|감소/);
       await page.screenshot({path:path.join(output,'p04-decomposer-hint.png'),fullPage:true});await click('hint-close');await auditFeedback('p04-decomposer');
     }
+    // Since 2026-12-11 the bars are read first (which moved most), then explained, and a second role is tried before it is recorded.
+    await click('experiment-read', 'decomposer:0');
+    assert.equal(await pick('experiment-answer').count(), 0, 'a wrong reading does not open the explanations');
+    await click('experiment-read', 'decomposer:2');
     await click('experiment-answer', 'food');
     assert.ok(!(await saved()).completed.includes('p04'), 'incorrect reflection does not complete the experiment');
     await click('experiment-answer', 'leaves');
+    assert.ok(!(await saved()).completed.includes('p04'), 'one role alone does not complete the experiment');
     if(studentPathOnly)assert.match(await page.locator('.experiment-explanation').innerText(),/잘게 분해.*흙으로 돌아가/);
-    if(studentPathOnly)for(const [role,answer,up] of [['producer','food',false],['consumer','plants',true]]){
+    for(const [role,answer,bar,seen] of [['producer','food',0,/먹이가 줄어들어/],['consumer','plants',1,/풀이 덜 먹히고 늘어나/]].slice(0,studentPathOnly?2:1)){
       await click('remove-role',role);await click('prediction',answer);
       await page.waitForFunction(key=>JSON.parse(localStorage.getItem(key)).drafts.p04.step===2,key);
-      assert.equal(await page.locator('.experiment-observed').count(),0);
+      assert.equal(await page.locator('.experiment-compare').count(),0);
       await click('hint');await click('hint-more');await click('hint-more');const hint=await page.locator('.companion-hint').innerText();
       assert.match(hint,/세로선과 지금 막대를 비교/);assert.doesNotMatch(hint,/처음보다|늘어난|올라야|증가|감소/);
       await page.screenshot({path:path.join(output,'p04-'+role+'-hint.png'),fullPage:true});await click('hint-close');await auditFeedback('p04-'+role);
-      await click('experiment-answer',answer);assert.equal((await saved()).completed.filter(id=>id==='p04').length,1);
-      const result=await page.locator('.experiment-observed').innerText();assert.match(result,/되돌리기 전 관찰 기록/);assert.equal(result.includes('처음보다 증가'),up);
+      await click('experiment-read',role+':'+bar);await click('experiment-answer',answer);assert.equal((await saved()).completed.filter(id=>id==='p04').length,1);
+      const result=await page.locator('.experiment-compare').innerText();assert.match(result,/모형에서 본 것/);assert.match(result,seen);assert.match(result,/예상과 같았어/);
     }
     await next('p04', 'p05');
 
@@ -218,10 +240,12 @@ async function main() {
     // Since 2026-11-30 each first removal waits for the student's prediction.
     await click('compare-predict', 'grasshopper:A');
     await click('compare-remove', 'grasshopper');
+    await click('compare-read', 'grasshopper:B'); // since 2026-12-11 each trial is read before the next one
     assert.equal(await pick('compare-answer', 'paths').count(), 0, 'question waits for both trials');
     await click('compare-predict', 'frog:A');
-    await click('compare-remove', 'frog');
+    await click('compare-remove', 'frog'); await click('compare-read', 'frog:B');
     await reloadReady();
+    await click('compare-read', 'frog:B'); // readings are not saved by design (progress.js): the current one is asked again
     assert.ok(await pick('compare-answer', 'paths').count(), 'both trials and inline reflection survive reload');
     await click('compare-remove', '');
     await click('compare-answer', 'always');
@@ -258,17 +282,22 @@ async function main() {
     await click('time-answer', 'evidence');
     await next('p08', 'p09');
 
-    await click('strategy', 'clean'); await click('strategy', 'trees'); await click('strategy-run'); await click('strategy-edit');
+    await click('strategy', 'clean'); await click('strategy', 'trees'); await click('strategy-run');
+    // Since 2026-12-01 the result is read (which place still needs care) before the plan is changed or explained.
+    await click('strategy-need', 'water');
+    assert.equal(await pick('strategy-edit').count(), 0, 'a wrong reading does not move on');
+    await click('strategy-need', 'none'); await click('strategy-edit');
     await click('strategy', 'clean'); await click('strategy', 'source'); await click('strategy', 'habitat'); await click('strategy-run');
     assert.equal((await saved()).drafts.p09.history.length, 2, 'different plans keep distinct comparison records');
     await reloadReady();
+    await click('strategy-need', 'none');
     assert.ok(await pick('strategy-reason', 'habitat').count(), 'executed plan restores its result screen');
-    await click('strategy-edit'); await click('strategy-run');
+    await click('strategy-edit'); await click('strategy-run'); await click('strategy-need', 'none');
     assert.equal((await saved()).drafts.p09.history.length, 2, 'rerunning the same plan does not duplicate history');
     await click('strategy-reason', 'habitat');
     await next('p09', 'p10');
 
-    await click('final-start');
+    await click('final-start'); await predict();
     // Since 2026-11-17 「설계 시작」 brings in the p05 food web (6 organisms, 8 edges). Remove the caterpillar to build the
     // first design that fails when the grasshopper is lost, then add the conditions (one by drag, the rest by tap).
     assert.equal((await saved()).drafts.p10.edges.length, 8, 'design starts from the student\'s own food web');
@@ -379,9 +408,10 @@ async function main() {
     assert.equal((await savedOn(timerPage)).drafts.p04.step, pausedStep, 'leaving cancels experiment timer');
     await timerPage.goto(base + '/#p04');
     await timerPage.waitForFunction(key => JSON.parse(localStorage.getItem(key)).drafts.p04.step === 2, key);
+    await timerPage.locator(selector('experiment-read', 'decomposer:2')).click();
     await timerPage.locator(selector('experiment-answer', 'leaves')).click();
-    assert.ok((await savedOn(timerPage)).completed.includes('p04'));
-    await timerPage.locator(selector('remove-role')).click();
+    assert.equal((await savedOn(timerPage)).drafts.p04.log.length, 1, 'the explained trial is kept once');
+    await timerPage.locator(selector('remove-role')).first().click();
     await timerPage.locator(selector('prediction', 'food')).click();
     // Since 2026-11-17 there is no skip button: the second trial runs to the same final observation by itself.
     await timerPage.waitForFunction(key => JSON.parse(localStorage.getItem(key)).drafts.p04.step === 2, key);
@@ -420,6 +450,7 @@ async function main() {
     const touch = await touchBrowser.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true });
     const touchPage = await touch.newPage(); watch(touchPage);
     await seed(touchPage, { version: 1, completed: ['p01'], muted: true }, 'p02');
+    await touchPage.locator(selector('stage-predict')).first().tap();
     const firstCard = touchPage.locator(selector('specimen-pick', 'tree'));
     if (await firstCard.getAttribute('aria-pressed') !== 'true') await firstCard.tap();
     await touchPage.locator(selector('specimen-place', 'living')).tap();
