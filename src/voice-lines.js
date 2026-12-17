@@ -1,3 +1,4 @@
+import { residents } from './residents.js';
 export const voiceLines = [
   {
     "id": "welcome",
@@ -784,5 +785,7 @@ export const voiceLines = [
     "speaker": "모아",
     "text": "해냈어! 너랑 함께한 탐험, 정말 즐거웠어. 고마워, 탐험가!",
     "src": "./assets/audio/voices/story-finale-4.mp3"
-  }
+  },
+  // Residents: the words live in residents.js, so the bubble and the voice can never differ.
+  ...residents.flatMap((r, i) => ['arrive', 'thanks'].map(kind => ({ id: `resident-${i + 1}-${kind}`, speaker: r.name, text: r[kind], src: `./assets/audio/voices/resident-${i + 1}-${kind}.mp3` })))
 ];

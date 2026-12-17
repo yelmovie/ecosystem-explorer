@@ -1,7 +1,8 @@
 // Moved from app.js on 2026-12-05 (E2: file size). The code is the same; app.js variables are read and set through UI.
 import { UI } from './app.js';
 import { openModal } from './app-modals.js';
-import { CREDIT, accessible, activities, btn, chapterDone, chapters, esc, evidenceCount, icon, organisms, predictions, roles, strategies } from './app.js';
+import { CREDIT, accessible, activities, app, btn, chapterDone, chapters, esc, evidenceCount, icon, modal, mountNarrationControl, narration, organisms, predictions, roles, strategies } from './app.js';
+import { residents } from './residents.js';
 export function header() {
   return `${UI.studentState&&!UI.route.startsWith('p')?`<div class="preview-banner" role="status">교사 시연 · 학생 기록은 저장하지 않아. ${btn('학생 탐험으로 돌아가기','preview-exit','','button secondary')}</div>`:''}<header class="topbar">\
 <div class="nav-group">${btn(icon('home'),'go','home','icon-button',`aria-label="홈" ${UI.route==='home'?'disabled':''}`)}${btn(icon('back'),'back','','icon-button',`aria-label="이전" ${UI.route==='home'&&
@@ -39,12 +40,33 @@ export function showMapActivities(i) {
   const c=chapters[i], links=activities.slice(i*2,i*2+2);
   const next=chapterTarget(i);
   // The place greets the explorer with its own scenery; each activity card says what kind of work waits there.
+  const r=residents[i], kind=chapterDone(UI.state,i)?'thanks':'arrive';
   openModal(`<div class="modal-heading"><h2>${c.place}</h2>${btn(icon('close'),'close','','icon-button','aria-label="닫기"')}</div>\
-<div class="map-place-art" style="background-image:url('${PLACE_ART[i]}')" aria-hidden="true"><img src="./assets/web/moa-pose-look.webp" alt="" width="480" height="480" decoding="async"></div>\
+<div class="map-place-art" style="background-image:url('${PLACE_ART[i]}')" ><img src="./assets/web/resident-${r.art}.webp" alt="" height="520" decoding="async">\
+<section class="resident-talk"><h3>${r.name} <small>${r.job}</small></h3><p>${r[kind]}</p></section></div>\
 <p class="map-place-name">${c.name}</p><div class="map-activities">${links.map(a=>{
     const open=accessible(UI.state,a.id), done=UI.state.completed.includes(a.id);
     return btn(`<span class="map-activity-verb">${a.verb}</span><span class="map-activity-copy"><b>${a.title}</b><small>${open?a.desc:'앞의 탐험을 마치면 열려.'}</small></span>${icon(done?'check':open?'next':'lock')}`,'go',a.id,a===next&&!done?'button primary':'button',open?'':'disabled');
   }).join('')}</div>`, 'map-activity-modal');
+  UI.modalVoiceCleanup=speakResident(modal.querySelector('.resident-talk'),i,kind);
+}
+// A resident says each line aloud by itself once per visit to the app; after that it waits for the button.
+const said=new Set();
+function speakResident(host,i,kind) {
+  const id=`resident-${i+1}-${kind}`, autoplay=UI.state.voice&&!said.has(id);
+  said.add(id);
+  return mountNarrationControl(host,id,narration,{autoplay});
+}
+// The first visit to a place goes through its resident; a half-done place is entered directly.
+export const forgetResidents = () => said.clear();
+export const meetsResident = i => !said.has(`resident-${i+1}-arrive`) && !activities.slice(i*2,i*2+2).some(a=>UI.state.completed.includes(a.id));
+// Back on the map after finishing a place: its resident says thanks in a bubble that leaves the map usable.
+export function thankFromResident(i) {
+  const page=app.querySelector('.map-screen'), r=residents[i];
+  if(!page||modal.open||page.querySelector('.map-doto-bubble'))return;
+  page.insertAdjacentHTML('beforeend',`<section class="hint-bubble map-doto-bubble resident-bubble" id="map-doto-bubble" role="region" aria-label="${r.name}의 말"><img class="hint-bubble-doto" src="./assets/web/resident-${r.art}.webp" alt="">\
+<div class="hint-bubble-copy"><div class="hint-heading"><h2>${r.name}</h2>${btn(icon('close'),'map-hint-close','','icon-button',`aria-label="${r.name}의 말 닫기"`)}</div><p>${r.thanks}</p></div></section>`);
+  UI.mapVoiceCleanup=speakResident(page.querySelector('.resident-bubble .hint-bubble-copy'),i,'thanks');
 }
 export function mapPage() {
   const done=chapters.filter((_,i)=>chapterDone(UI.state,i)).length, next=nextChapter();

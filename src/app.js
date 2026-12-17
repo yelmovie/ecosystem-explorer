@@ -7,8 +7,8 @@ if((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcu
 let voiceControls = [], modalVoiceCleanup = () => {}, modalMediaCleanup = () => {}, hintVoiceCleanup = () => {};
 // A concept video keeps media priority while its caption voices start and stop.
 const narration = createNarration({ isMuted: () => !state.voice, duck: value => mediaPriority(value || (modal.open && modal.matches('.concept-modal,.story-modal'))), onEnd: id => chainedVoice[id] && narration.play(chainedVoice[id]) });
-// Who is speaking right now (moa / doto / villain), for pictures that move while a voice is heard.
-narration.subscribe(s => { const who = s.status === 'playing' && s.audible === true && voiceLines.find(line => line.id === s.id)?.speaker; document.body.dataset.speaker = who ? (who === '모아' ? 'moa' : who === '도토' ? 'doto' : 'villain') : ''; });
+// Who is speaking right now (moa / doto / villain / resident), for pictures that move while a voice is heard.
+narration.subscribe(s => { const who = s.status === 'playing' && s.audible === true && voiceLines.find(line => line.id === s.id)?.speaker; document.body.dataset.speaker = who ? (who === '모아' ? 'moa' : who === '도토' ? 'doto' : who === '매듭 악당' ? 'villain' : 'resident') : ''; });
 // Lines that follow another line when it finishes: home welcome → story bubble, ending scene → our strategy's change.
 const chainedVoice = { welcome: 'home-story' };
 const voiceByText = (text, prefix) => voiceLines.find(line => line.id.startsWith(prefix) && line.text === String(text).replace(/\s+/g, ' ').trim());
@@ -32,7 +32,7 @@ import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapte
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
 import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, placeRoleTransfer, placeTransfer, toggleStrategy } from './app-actions.js';
 import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showStory, storySeen } from './app-modals.js';
-import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter } from './app-pages.js';
+import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter, thankFromResident } from './app-pages.js';
 import { installActions } from './app-actions.js';
 
 const app = document.querySelector('#app');
@@ -270,6 +270,8 @@ function render(focusHeading = false) {
     // 2026-12-16: seeds, flowers, leaf arrows, banner and sparrows (decoration and play; not part of the record).
     mapQuest=mapScreen.mountQuest(main,{state,preview:!!studentState,next:nextChapter(),reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
       sound:kind=>{if(narration.state.status!=='playing'){configureAudio(state);playSound(kind);}},say:text=>toast(text)});
+    // After the unlock sound the place's resident says thanks, unless a dialog or a won card is on screen.
+    if(restoredSites.length)setTimeout(()=>{if(route==='map'&&main.isConnected&&!document.querySelector('dialog[open],.rc-layer'))thankFromResident(restoredSites.at(-1));},1500);
     if(!studentState){pendingRestoration.clear();const now=openPlaces(state),fresh=now.some((open,i)=>open&&!heardOpen[i]);heardOpen=now;if(fresh)announceOpening();}
     if(studentState||chapters.some((_,i)=>chapterDone(state,i)))mapScreen.mountRepair(main,{state,save,sound:kind=>{configureAudio(state);playSound(kind);},kind:'clean',preview:!!studentState,available:chapters.map((c,
     i)=>({id:i,label:c.title||c.name||`${i+1}번 구역`})).filter(c=>studentState||chapterDone(state,c.id))});

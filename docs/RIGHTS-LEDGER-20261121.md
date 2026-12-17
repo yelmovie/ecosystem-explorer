@@ -196,3 +196,9 @@
 - 위 「사용자가 줘야 하는 자료」 중 「Codex·ChatGPT 이미지 도구의 요금제 화면과 이용 약관 캡처」와 「ElevenLabs Creator, Suno Premier 요금제 화면 캡처」가 채워졌고, `favicon.svg` 확인도 끝났다(IMG-13).
 - 아직 남은 것: VOX-02 당시 Starter 요금제 화면, VOX-03 Higgsfield 조건(앱 미사용 파일), VID-02 작업 파일, FNT-02 CREDITS 한 줄. 모두 「근거 약함」이고 출처는 기록돼 있다.
 
+## 2026-12-17 장소 주민(그림 5장·음성 10줄)
+
+| 번호 · 파일 | 만든 도구 | 날짜 · 과정 | 이용 조건 | 근거 | 상태 |
+|---|---|---|---|---|---|
+| **IMG-16** `assets/web/resident-{bawu,songi,deuri,garam,hangyeol}.webp` 5장 | Codex 기본 이미지 도구(GPT 이미지). 참고 그림은 이 앱의 모아 초상 1장(화풍만) | 2026-12-17. 5명 시트 1장을 한 명씩 잘라 높이 520px webp로 저장. 실존 인물 아님, 글자 없음 | 다른 GPT 이미지 줄과 같음 | 원본 `_scratch/design-14-20261217/sheet.png` | 확인됨 |
+| **VOX-08** `assets/audio/voices/resident-{1~5}-{arrive,thanks}.mp3` 10줄 | ElevenLabs `eleven_v4`. Voice Library 목소리 Grandfather Namchun·수진·sena·Jisun·Rowan. 실제 인물 복제 아님 | 2026-12-17. 줄별 requestId·받아쓰기·SHA-256 기록 | VOX-01과 같음(Creator 요금제) | `docs/VOICE-RESIDENTS-20261217.json` | 확인됨 |

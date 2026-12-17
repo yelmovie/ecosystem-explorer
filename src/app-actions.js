@@ -2,7 +2,7 @@
 import { UI } from './app.js';
 import { roleCards } from './data.js';
 import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
-import { chapterTarget, hasRecord, mapTarget, nextChapter, selectChapter, showMapActivities, showReport } from './app-pages.js';
+import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport } from './app-pages.js';
 import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, levelNames, loadScreen,
  loadStyle, markNextTargets, misses, modal, mountNarrationControl, narration, needRight, noteDone, noteHint, noteMiss, notice, nudge, observations, openExtra, organisms, pendingRestoration,
  playSound, practiceActions, recordStore, render, replaying, resting, restoreState, roleTransfer, roles, save, saveCertificatePng, scheduleExperiment, seawaterFeedback, sound, specimens,
@@ -151,7 +151,7 @@ document.addEventListener('click',e=>{
   if(action==='new-start'||action==='new-start-reset'){
     if(action==='new-start'&&hasRecord()&&!UI.studentState){openModal(`<div class="modal-heading"><h2>기존 탐험 기록을 지우고 새로 시작할까?</h2></div><p>지금 기록은 초기화 전 백업 한 개로 남아서 설정의 「초기화 전 기록 복구」로 되돌릴 수 있어. \
 이전 백업은 이번 기록으로 바뀌어.</p><div class="button-row">${btn('기록 유지','close','','button primary')}${btn('기록 지우고 시작','new-start-reset','','button danger')}</div>`);return;}
-    if(action==='new-start-reset'){if(UI.studentState)return;const fresh=recordStore.reset();if(!fresh){toast(recordStore.message,true);return;}UI.state=fresh;pendingRestoration.clear();UI.saveError=false;UI.historyRoutes=[];}
+    if(action==='new-start-reset'){if(UI.studentState)return;const fresh=recordStore.reset();if(!fresh){toast(recordStore.message,true);return;}UI.state=fresh;pendingRestoration.clear();forgetResidents();UI.saveError=false;UI.historyRoutes=[];}
     if(!UI.studentState){showStory('intro',()=>go('map'));return;}
     go('map');return;
   }
@@ -247,7 +247,7 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
   if(action==='preview-exit'){if(!UI.studentState)return;UI.state=UI.studentState;UI.studentState=null;clearTimeout(UI.experimentTimer);closeModal();UI.historyRoutes=[];go('map');return;}
   if(action==='reset-confirm'){openModal(`<div class="modal-heading"><h2>새 탐험을 시작할까?</h2></div><p>현재 원본을 초기화 전 백업 한 개로 남기고 새 탐험을 시작해. 이전 백업은 이번 기록으로 교체돼. 백업에 실패하면 초기화하지 않아.</p><div class="button-row">${btn('취소',
   'settings','','button primary')}${btn('기록 지우기','reset','','button danger')}</div>`);return;}
-  if(action==='reset'){if(UI.studentState)return;const fresh=recordStore.reset();if(!fresh){toast(recordStore.message,true);return;}UI.state=fresh;pendingRestoration.clear();UI.saveError=false;closeModal();UI.historyRoutes=[];UI.goingBack=true;go('home');return;}
+  if(action==='reset'){if(UI.studentState)return;const fresh=recordStore.reset();if(!fresh){toast(recordStore.message,true);return;}UI.state=fresh;pendingRestoration.clear();forgetResidents();UI.saveError=false;closeModal();UI.historyRoutes=[];UI.goingBack=true;go('home');return;}
   if(action==='restore-confirm'){if(UI.studentState)return;openModal(`<h2>초기화 전 기록을 복구할까?</h2><p>현재 탐험 대신 마지막 초기화 전 백업을 불러와. 현재 작업이 필요하다면 취소해 줘.</p>${btn('취소','settings')}${btn('백업 복구','restore-backup')}`);return;}
   if(action==='restore-backup'){if(UI.studentState)return;const restored=recordStore.restoreBackup();if(!restored){toast(recordStore.message,true);return;}UI.state=restored;UI.saveError=false;closeModal();UI.historyRoutes=[];go('home');return;}
   if(action==='completion-next'){if(modal.open)closeModal();go(value);return;}
@@ -258,7 +258,7 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
   if(action==='map-enter'){
     const i=Number(value),target=mapTarget(i);if(!target||el.disabled)return;
     selectChapter(i);sound();
-    if(UI.mapView&&!UI.mapView.travel(i,()=>{if(UI.route==='map'&&accessible(UI.state,target.id))go(target.id);},true))toast('이곳까지 갈 길을 찾지 못했어.',true);
+    if(UI.mapView&&!UI.mapView.travel(i,()=>{if(UI.route!=='map'||!accessible(UI.state,target.id))return;if(meetsResident(i))showMapActivities(i);else go(target.id);},true))toast('이곳까지 갈 길을 찾지 못했어.',true);
     return;
   }
   if(action==='complete'){if(value===UI.route&&validateComplete(value)){markComplete(value);render();}return;}

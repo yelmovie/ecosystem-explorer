@@ -114,7 +114,7 @@ async function main() {
       await click('completion-next', chapterEnd ? 'map' : nextId);
       if (chapterEnd) {
         await page.waitForURL('**/#map');
-        if(studentPathOnly)await click('map-enter',String(Math.floor((Number(nextId.slice(1))-1)/2)));
+        if(studentPathOnly){await click('map-enter',String(Math.floor((Number(nextId.slice(1))-1)/2)));await page.locator(`#modal.map-activity-modal [data-action="go"][data-value="${nextId}"]`).click();}
         else await page.goto(base + '/#' + nextId);
       }
       await page.waitForURL('**/#' + nextId);
@@ -125,7 +125,7 @@ async function main() {
       await page.goto(base + '/#home');
       assert.equal(await page.evaluate(key=>localStorage.getItem(key),key),null,'new student starts without a save');
       await click('new-start');await page.locator('#modal.story-modal [data-action="story-skip"]').tap();
-      await page.waitForURL('**/#map');await click('map-enter','0');await page.waitForURL('**/#p01');
+      await page.waitForURL('**/#map');await click('map-enter','0');await page.locator('#modal.map-activity-modal [data-action="go"][data-value="p01"]').click();await page.waitForURL('**/#p01');
     }else await page.goto(base + '/#p01');
     await click('hint');
     assert.match(await page.locator('.companion-hint').innerText(), /1\/3/);
