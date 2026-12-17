@@ -56,7 +56,7 @@ const paths = {
 const icon = (name, cls = '') => `<svg class="icon ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.leaf}</svg>`;
 const esc = str => String(str ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn = (label, action, value = '', cls = 'button', attrs = '') => `<button class="${cls}" data-action="${action}" data-value="${esc(value)}" ${attrs}>${label}</button>`;
-const moa = (cls = '') => `<img class="moa ${cls}" src="./assets/web/moa-human-portrait-v4.webp" alt="생태 탐험가 모아" draggable="false">`;
+const moa = (cls = '') => `<img class="moa ${cls}" src="./assets/web/moa-human-v4.webp" alt="생태 탐험가 모아" draggable="false">`;
 const tag = text => `<span class="tag">${text}</span>`;
 const CREDIT = '기획·제작: 옐샘 &amp; ⓒ 아이스크림미디어';
 const choice = (label, action, value, on = false, disabled = false) => btn(`${on ? icon('check') : '<span class="choice-dot"></span>'}<span class="choice-label">${label}</span>`, action, value, `choice ${on ? 'selected' : ''}`, `aria-pressed="${on}" ${disabled ? 'disabled' : ''}`);
