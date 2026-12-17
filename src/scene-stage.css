@@ -364,3 +364,17 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-ask:no
 html body #app:is(.activity-shell,.activity-flow) .stage-page .stage-note > p { background-color: rgba(251, 255, 247, .96) !important; }
 /* 2026-12-01 120점 마감: 「메뚜기·개구리 소비자」 was cut at 1024 wide (one-line label wider than its third of the model). The role word drops to a second line instead. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being small:not(#_):not(#__) { flex-wrap: wrap; justify-content: center; row-gap: 0; }
+
+/* ── 2026-12-17 개념 영상: 조작부가 영상 속 글자(제목·결론 띠·자막)를 가리지 않는다.
+   재생 중에는 닫기만 얹고, 멈춤·끝에는 영상이 위쪽 줄과 아래 도크 사이로 줄어든다. 제목은 영상 안에 있으므로 화면에서는 숨긴다(스크린리더용으로 남김).
+   높이가 낮은 폰 가로(520px 이하)는 영상이 너무 작아져 예전처럼 얹는다. ── */
+@media(min-height:521px){
+  html body #modal.concept-full .concept-top:not(#_){flex-direction:row-reverse;align-items:center;gap:10px;padding-bottom:8px;background:none}
+  html body #modal.concept-full .concept-top .modal-heading>div:first-child{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  html body #modal.concept-full .concept-top .science-focus-rail:not(#_){flex:1 1 auto;max-width:none;min-width:0}
+  html body #modal.concept-full.concept-playing .concept-top .science-focus-rail:not(#_){opacity:0;pointer-events:none}
+  html body dialog#modal.concept-full:not(.concept-playing)>.concept-video{top:var(--concept-top,70px);bottom:auto;height:calc(100% - var(--concept-top,70px) - min(var(--concept-bottom,130px),46%))}
+  html body #modal.concept-full .concept-dock:not(#_){bottom:max(8px,env(safe-area-inset-bottom))}
+}
+/* The close mark was white on its white button (the film dialog sets white text). */
+html body #modal.concept-full .concept-top .icon-button{color:#1f4a35}

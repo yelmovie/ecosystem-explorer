@@ -142,6 +142,10 @@ export function showConcept(id, next='') {
   UI.activityScreen.mountConceptRecall(modal,video,id,c,reduceVideo);
   modal.querySelector('.concept-top').append(...modal.querySelectorAll(':scope>.science-focus-rail'));
   modal.querySelector('.concept-dock').prepend(...modal.querySelectorAll(':scope>.concept-caption'));
+  // The bar above and the dock below stand clear of the film: their measured heights frame the picture while it is not playing (scene-stage.css).
+  const chrome=[modal.querySelector('.concept-top'),modal.querySelector('.concept-dock')];
+  const frameFilm=new ResizeObserver(()=>{modal.style.setProperty('--concept-top',chrome[0].offsetHeight+'px');modal.style.setProperty('--concept-bottom',chrome[1].offsetHeight+16+'px');});
+  chrome.forEach(el=>frameFilm.observe(el));modal.addEventListener('close',()=>{frameFilm.disconnect();modal.style.removeProperty('--concept-top');modal.style.removeProperty('--concept-bottom');},{once:true});
   // The DOM caption stays for screen readers but is hidden on screen once the film (with its own captions) plays.
   let awakeTimer;const ui=new AbortController();
   const playing=()=>modal.classList.toggle('concept-playing',!video.paused&&!video.ended);
