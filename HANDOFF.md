@@ -144,3 +144,9 @@
 - 소리는 줄마다 한 번만 저절로 나오고, 그다음은 버튼으로 듣는다. 새로 시작하면 다시 인사한다.
 - 도착 인사는 개념 정답 낱말을 말하지 않는다(`tests/residents-20261217.test.mjs`).
 
+
+## 엔딩 모아 전신 (2026-12-18, 과학34 공통 `_shared/REMAINING-FIX-20261217.md` 14번)
+
+- 엔딩 장면의 모아가 재킷에서 둥글게 잘린 상반신(`moa-human-portrait-v4`)으로 냇물 위에 떠 있었다. 시작 화면의 전신 그림 `moa-human-v4`로 바꿔 `river-protect.webp`의 넓적한 바위 위에 세우고, 참새는 그루터기 옆 풀밭으로 옮겼다. 새 그림은 만들지 않았다.
+- 위치는 `src/stage-layout.css`에서 배경 16:9 그림의 자리(바위 68%·71.5%)를 컨테이너 단위로 계산한다. 화면 비율이 달라 배경이 잘려도 발이 바위에 붙는다. `.ending-scene`의 높이를 `min-height`만으로 두면 `cqh`가 0이 되니 높이를 꼭 적는다.
+- 커밋 `9297b94`, Worker `ecosystem-explorer` 버전 `ef13f92f-ea32-4773-aba4-05a66d8e6f9c`. 운영 `src/app.js`·`src/stage-layout.css` 해시 일치. 검증: `npm test` 124개, `npm run check`, 1280×800·1024×768·915×412·1883×846·1920×1080·768×1024·412×915에서 모아가 장면 안에 있고 글과 겹치지 않음. `verify-responsive`는 돌리지 않았다.
