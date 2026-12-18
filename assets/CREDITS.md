@@ -213,3 +213,11 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 | `learning-v3/card-{stone,air,dragonfly}.webp` | p02 분류 카드 돌·공기·잠자리. 공기는 눈에 보이지 않아 도는 바람개비와 바람결로 그렸다 | GPT 이미지 1장씩(투명 배경), 여백을 걷고 256×256 webp | Codex 기본 이미지 도구(GPT 이미지). 사용자 소유 생성물. 원본·프롬프트 `_scratch/design-14-20261218/` |
 | `learning-v3/card-{sunflower,littercap}.webp` | p03 역할 카드 해바라기·낙엽버섯 | 위와 같음 | 위와 같음 |
 
+## 지도에 선 주민 (2026-12-18)
+
+장소를 마치면 그 장소의 주민이 지도의 건물 옆에 주인공과 같은 크기의 픽셀 그림으로 선다. 누를 때마다 새 대사 세 줄이 차례로 나온다.
+
+| 새 파일 | 쓰는 곳 | 만든 방법 | 출처 · 라이선스 |
+|---|---|---|---|
+| `web/resident-px-{bawu,songi,deuri,garam,hangyeol}.webp` | 탐험 지도의 주민 5명(`src/app-pages.js` `mapResidents`) | GPT 이미지 시트 1장(투명 배경)을 한 명씩 잘라 64×72 칸으로 줄임 | Codex 기본 이미지 도구(GPT 이미지). 사용자 소유 생성물. 원본·프롬프트 `_scratch/design-14-20261218/npc-sheet.png`, `npc-gen-sheet.sh` |
+| `audio/voices/resident-{1~5}-chat-{1~3}.mp3` | 지도 주민의 세 턴 대사 15줄 | ElevenLabs `eleven_v4`, 12-17 주민 목소리와 같은 5개 | ElevenLabs Creator 요금제(상업 이용 가능). 기록 `docs/VOICE-RESIDENTS-CHAT-20261218.json` |

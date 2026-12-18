@@ -177,3 +177,32 @@ body:has(dialog[open], .rc-layer) .map-screen .map-companion { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .rc-book .rc-album-panel, .rc-book :is(.rc-album-item, .rc-locked) { animation: none !important; } }
 .reduced-motion .rc-book .rc-album-panel, .reduced-motion .rc-book :is(.rc-album-item, .rc-locked) { animation: none; }
+
+/* 2026-12-18 · residents on the map: once a place is done its resident stands by the building as a pixel sprite the size of
+   the explorer (app-pages.js mapResidents). A press says the next of three lines in the map bubble. */
+.map-screen .map-resident {
+  position: absolute; z-index: 2; height: 13.95%; aspect-ratio: 64 / 72; width: auto; min-width: 0; min-height: 0; padding: 0; margin: 0;
+  transform: translate(-50%, -96%); border: 0; border-radius: 12px; background: none; box-shadow: none; cursor: pointer; overflow: visible;
+}
+.map-screen .map-resident img {
+  display: block; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none;
+  filter: drop-shadow(1px 0 #fff4d2) drop-shadow(-1px 0 #fff4d2) drop-shadow(0 1px #fff4d2) drop-shadow(0 -1px #fff4d2) drop-shadow(0 3px 2px #17291888);
+  animation: resident-idle 1.8s steps(1) infinite;
+}
+/* One sprite pixel down and back: a two-frame breath. */
+@keyframes resident-idle { 50% { translate: 0 1.39%; } }
+.map-screen .map-resident:nth-of-type(odd) img { animation-delay: -.9s; }
+/* The same 「…」 the cat carries: this one can be talked to. */
+.map-screen .map-resident::after {
+  content: "…"; position: absolute; left: 50%; top: -6%; translate: -50% 0; display: grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px 6px;
+  border: 2px solid #fff; border-radius: 999px; background: #fffdf4; color: #1f3a2c; font-size: 18px; font-weight: 900; line-height: 1; box-shadow: 0 2px 0 #14261a44; pointer-events: none;
+}
+.map-screen .map-resident.is-talking::after { display: none; }
+@media (max-height: 520px) { .map-screen .map-resident::after { min-width: 24px; height: 18px; padding: 0 5px 5px; font-size: 14px; } }
+.map-screen .map-resident:focus-visible { outline: 4px solid #165fba; outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .map-screen .map-resident:hover img { translate: 0 -3%; animation: none; } }
+.map-screen .map-resident:active img { translate: 0 3%; animation: none; }
+body[data-speaker="resident"] .map-screen .map-resident.is-talking img { animation: speaker-bob .38s ease-in-out infinite; }
+.map-screen .resident-bubble .resident-more { margin: 8px 8px 0 0; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .map-screen .map-resident img { animation: none !important; } }
+:is(html.reduced-motion, html.reduce-motion) .map-screen .map-resident img { animation: none !important; }

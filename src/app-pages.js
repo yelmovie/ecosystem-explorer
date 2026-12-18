@@ -1,6 +1,6 @@
 // Moved from app.js on 2026-12-05 (E2: file size). The code is the same; app.js variables are read and set through UI.
 import { UI } from './app.js';
-import { openModal } from './app-modals.js';
+import { closeMapBubble, openModal } from './app-modals.js';
 import { CREDIT, accessible, activities, app, btn, chapterDone, chapters, esc, evidenceCount, icon, modal, mountNarrationControl, narration, organisms, predictions, roles, strategies } from './app.js';
 import { residents } from './residents.js';
 export function header() {
@@ -58,15 +58,38 @@ function speakResident(host,i,kind) {
   return mountNarrationControl(host,id,narration,{autoplay});
 }
 // The first visit to a place goes through its resident; a half-done place is entered directly.
-export const forgetResidents = () => said.clear();
+export const forgetResidents = () => { said.clear(); turns.fill(-1); };
 export const meetsResident = i => !said.has(`resident-${i+1}-arrive`) && !activities.slice(i*2,i*2+2).some(a=>UI.state.completed.includes(a.id));
 // Back on the map after finishing a place: its resident says thanks in a bubble that leaves the map usable.
-export function thankFromResident(i) {
-  const page=app.querySelector('.map-screen'), r=residents[i];
-  if(!page||modal.open||page.querySelector('.map-doto-bubble'))return;
+function residentBubble(page,i,text,more='') {
+  const r=residents[i];
   page.insertAdjacentHTML('beforeend',`<section class="hint-bubble map-doto-bubble resident-bubble" id="map-doto-bubble" role="region" aria-label="${r.name}의 말"><img class="hint-bubble-doto" src="./assets/web/resident-${r.art}.webp" alt="">\
-<div class="hint-bubble-copy"><div class="hint-heading"><h2>${r.name}</h2>${btn(icon('close'),'map-hint-close','','icon-button',`aria-label="${r.name}의 말 닫기"`)}</div><p>${r.thanks}</p></div></section>`);
-  UI.mapVoiceCleanup=speakResident(page.querySelector('.resident-bubble .hint-bubble-copy'),i,'thanks');
+<div class="hint-bubble-copy"><div class="hint-heading"><h2>${r.name}</h2>${btn(icon('close'),'map-hint-close','','icon-button',`aria-label="${r.name}의 말 닫기"`)}</div><p>${text}</p>${more}</div></section>`);
+  // Only the resident who is speaking nods on the map (screens.css reads body[data-speaker]).
+  page.querySelectorAll('.map-resident').forEach(b=>b.classList.toggle('is-talking',Number(b.dataset.value)===i));
+  return page.querySelector('.resident-bubble .hint-bubble-copy');
+}
+export function thankFromResident(i) {
+  const page=app.querySelector('.map-screen');
+  if(!page||modal.open||page.querySelector('.map-doto-bubble'))return;
+  UI.mapVoiceCleanup=speakResident(residentBubble(page,i,residents[i].thanks),i,'thanks');
+}
+// 2026-12-18: once a place is done its resident stands by the building as a pixel sprite. Feet at these art pixels of
+// ecology-map-v3.webp (1672×941), clear of the place medal and its ribbon, the villain's spot, the walkways and the returning animals.
+const RESIDENT_SPOTS=[[208,604],[514,254],[1350,338],[1468,616],[1005,800]];
+export const mapResidents = () => residents.map((r,i)=>chapterDone(UI.state,i)?btn(`<img src="./assets/web/resident-px-${r.art}.webp" alt="" width="64" height="72" draggable="false">`,'resident-chat',i,'map-resident',
+  `data-map-resident style="left:${(RESIDENT_SPOTS[i][0]/1672*100).toFixed(2)}%;top:${(RESIDENT_SPOTS[i][1]/941*100).toFixed(2)}%" aria-label="${r.name}에게 말 걸기"`):'').join('');
+// Each press (the sprite, or 「다음 이야기」 in the bubble) says the next of three lines, then starts over. The turn is not saved.
+const turns=residents.map(()=>-1);
+export function talkWithResident(i) {
+  const page=app.querySelector('.map-screen'), r=residents[i];
+  if(!page||!r||modal.open||document.querySelector('.rc-layer')||!chapterDone(UI.state,i))return;
+  closeMapBubble(false);
+  const k=turns[i]=(turns[i]+1)%r.chat.length;
+  const copy=residentBubble(page,i,r.chat[k],k<r.chat.length-1?btn(`다음 이야기 ${icon('next')}`,'resident-chat',i,'button secondary resident-more'):'');
+  // The learner asked for this line, so it is spoken every time the voice switch is on.
+  UI.mapVoiceCleanup=mountNarrationControl(copy,`resident-${i+1}-chat-${k+1}`,narration,{autoplay:UI.state.voice});
+  (copy.querySelector('.resident-more')||copy.querySelector('button'))?.focus({preventScroll:true});
 }
 export function mapPage() {
   const done=chapters.filter((_,i)=>chapterDone(UI.state,i)).length, next=nextChapter();
@@ -79,7 +102,7 @@ export function mapPage() {
     </div>
   </div>`;
   return `<main id="main" class="map-page map-screen"><h1 class="sr-only">탐험 지도</h1>${nextControl}<div class="map-viewport" role="region" aria-label="탐험 지도. 둥근 장소 점을 누르면 그곳까지 걸어가. 방향키·W A S D로도 걸을 수 있어. 끌어서 지도를 움직일 수 있어.">\
-<div class="map-world"><canvas id="map-canvas" aria-hidden="true"></canvas>${webNodes(next)}<canvas class="map-actor map-moa" width="64" height="72" aria-hidden="true"></canvas>\
+<div class="map-world"><canvas id="map-canvas" aria-hidden="true"></canvas>${webNodes(next)}${mapResidents()}<canvas class="map-actor map-moa" width="64" height="72" aria-hidden="true"></canvas>\
 <canvas class="map-actor map-doto" width="64" height="72" aria-hidden="true"></canvas>${btn('<span aria-hidden="true">…</span>','map-hint','','map-companion',
   'aria-label="도토에게 다음 탐험 묻기" aria-expanded="false" aria-controls="map-doto-bubble"')}</div></div></main>`;
 }

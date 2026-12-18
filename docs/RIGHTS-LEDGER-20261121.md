@@ -209,3 +209,9 @@
 |---|---|---|---|---|---|
 | **IMG-20** `learning-v3/card-{stone,air,dragonfly,sunflower,littercap}.webp` 5장(256×256 webp, 9~27KB) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림은 같은 카드 묶음(IMG-03)의 `asset-bank/learning-v2/{soil,sun,sparrow,plants,mushroom}-alpha.png` 한 장씩(화풍만) | 2026-12-18. 12-16 커밋 `7cb72bb`가 이름만 넣고 파일을 빠뜨린 카드. 투명 PNG 1장씩 만들어 여백을 걷고 256×256 webp로 저장. 글자 없음. `card-clover`는 앱이 쓰지 않아 만들지 않았다 | 다른 GPT 이미지 줄과 같음 | 원본·프롬프트 `_scratch/design-14-20261218/`(`prompts.tsv`, `gen.sh`). 원본 sha256 앞 16자: stone 2c45fc3f0a09ade0 · air fd23e5709c041ec8 · dragonfly 2f4f5a177237bb4f · sunflower 373b3397de666cbf · littercap c38012e2477b64de | 확인됨 |
 
+## 2026-12-18 지도에 선 주민(픽셀 그림 5장·음성 15줄)
+
+| 번호 · 파일 | 만든 도구 | 날짜 · 과정 | 이용 조건 | 근거 | 상태 |
+|---|---|---|---|---|---|
+| **IMG-21** `assets/web/resident-px-{bawu,songi,deuri,garam,hangyeol}.webp` 5장(64×72 무손실 webp, 약 3KB) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림은 이 앱의 주인공 걷기 그림(IMG-05 계열 `moa-walk-v4`의 정면 한 칸)과 주민 초상 5명(IMG-16) | 2026-12-18. 5명이 한 줄로 선 투명 시트 1장을 한 명씩 잘라 10분의 1로 줄여(점 추출) 주인공과 같은 64×72 칸에 발을 맞춰 넣었다. 실존 인물 아님, 글자 없음 | 다른 GPT 이미지 줄과 같음 | 원본 `_scratch/design-14-20261218/npc-sheet.png`(sha256 앞 16자 `682b72abf7fdc550`), 프롬프트 `npc-gen-sheet.sh` | 확인됨 |
+| **VOX-09** `assets/audio/voices/resident-{1~5}-chat-{1~3}.mp3` 15줄 | ElevenLabs `eleven_v4`. VOX-08과 같은 목소리 5개. 실제 인물 복제 아님 | 2026-12-18. 줄별 requestId·받아쓰기·SHA-256 기록. 867자 | VOX-01과 같음(Creator 요금제) | `docs/VOICE-RESIDENTS-CHAT-20261218.json` | 확인됨(사람이 귀로 듣지는 않음) |

@@ -787,5 +787,5 @@ export const voiceLines = [
     "src": "./assets/audio/voices/story-finale-4.mp3"
   },
   // Residents: the words live in residents.js, so the bubble and the voice can never differ.
-  ...residents.flatMap((r, i) => ['arrive', 'thanks'].map(kind => ({ id: `resident-${i + 1}-${kind}`, speaker: r.name, text: r[kind], src: `./assets/audio/voices/resident-${i + 1}-${kind}.mp3` })))
+  ...residents.flatMap((r, i) => [['arrive', r.arrive], ['thanks', r.thanks], ...r.chat.map((text, k) => [`chat-${k + 1}`, text])].map(([kind, text]) => ({ id: `resident-${i + 1}-${kind}`, speaker: r.name, text, src: `./assets/audio/voices/resident-${i + 1}-${kind}.mp3` })))
 ];

@@ -2,7 +2,7 @@
 import { UI } from './app.js';
 import { roleCards } from './data.js';
 import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
-import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport } from './app-pages.js';
+import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport, talkWithResident } from './app-pages.js';
 import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, levelNames, loadScreen,
  loadStyle, markNextTargets, misses, modal, mountNarrationControl, narration, needRight, noteDone, noteHint, noteMiss, notice, nudge, observations, openExtra, organisms, pendingRestoration,
  playSound, practiceActions, recordStore, render, replaying, resting, restoreState, roleTransfer, roles, save, saveCertificatePng, scheduleExperiment, seawaterFeedback, sound, specimens,
@@ -226,6 +226,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(action==='map-hint-close'){closeMapBubble();return;}
+  if(action==='resident-chat'){if(UI.route==='map')talkWithResident(Number(value));return;}
   if(action==='hint'||action==='hint-more'||action==='hint-close'){
     if(action==='hint-close'){closeHint();return;}
     if(action==='hint'&&UI.hintOpen&&app.querySelector('.hint-bubble')){closeHint();return;}
