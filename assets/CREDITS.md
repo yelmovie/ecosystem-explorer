@@ -203,3 +203,13 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 |---|---|---|---|
 | `map-web/{seed,bloom-0,bloom-1,bloom-2,bird-up,bird-down,dust,leaf-arrow,quest-star}.webp` (9장) | 지도 길 위 씨앗과 꽃, 길 안내 잎, 돌아온 참새, 발밑 먼지, 띠의 별 | GPT 이미지 1장(3×3 시트)을 칸별로 잘라 webp로 저장 | Codex 기본 이미지 도구(GPT 이미지), 2026-12-16 생성. 원본·프롬프트 `_scratch/design-14-20261216/` (`docs/RIGHTS-LEDGER-20261121.md` IMG-19) |
 | `map-web/quest-scroll.webp` | 지도 위쪽 진행 띠 바탕 | GPT 이미지 1장을 여백만 걷어 900×134 webp로 저장 | 위와 같음 |
+
+## 빠진 카드 그림 (2026-12-18)
+
+12-16에 늘린 분류·역할 카드(`src/data.js`)의 그림 5장. 같은 카드 묶음(`learning-v2`)의 화풍에 맞췄고 글자는 넣지 않았다.
+
+| 새 파일 | 쓰는 곳 | 만든 방법 | 출처 · 라이선스 |
+|---|---|---|---|
+| `learning-v3/card-{stone,air,dragonfly}.webp` | p02 분류 카드 돌·공기·잠자리. 공기는 눈에 보이지 않아 도는 바람개비와 바람결로 그렸다 | GPT 이미지 1장씩(투명 배경), 여백을 걷고 256×256 webp | Codex 기본 이미지 도구(GPT 이미지). 사용자 소유 생성물. 원본·프롬프트 `_scratch/design-14-20261218/` |
+| `learning-v3/card-{sunflower,littercap}.webp` | p03 역할 카드 해바라기·낙엽버섯 | 위와 같음 | 위와 같음 |
+
