@@ -268,3 +268,20 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .connection-how:no
 .nr-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.nr-actions .button{min-height:52px}
 .reduced-motion .nr-runner i,.reduced-motion .nr-runner.won{animation:none}
 @media (max-height:500px){.nr-course{max-height:52vh}.nr-say{min-height:1.4em;font-size:.95em}.nr-lane{height:64px;width:80px}.nr-controls{grid-template-columns:80px 1fr 80px}}
+/* 2026-12-22 round 2 loop 2: sort and cause runs share the run screen. */
+.sort-run-call{display:flex;align-items:center;gap:14px;justify-content:space-between;margin:0 0 10px;padding:10px 14px;border-radius:16px;background:#fffbea;box-shadow:0 2px 8px #0002}
+.sort-run-call p{margin:0}.cause-banner .nr-start{margin-top:8px;min-height:52px}
+.nr-gate{background:#e9f6e4;box-shadow:0 6px 0 #4f8a3c,0 8px 14px #0004}.nr-gate.nonliving{background:#eef1f5;box-shadow:0 6px 0 #6d7e91,0 8px 14px #0004}
+.nr-gate-sign{display:grid;place-items:center;aspect-ratio:1;width:70%;font-size:clamp(18px,2.6vw,28px);font-weight:900;color:#2e4a2a}
+.nr-gate.nonliving .nr-gate-sign{color:#3d4a5a}.nr-gate small{display:none}
+.nr-card small{white-space:normal;text-align:center;line-height:1.2;font-size:clamp(11px,1.35vw,14px)}
+.nr-note{position:absolute;left:50%;top:6px;translate:-50% 0;z-index:3;margin:0;max-width:80%;padding:6px 12px;border-radius:12px;background:#fffdf3ee;font-weight:700;color:#3b2a12;font-size:clamp(13px,1.6vw,16px);text-align:center}
+.nr-tag{color:#b0562f}
+.nr-carry{position:absolute;left:50%;top:-38%;translate:-50% 0;width:70%;aspect-ratio:1;padding:3px;border-radius:12px;background:#fffdf3;box-shadow:0 3px 8px #0005}
+.nr-carry img{width:100%;height:100%;object-fit:contain}
+/* loop 2 fit: the clue sits above the path, gates and cards fit a phone held sideways (915×412). */
+.nr-panel{display:flex;flex-direction:column}.nr-course{flex:0 1 auto}
+.nr-note{position:static;translate:none;max-width:none;align-self:center;padding:4px 12px}
+.nr-start{white-space:nowrap}
+.nr-gate{width:min(15%,22vh)}.nr-gate-sign{font-size:clamp(14px,1.9vw,26px);white-space:nowrap}
+@media (max-height:500px){.nr-course{max-height:46vh}.nr-plat{width:min(13%,15vh)}.nr-gate{width:min(15%,18vh)}.nr-card small{font-size:10px;line-height:1.1}.nr-note{font-size:12px;padding:2px 10px}.nr-head{font-size:.9em}}

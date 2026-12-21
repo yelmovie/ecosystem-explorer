@@ -103,6 +103,7 @@ export function activityGuidance(id, d, context = {}) {
       ? options('눈으로 본 특징과 맞는 설명을 골라.','[data-action="observe-answer"]')
       : options('돋보기 표시를 누르거나 큰 돋보기를 옮겨 봐.','.hotspot:not(.found)');
     case 'p02': {
+      if (!Object.keys(d.groups).length) return action('분류 달리기로 달리며 나눠 봐. 카드를 끌어 넣어도 돼.','[data-action="p02-run"]');
       const selected = context.selectedSpecimen || specimens.find(item => !d.groups[item.id])?.id;
       if (selected) return options(`${specimens.find(item => item.id===selected).name} 카드를 어느 상자에 놓을까?`,'[data-action="specimen-place"]');
       if (!specimens.every(item => d.groups[item.id]===item.type)) return options('다시 살펴볼 카드를 골라 봐.','[data-action="specimen-pick"]');
@@ -134,6 +135,7 @@ export function activityGuidance(id, d, context = {}) {
     }
     case 'p07': {
       const next = ['action','change','impact'].find(key => d.picks[key]===undefined);
+      if (!Object.keys(d.picks).length) return action('단서를 읽고 원인 추적 달리기를 해 봐. 카드를 끌어도 돼.','[data-action="p07-run"]');
       return next
         ? options('단서에 맞는 카드를 골라.',`[data-action="cause-pick"][data-value^="${next}:"]`)
         : options('단서와 다시 비교해 볼 카드를 골라.','[data-action="cause-pick"]');

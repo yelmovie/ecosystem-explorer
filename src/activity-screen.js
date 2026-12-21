@@ -13,7 +13,7 @@ export { emphasizeConcept } from './concept-focus.js';
 export { timeReflection } from './experiences.js';
 export { mountInteractions } from './interactions.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
-export { mountNutrientRun } from './nutrient-run.js';
+export { mountNutrientRun, mountLaneRun, sortRun, causeRun } from './nutrient-run.js';
 export { playbackStep, playbackDelay } from './playback.js';
 export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb, reads, p06Unread } from './progress.js';
 export { playFeedback } from './feedback.js';
@@ -118,7 +118,9 @@ subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next
     const d=state.drafts.p02;
     if(!context.selectedSpecimen)context.selectedSpecimen=nextUnplaced(specimens,d.groups);
     const card=s=>btn(`<span>${specimenArt(s.id)}</span><b>${s.name}</b>`,'specimen-pick',s.id,`drag-card ${context.selectedSpecimen===s.id?'selected':''}`,`data-drag="classify" data-item="${s.id}" aria-pressed="${context.selectedSpecimen===s.id}" aria-label="${s.name} 카드 선택"`);
-    return `<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
+    const runLeft=specimens.some(s=>!d.groups[s.id])||!d.transfer;
+    return `${runLeft?`<div class="run-call sort-run-call"><p>찾은 것을 들고 달리며 <b>생물 문</b>과 <b>비생물 문</b>으로 나눠 봐. 카드를 끌어 넣어도 돼.</p>\
+<button type="button" class="button primary nr-start" data-action="p02-run">▶ 분류 달리기</button></div>`:''}<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
     '생물이 살아갈 환경이야.']].map(([id,name,desc])=>`<section class="sort-zone" data-drop="classify" data-group="${id}" aria-label="${name} 조사 상자">${btn(`<b>${name}</b><span>${desc}</span>`,'specimen-place',id,'zone-label',
     `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>\
 ${specimens.every(s=>d.groups[s.id]===s.type)?`<div class="transfer"><span class="transfer-drag" data-drag="classify" data-item="seawater" title="위 상자로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/seawater.webp" alt="바닷가에서 유리병에 담은 바닷물" width="640" height="640" \

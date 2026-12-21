@@ -307,9 +307,20 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
       if(value&&!d.tested.includes(value)&&!d.predict[value]&&!UI.simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
         toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
       d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
+    // 2026-12-22 arcade runs for [4과14-01] and [4과14-03]. Each landed step writes the same draft fields the drag boards
+    // write (groups/transfer, picks/solved), so saves and records keep their shape and the boards stay usable.
+    case'p02-run':{if(UI.route!=='p02'||document.querySelector('.nutrient-run-layer'))return;const {sortRun,mountLaneRun}=UI.activityScreen,spec=sortRun(d.groups,d.transfer);if(!spec.courses.length)return;
+      mountLaneRun(spec,{reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
+        onStep:(i,c)=>{const s=specimens.find(x=>x.id===c.item);if(s)d.groups[s.id]=s.type;else d.transfer='nonliving';delete misses['p02:sea'];save();},
+        onDone:()=>{narration.stop?.();autoRecord();save();render();}});
+      return;}
+    case'p07-run':{if(UI.route!=='p07'||d.solved.includes(String(d.row))||document.querySelector('.nutrient-run-layer'))return;const {causeRun,mountLaneRun}=UI.activityScreen,row=d.row;
+      mountLaneRun(causeRun(row),{reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
+        onDone:r=>{narration.stop?.();if(r[0]&&d.row===row){d.picks={action:0,change:0,impact:0};d.recheck=[];checkCause(d);}autoRecord();save();render();}});
+      return;}
     case'p06-run':{if(!UI.activityScreen.p06Unread(d)||value!==d.removed||document.querySelector('.nutrient-run-layer'))return;
       const target=d.removed;
-      UI.activityScreen.mountNutrientRun({removed:target,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:key=>{if(UI.state.voice)narration.play(`run-p06-${key}`);},
+      UI.activityScreen.mountNutrientRun({removed:target,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
         onDone:r=>{narration.stop?.();if(r.B&&!r.A&&UI.state.drafts.p06.removed===target){UI.activityScreen.reads.add('p06:'+target);delete misses['p06:read'];playSound('discover');save();render();}}});
       return;}
     case'compare-read':{const[target,pick]=value.split(':');if(target!==d.removed)return;

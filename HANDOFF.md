@@ -168,3 +168,10 @@
 - 검증: `npm run check`, `npm test` 126개, `npm run build`, 고친 빌드를 1024×768·1180×820·1280×800·915×412에서 같은 터치 플레이와 버튼 겹침 검사. `scripts/verify-responsive.cjs`는 운영·로컬 모두 첫 활동의 예상 카드에서 `.work-area`를 기다리다 멈춘다(이번 변경 전부터, 고치지 않음).
 - 남은 계획(하지 않음): p09 첫 작전 결과가 세 줄 모두 「개선 중」이라 「서식처」 막대가 짧아도 정답이 「없어」인 점(읽기 기준이 글자라 막대와 어긋나 보임), 지도 도착 직후 악당 말풍선·주민 대화·꽃 알림이 한꺼번에 뜨는 점, 활동 대부분이 고르기형이라 반복감, 실기 태블릿·사파리 확인.
 - 운영 반영: 커밋 `5bdd6e0`을 main에 푸시하고 `deploy.sh 14 "14 environments" worker-cfg ecosystem-explorer`로 배포, Worker 버전 `feb43bb2-9271-43d4-afeb-418e63ead70a`. 운영 index·`src/app.js`·`activity-screen.js`·`experiences.js`·`learning.js`·`activity-polish.css` SHA-256이 빌드와 같고, 운영 주소를 1024×768 터치로 다시 끝까지 플레이해 오류 0, p08 버튼 겹침 없음을 확인했다.
+
+## 150점 2차 · 오락실 달리기 (2026-12-22, 과학34 공통 `_shared/TABLET-PLAY-150-ROUND2-20261222.md` 14번)
+- 기록·점수·스테이지 표: `docs/ROUND2-150-20261222.md`.
+- 달리기 세 곳(같은 틀 `src/nutrient-run.js`의 `mountLaneRun`): p02 분류 달리기([4과14-01]), p06 양분 달리기([4과14-02]), p07 원인 추적 달리기([4과14-03]). 판정은 판과 같은 데이터(specimens·chainEdges/foodEdges·causes)로 하고, 통과하면 끌기 판과 같은 저장 칸에 적는다. 끌기 판은 그대로 남겼다.
+- p04·p09 막대는 글자를 숨기고 직접 눌러 읽는다. p09 돌봄 기준선은 `careLine` 50(src/metrics.js), engine의 careNeeds도 50.
+- 새 음성은 모두 도토(ElevenLabs Aria `eleven_v4`), `docs/VOICE-FILL-20261118.json`에 기록. 받아쓰기 검사는 못 함(Whisper 없음, API 키 권한 없음).
+- 손으로 돌리는 `scripts/verify-experience.cjs`·`verify-playback.cjs`는 없어진 단계(experiment-answer, compare-read)를 아직 누른다. 완주 확인은 `.tmp/play-20261222/play.cjs`(커밋 안 함)로 했다.

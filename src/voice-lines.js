@@ -1,5 +1,5 @@
 import { residents } from './residents.js';
-import { runLines } from './nutrient-run.js';
+import { runLines, sortLines, causeLines } from './nutrient-run.js';
 export const voiceLines = [
   {
     "id": "welcome",
@@ -788,7 +788,7 @@ export const voiceLines = [
     "src": "./assets/audio/voices/story-finale-4.mp3"
   },
   // P06 nutrient run (2026-12-22): 도토, the same voice as the hints. Words live in nutrient-run.js.
-  ...Object.entries(runLines).map(([key, text]) => ({ id: `run-p06-${key}`, speaker: '도토', text, src: `./assets/audio/voices/el-run-p06-${key}.mp3` })),
+  ...[['p06', runLines], ['p02', sortLines], ['p07', causeLines]].flatMap(([p, lines]) => Object.entries(lines).map(([key, text]) => ({ id: `run-${p}-${key}`, speaker: '도토', text, src: `./assets/audio/voices/el-run-${p}-${key}.mp3` }))),
   // Residents: the words live in residents.js, so the bubble and the voice can never differ.
   ...residents.flatMap((r, i) => [['arrive', r.arrive], ['thanks', r.thanks], ...r.chat.map((text, k) => [`chat-${k + 1}`, text])].map(([kind, text]) => ({ id: `resident-${i + 1}-${kind}`, speaker: r.name, text, src: `./assets/audio/voices/resident-${i + 1}-${kind}.mp3` })))
 ];

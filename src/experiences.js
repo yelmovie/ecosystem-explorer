@@ -141,7 +141,8 @@ export function causeView(d,ui) {
   // in view, later ones stay closed. Once all three are filled (a wrong chain), every card comes back to swap any slot.
   const next=keys.find(k=>d.picks[k]===undefined);
   const tokens=keys.flatMap((key,i)=>c[key].map((t,j)=>({key,j,t,sort:(i*2+j*3)%7}))).filter(t=>!next||t.key===next).sort((a,b)=>a.sort-b.sort);
-  return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><h3>${c.title}</h3><p>${c.clue}</p></div></div><div class="cause-board">\
+  return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><h3>${c.title}</h3><p>${c.clue}</p>\
+<button type="button" class="button primary nr-start" data-action="p07-run">▶ 원인 추적 달리기</button></div></div><div class="cause-board">\
 <div class="cause-token-tray${next?' one-slot':''}">${tokens.map(({key,j,t})=>btn(`${causeArt(t)}<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
   `data-drag="cause" data-item="${key}:${j}" aria-pressed="${d.picks[key]===j}"`)).join('')}</div><div class="cause-drop-chain">${[['action','사람의 행동'],['change','환경 변화'],['impact','생물의 영향']].map(([key,label],
   i)=>`<section data-drop="cause" data-group="${key}">${d.picks[key]===undefined&&key!==next?`<div class="cause-slot locked"><small><span>${i+1}</span></small><b>${icon('lock')}</b>`
