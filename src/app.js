@@ -85,7 +85,7 @@ let feedbackEvent;
 let timeSweep=false,sweepFrame=0;
 let selectedSpecimen='', selectedRole='', hintLevel=0, hintOpen=false, designTab='elements', chainedSource='';
 let playback={running:false,speed:1,cursor:0,message:'',finished:false}, simulatedPlayback=false;
-let route = '', mapView, mapWeb, mapQuest, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
+let mapNote = '', route = '', mapView, mapWeb, mapQuest, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
 let mapScreen, mapAssets, activityScreen, activityView, interactions, failure;
 let screenRequest, extraRequest;
 const missionEntry = () => btn('생태 설계 미션', 'play-mission', '', 'play-mission-entry');
@@ -237,6 +237,8 @@ function render(focusHeading = false) {
   hintVoiceCleanup(); hintVoiceCleanup = () => {}; mapVoiceCleanup(); mapVoiceCleanup = () => {}; hintOpen = false;
   const active=document.activeElement;const focusAction=active?.dataset?.action,focusValue=active?.dataset?.value;
   mapView?.dispose();mapView=null;mapWeb?.dispose();mapWeb=null;mapQuest?.dispose();mapQuest=null;
+  // A map-only note (flowers) must not stay on top of the activity the explorer just walked into.
+  if(route!=='map'&&mapNote){if(notice.textContent===mapNote)notice.classList.remove('show');mapNote='';}
   document.documentElement.classList.toggle('reduced-motion',state.reduced);
   configureAudio(state);
   setMusic(route==='p10'&&['ending','certificate'].includes(state.drafts.p10.phase)?'final':'main');
@@ -269,7 +271,7 @@ function render(focusHeading = false) {
       sound:()=>{if(narration.state.status!=='playing'){configureAudio(state);playSound('connect');}}});
     // 2026-12-16: seeds, flowers, leaf arrows, banner and sparrows (decoration and play; not part of the record).
     mapQuest=mapScreen.mountQuest(main,{state,preview:!!studentState,next:nextChapter(),reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
-      sound:kind=>{if(narration.state.status!=='playing'){configureAudio(state);playSound(kind);}},say:text=>toast(text)});
+      sound:kind=>{if(narration.state.status!=='playing'){configureAudio(state);playSound(kind);}},say:text=>{toast(text);mapNote=notice.textContent;}});
     // After the unlock sound the place's resident says thanks, unless a dialog or a won card is on screen.
     if(restoredSites.length)setTimeout(()=>{if(route==='map'&&main.isConnected&&!document.querySelector('dialog[open],.rc-layer'))thankFromResident(restoredSites.at(-1));},1500);
     if(!studentState){pendingRestoration.clear();const now=openPlaces(state),fresh=now.some((open,i)=>open&&!heardOpen[i]);heardOpen=now;if(fresh)announceOpening();}

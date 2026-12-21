@@ -147,20 +147,26 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
   }
   function renderExperiment(){const { state } = context;return experimentView(state.drafts.p04,{btn,choice,icon,tag,metrics,completedFooter,done:state.completed.includes('p04')&&!replaying(state,'p04')});}
 
+  const upright={plants:[50,86],grasshopper:[22,61],caterpillar:[78,61],frog:[22,35],sparrow:[78,35],snake:[50,12]};
   function webGraph(edges, { active = organisms.map(o=>o.id), selected = '', removed = '', action = 'edge', small = false, graphId = 'web', tap = [], tapAction = '' }={}) {
     const { state } = context;
-    const pts=Object.fromEntries(organisms.map(o=>[o.id,o]));
     const reached=removed?reachable(edges,active,removed):new Set(active);
-    return `<div class="food-web ${small?'small-web':''}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" class="web-lines" aria-hidden="true"><defs>\
-<marker id="arrow-${graphId}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6Z" fill="#438d75"/></marker></defs>${edges.map(e=>{const[a,b]=e.split('>'),
+    // 2026-12-21: the two p06 panels are tall on a tablet, so they also get an upright web (food at the bottom, snake on top)
+    // that CSS shows in the shell layout; the wide one stays for short, wide panels. Nodes carry both places.
+    const lines=(pts,id,cls)=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="web-lines${cls}" aria-hidden="true"><defs>\
+<marker id="arrow-${id}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6Z" fill="#438d75"/></marker></defs>${edges.map(e=>{const[a,b]=e.split('>'),
     p=pts[a],q=pts[b];if(!p||!q||!active.includes(a)||!active.includes(b))return '';const off=a===removed||b===removed||!reached.has(a), dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
-    return `<line x1="${p.x+dx/len*7}" y1="${p.y+dy/len*7}" x2="${q.x-dx/len*8}" y2="${q.y-dy/len*8}" class="${off?'broken':'flow-line'}" marker-end="url(#arrow-${graphId})"/>${!off&&!state.reduced&&
+    return `<line x1="${p.x+dx/len*7}" y1="${p.y+dy/len*7}" x2="${q.x-dx/len*8}" y2="${q.y-dy/len*8}" class="${off?'broken':'flow-line'}" marker-end="url(#arrow-${id})"/>${!off&&!state.reduced&&
     !matchMedia('(prefers-reduced-motion: reduce)').matches?`<circle r="1" class="energy-dot"><animateMotion dur="2.8s" repeatCount="indefinite" path="M${p.x+dx/len*7},${p.y+dy/len*7} L${q.x-dx/len*8},${q.y-dy/len*8}"/>\
-</circle>`:''}`;}).join('')}</svg>${organisms.filter(o=>active.includes(o.id)).map(o=>action?btn(`<span>${specimenArt(o.id)}</span><b>${o.name}</b>`,action,o.id,
+</circle>`:''}`;}).join('')}</svg>`;
+    const wide=Object.fromEntries(organisms.map(o=>[o.id,o]));
+    const tall=Object.fromEntries(Object.entries(upright).map(([id,[x,y]])=>[id,{x,y}]));
+    const place=o=>small?`left:${o.x}%;top:${o.y}%;--tx:${tall[o.id].x}%;--ty:${tall[o.id].y}%`:`left:${o.x}%;top:${o.y}%`;
+    return `<div class="food-web ${small?'small-web':''}">${lines(wide,graphId,small?' wide':'')}${small?lines(tall,graphId+'-tall',' tall'):''}${organisms.filter(o=>active.includes(o.id)).map(o=>action?btn(`<span>${specimenArt(o.id)}</span><b>${o.name}</b>`,action,o.id,
     `web-node ${selected===o.id?'selected':''} ${removed===o.id?'removed':''}`,
-    `style="left:${o.x}%;top:${o.y}%" aria-pressed="${selected===o.id}" aria-label="${o.name} 연결"`):tap.includes(o.id)?btn(`<span>${specimenArt(o.id)}</span><b>${o.name}</b>`,tapAction,removed===o.id?'':o.id,
+    `style="${place(o)}" aria-pressed="${selected===o.id}" aria-label="${o.name} 연결"`):tap.includes(o.id)?btn(`<span>${specimenArt(o.id)}</span><b>${o.name}</b>`,tapAction,removed===o.id?'':o.id,
     `web-node static tappable ${removed===o.id?'removed':''}`,
-    `style="left:${o.x}%;top:${o.y}%" aria-pressed="${removed===o.id}" aria-label="${o.name} ${removed===o.id?'되돌리기':'빼기'}"`):`<div class="web-node static ${removed===o.id?'removed':removed?(reached.has(o.id)?'reachable':'disconnected'):''}" style="left:${o.x}%;top:${o.y}%">\
+    `style="${place(o)}" aria-pressed="${removed===o.id}" aria-label="${o.name} ${removed===o.id?'되돌리기':'빼기'}"`):`<div class="web-node static ${removed===o.id?'removed':removed?(reached.has(o.id)?'reachable':'disconnected'):''}" style="${place(o)}">\
 <span>${specimenArt(o.id)}</span><b>${o.name}</b></div>`).join('')}</div>`;
   }
   function renderWeb() {

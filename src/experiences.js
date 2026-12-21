@@ -21,7 +21,7 @@ export function experimentView(d, ui) {
   // 2026-12-11: the role tried before stays in one short line, so the two experiments can be compared.
   const short={producer:'동물의 먹이가 줄었어',consumer:'풀이 늘었어',decomposer:'낙엽이 쌓였어'};
   const earlier=roles.filter(r=>r.id!==role.id&&(d.log||[]).some(x=>String(x).startsWith(r.id+':'))).map(r=>`<p class="experiment-earlier"><small>앞 실험</small> ${tankNames[r.id]}을 뺐더니 ${short[r.id]}.</p>`).join('');
-  const answers=`<div class="choices" role="group" aria-label="모형에서 나타난 변화">${predictions.map(([id,t])=>choice(t,'experiment-answer',id,false)).join('')}</div>`;
+  const answers=`<p class="experiment-ask">모형에서 나타난 변화는?</p><div class="choices" role="group" aria-label="모형에서 나타난 변화">${predictions.map(([id,t])=>choice(t,'experiment-answer',id,false)).join('')}</div>`;
   const control=!d.ran?
     `<p class="experiment-ask"><b>${tankNames[role.id]}(${role.name})</b>이 사라지면 어떻게 될까?</p><div class="choices" role="group" aria-label="내 예상">${predictions.map(([id,t])=>choice(t,'prediction',id,d.prediction===id)).join('')}</div>`:
     d.step<2?
@@ -31,7 +31,7 @@ export function experimentView(d, ui) {
 <b class="${d.prediction===role.prediction?'match':'differ'}">${d.prediction===role.prediction?'예상과 같았어!':'예상과 달랐어. 그래서 직접 해 보고 확인하는 거야.'}</b></div>\
 ${role.id==='decomposer'?`<p class="experiment-explanation">${decomposerExplanation}</p>`:''}${earlier}${btn('다른 역할 실험','remove-role',roles[(roles.indexOf(role)+1)%3].id,rolesTried(d)<2&&!ui.done?'button primary':'text-button')}`:
     // 2026-12-11: the student reads the bars first (which moved most from the first line); the explanations come after.
-    !d.restored&&!reads.has('p04:'+role.id)?`<div class="choices" role="group" aria-label="처음과 가장 크게 달라진 막대">${experimentLabels.map((t,i)=>choice(t,'experiment-read',`${role.id}:${i}`,false)).join('')}</div>`:
+    !d.restored&&!reads.has('p04:'+role.id)?`<p class="experiment-ask">처음과 가장 크게 달라진 막대는?</p><div class="choices" role="group" aria-label="처음과 가장 크게 달라진 막대">${experimentLabels.map((t,i)=>choice(t,'experiment-read',`${role.id}:${i}`,false)).join('')}</div>`:
     `${d.restored?`<div class="experiment-evidence"><h3>되돌리기 전</h3>${metrics(role.metrics,experimentLabels)}</div>`:''}${answers}`;
   const being=r=>`${r.id==='consumer'?`<span class="tank-pair">${specimenArt('grasshopper')}${specimenArt('frog')}</span>`:specimenArt(r.id)}<small>${tankNames[r.id]}<i>${r.name}</i></small>`;
   const mood=r=>live&&r.id===d.removed?'removed':live&&d.removed==='producer'&&r.id==='consumer'?'hungry':live&&d.removed==='consumer'&&r.id==='producer'?'thriving':'';
@@ -99,7 +99,7 @@ export function finalView(d, ui, tab) {
   const tabs=[['elements','1 요소','sun'],['connections','2 먹이 길','web'],['policies','3 보전 대책','leaf']];
   const elementCard=e=>btn(`<span>${specimenArt(e.id)}</span><b>${e.name}</b>${d.elements.includes(e.id)?'<i>✓</i>':''}`,'element',e.id,`element ${d.elements.includes(e.id)?'selected':''}`,
   `data-drag="element" data-item="${e.id}" aria-pressed="${d.elements.includes(e.id)}" aria-label="${e.name} ${d.elements.includes(e.id)?'거두기':'배치'}"`);
-  const foodGuide=`<details class="compact-food-guide"><summary>먹이 수첩</summary><div>${organisms.map(o=>`<p><b>${specimenArt(o.id,'inline-art')} ${o.name}</b><span>${foodEvidence[o.id]}</span></p>`).join('')}</div></details>`;
+  const foodGuide=`<p class="connection-how">먹히는 생물을 누른 뒤 먹는 생물을 눌러 이어.</p><details class="compact-food-guide" open><summary>먹이 수첩</summary><div>${organisms.map(o=>`<p><b>${specimenArt(o.id,'inline-art')} ${o.name}</b><span>${foodEvidence[o.id]}</span></p>`).join('')}</div></details>`;
   const palette=tab==='elements'?
     `${savedWeb&&!foodEdges.every(edge=>d.edges.includes(edge))?`<div class="saved-web-import">${btn('내 먹이그물 가져오기','final-import','',
     'button secondary')}</div>`:''}<div class="element-grid organism-elements">${finalElements.slice(0,6).map(elementCard).join('')}</div><div class="element-grid environment-elements">${finalElements.slice(6).map(elementCard).join('')}</div>`:

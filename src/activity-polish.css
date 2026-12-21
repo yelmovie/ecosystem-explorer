@@ -217,3 +217,18 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"]
 html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .role-note>b:not(#_):not(#__){flex:none;padding:2px 12px;border-radius:999px;background:#ffe48f}
 html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"] .placed-roles:not(#_):not(#__){display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 }
+
+/* 2026-12-21 tablet play fixes (TABLET-PLAY-150). */
+/* p06: tall panels on a tablet use the upright web, so no two animals overlap. Wide, short panels keep the wide one. */
+html body #app .small-web .web-lines.tall{display:none}
+html body #app.activity-shell .stage-page .small-web .web-lines.wide:not(#_):not(#__){display:none}
+html body #app.activity-shell .stage-page .small-web .web-lines.tall:not(#_):not(#__){display:block}
+html body #app.activity-shell .stage-page .small-web .web-node:not(#_):not(#__){left:var(--tx)!important;top:var(--ty)!important}
+/* p08: three finishing buttons in the narrow right column wrapped onto each other; the main one gets its own row. */
+html body #app.activity-shell .stage-page .time-reflection .completion-actions:not(#_):not(#__){flex-wrap:wrap;justify-content:flex-end}
+html body #app.activity-shell .stage-page .time-reflection .completion-actions .button:not(#_):not(#__){flex:0 0 auto}
+html body #app.activity-shell .stage-page .time-reflection .completion-actions .button.primary:not(#_):not(#__){flex:1 1 100%}
+/* p09: the result card had no inner margin, so the bar names touched its edge. */
+html body #app.activity-shell .stage-page .strategy-evaluation:not(#_):not(#__){padding:20px 24px}
+/* p10: how to join two animals, above the food notebook that now stays open in the empty column. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .connection-how:not(#_):not(#__){margin:10px 0 4px;font-size:var(--support-size);line-height:1.4;word-break:keep-all}
