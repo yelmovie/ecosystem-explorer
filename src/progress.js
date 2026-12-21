@@ -10,7 +10,8 @@ export const plansTried = d => new Set((d.history || []).map(h => { try { return
 // removal is read again. Keys look like 'p06:frog'. Upgrade to a saved field only if the save format may change.
 export const reads = new Set();
 // P06 asks for the reading of the current removal, unless the reason is already chosen (a finished or reopened save).
-export const p06Unread = d => !!d.removed && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
+// 2026-12-22: only the first removal (메뚜기) is read; the second showed the same B-only result and repeated the question.
+export const p06Unread = d => d.removed === 'grasshopper' && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
 export function readyToRecord(id, d) {
   if (!d) return false;
   switch (id) {

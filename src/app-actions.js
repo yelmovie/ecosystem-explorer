@@ -292,14 +292,11 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'prediction':if(d.ran)return;d.prediction=value;d.ran=true;d.restored=false;d.step=0;d.answer='';UI.playback.running=true;UI.playback.cursor=0;playSound('experiment');break;
     case'experiment-skip':if(!d.ran||d.step>=2)return;d.step=2;break;
     case'experiment-restore':if(d.step===2&&!d.restored){d.restored=true;UI.playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;
-    case'experiment-read':{const[target,pick]=value.split(':');if(d.step<2||d.restored||target!==d.removed)return;
-      const moved=roles.find(r=>r.id===target).metrics.map(v=>Math.abs(v-65));
-      if(Number(pick)===moved.indexOf(Math.max(...moved))){UI.activityScreen.reads.add('p04:'+target);delete misses['p04:read'];playSound('discover');}else nudge('p04:read',UI.activityScreen.retryNotes.p04read());break;}
-    case'experiment-answer':{if(d.step<2)return;const right=value===roles.find(r=>r.id===d.removed).prediction;
-      // A wrong pick is not kept, so it never looks chosen.
-      if(!right){d.answer='';nudge(`p04:${d.removed}`,UI.activityScreen.retryNotes.p04(d.removed,value));break;}
-      d.answer=value;delete misses[`p04:${d.removed}`];
-      // A correct explanation puts the role back, so the model returns to its first state.
+    case'experiment-read':{const[target,pick]=value.split(':'),role=roles.find(r=>r.id===target);if(d.step<2||target!==d.removed||(d.restored&&d.answer===role.prediction))return;
+      const moved=role.metrics.map(v=>Math.abs(v-65));
+      if(Number(pick)!==moved.indexOf(Math.max(...moved))){nudge('p04:read',UI.activityScreen.retryNotes.p04read());break;}
+      // 2026-12-22: reading the bar is the observation; it records the result the model showed (the old explanation pick).
+      delete misses['p04:read'];playSound('discover');d.answer=role.prediction;
       if(!d.restored){d.restored=true;UI.playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;}
     case'edge':connect(d,value);break;
     case'undo-edge':d.edges.pop();d.selected='';UI.chainedSource='';break;
@@ -310,6 +307,11 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
       if(value&&!d.tested.includes(value)&&!d.predict[value]&&!UI.simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
         toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
       d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
+    case'p06-run':{if(!UI.activityScreen.p06Unread(d)||value!==d.removed||document.querySelector('.nutrient-run-layer'))return;
+      const target=d.removed;
+      UI.activityScreen.mountNutrientRun({removed:target,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:key=>{if(UI.state.voice)narration.play(`run-p06-${key}`);},
+        onDone:r=>{narration.stop?.();if(r.B&&!r.A&&UI.state.drafts.p06.removed===target){UI.activityScreen.reads.add('p06:'+target);delete misses['p06:read'];playSound('discover');save();render();}}});
+      return;}
     case'compare-read':{const[target,pick]=value.split(':');if(target!==d.removed)return;
       if(pick==='B'){UI.activityScreen.reads.add('p06:'+target);delete misses['p06:read'];playSound('discover');}else nudge('p06:read',UI.activityScreen.retryNotes.p06read());break;}
     case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',UI.activityScreen.retryNotes.p06(value));}break;

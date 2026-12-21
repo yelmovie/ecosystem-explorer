@@ -13,8 +13,9 @@ export { emphasizeConcept } from './concept-focus.js';
 export { timeReflection } from './experiences.js';
 export { mountInteractions } from './interactions.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
+export { mountNutrientRun } from './nutrient-run.js';
 export { playbackStep, playbackDelay } from './playback.js';
-export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb, reads } from './progress.js';
+export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb, reads, p06Unread } from './progress.js';
 export { playFeedback } from './feedback.js';
 export { specimenArt } from './visuals.js';
 

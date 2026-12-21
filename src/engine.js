@@ -128,9 +128,10 @@ export function recovery(ids) {
   for (const s of strategies.filter(s => ids.includes(s.id))) s.effect.forEach((v, i) => values[i] = Math.min(100, values[i] + v));
   return values;
 }
-// P09: the result bars a student has to read. A bar under 40 still says 「돌봄 필요」 (metrics.js).
+// P09: the result bars a student has to read. A bar under the care line (50, metrics.js careLine) still needs care.
+// 2026-12-22: was 40, so a plan without 서식처 보호 showed a short 서식처 bar (40) that the model called 「개선 중」.
 const careKeys = ['water', 'habitat', 'forest'];
-export function careNeeds(ids) { const values = recovery(ids); return careKeys.filter((_, i) => values[i] < 40); }
+export function careNeeds(ids) { const values = recovery(ids); return careKeys.filter((_, i) => values[i] < 50); }
 // The student's reading of the bars is right when it names a place that still needs care, or 'none' when no place does.
 export function needRight(d) { const needs = careNeeds(d.selected); return needs.length ? needs.includes(d.need) : d.need === 'none'; }
 export function reachable(edges, selected = organisms.map(o => o.id), removed = '') {

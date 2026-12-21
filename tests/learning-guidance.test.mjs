@@ -66,9 +66,9 @@ test('deep hints follow the available observation tool and keep both conclusions
   assert.doesNotMatch(activityHint('p01',drafts.p01,{},2),/버섯|정답/);
   assert.match(activityHint('p04',drafts.p04,{},2),/없앨 역할.*예상 보기/);
   Object.assign(drafts.p04,{ ran:true,step:2 });
-  assert.match(activityHint('p04',drafts.p04,{},2),/막대.*설명을 골라/);
+  assert.match(activityHint('p04',drafts.p04,{},2),/막대.*눌러/);
   drafts.p04.restored = true;
-  assert.match(activityHint('p04',drafts.p04,{},2),/막대.*비교/);
+  assert.match(activityHint('p04',drafts.p04,{},2),/세 막대.*처음 상태/);
   assert.doesNotMatch(activityHint('p04',drafts.p04,{},2),/분해자|낙엽/);
 });
 

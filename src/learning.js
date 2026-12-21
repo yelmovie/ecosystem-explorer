@@ -35,7 +35,7 @@ export const hints = {
   p01: ['풍경의 돋보기 네 곳을 눌러 특징을 관찰해.', '움직이는지만 보지 말고 자라는지 생각해 봐.', '돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 세 보기와 비교해.'],
   p02: ['선택된 카드를 읽고 생물·비생물 상자를 눌러. 끌어 놓아도 돼.', '카드가 스스로 자라고 살아가는지 생각해 봐.', '옮길 카드를 다시 눌러. 카드의 특징을 두 상자의 분류 기준과 비교해 봐.'],
   p03: ['선택된 관찰 카드를 읽고 맞는 역할을 눌러 줘. 끌어 놓아도 돼.', '카드의 문장에서 양분을 어디서 어떻게 얻는지 찾아봐.', '관찰 카드를 다시 눌러. 양분을 얻는 방법을 세 상자의 역할 설명과 비교해 봐.'],
-  p04: ['없앨 역할을 고른 뒤 예상을 누르면 실험이 시작돼.', '역할을 뺀 뒤 어떤 막대가 달라졌는지 살펴봐.', '짙은 세로선(처음 상태)과 지금 막대를 비교해. 달라진 항목을 보기에서 찾아봐.'],
+  p04: ['없앨 역할을 고른 뒤 예상을 누르면 실험이 시작돼.', '역할을 뺀 뒤 어떤 막대가 달라졌는지 살펴봐.', '짙은 세로선(처음 상태)과 지금 막대를 비교해. 가장 멀리 간 막대를 눌러 봐.'],
   p05: ['생물에서 다른 생물로 끌어 연결해. 눌러 연결하면 다음 출발점이 선택돼.', '먹히는 생물에서 먹는 생물 쪽으로 이어. 수첩에서 먹이를 확인해.', '먹이 수첩을 눌러 내가 이으려는 두 생물의 기록을 찾아봐. 그 관계와 화살표 방향을 비교해.'],
   p06: ['생물을 제거하고 A와 B에서 남은 선을 살펴봐.', '두 모형에서 같은 생물을 뺐을 때 어디까지 길이 이어지는지 봐.', '같은 제거 버튼을 눌러 놓고 A와 B에서 뱀까지 선을 따라가 봐. 끊긴 곳과 남은 곳을 비교해.'],
   p07: ['현장 단서를 읽고 맞는 카드를 눌러. 빈칸에 바로 놓여.', '단서에서 처음에 일어난 일과 그 뒤 달라진 것을 찾아봐.', '현장 단서와 빈칸 제목을 다시 읽어 봐. 고른 카드가 그 칸의 질문에 답하는지 비교해.'],
@@ -50,11 +50,11 @@ export function activityHint(id, d, context = {}, level = 0) {
   const hint = hints[id]?.[level];
   // A replay still needs the current experiment's clue, even after its first record.
   if (id === 'p04' && hint && level > 0) {
-    if (d.restored) return '역할을 되돌린 지금은 세 막대가 처음 상태와 같아. 되돌리기 전 관찰 기록과 비교해.';
+    if (d.restored && d.answer===roles.find(role => role.id===d.removed).prediction) return '세 막대가 처음 상태와 어떻게 달랐는지 기억하고, 다른 역할도 빼서 견줘 봐.';
     if (!d.ran) return '없앨 역할을 하나 눌러. 그 역할을 빼면 무엇이 달라질지 아래 예상 보기와 비교해.';
     if (d.step < 2) return '막대가 바뀌는 모습을 봐. 곧 마지막 모습이 나와.';
     if (level === 1) return '모형 그림에서 처음과 달라진 곳을 찾아봐. 짙은 세로선은 처음 상태야.';
-    return '짙은 세로선과 지금 막대를 비교해. 세 막대 가운데 무엇이 달라졌는지 보고 설명을 골라.';
+    return '세 막대 끝을 처음 상태 선(짙은 세로선)과 하나씩 견줘 봐. 가장 멀리 간 막대를 눌러.';
   }
   if (context.completed || !hint) return guidance.text || hint || '';
   if (level === 0) {
@@ -68,7 +68,7 @@ export function activityHint(id, d, context = {}, level = 0) {
   if (level === 2) {
     if (id === 'p01' && (!d.current || d.found.includes(d.current))) return '아직 살펴보지 않은 돋보기 표시를 눌러. 무엇이 보이는지 자세히 봐.';
     if (id === 'p02' && guidance.selector?.includes('transfer')) return seawaterFeedback.hint;
-    if (id === 'p09' && (context.strategyReflect ?? d.ran) && !needRight(d)) return '막대 오른쪽 글자를 읽어 봐. 「돌봄 필요」가 적힌 줄을 고르고, 그런 줄이 없으면 맨 아래 보기를 골라.';
+    if (id === 'p09' && (context.strategyReflect ?? d.ran) && !needRight(d)) return '막대 끝이 점선까지 갔는지 하나씩 봐. 못 미친 막대를 누르고, 없으면 아래 단추를 눌러.';
     if (id === 'p09' && !(context.strategyReflect ?? d.ran)) return d.selected.length
       ? '작전 실행을 눌러. 결과의 막대를 보고 다음에 다시 비교할 항목을 골라 봐.'
       : '대책 카드를 눌러. 카드마다 바꾸려는 것과 남은 자원을 비교해 봐.';
@@ -119,14 +119,13 @@ export function activityGuidance(id, d, context = {}) {
       if (d.restored && d.answer===roles.find(role => role.id===d.removed).prediction && rolesTried(d) < 2) return action('다른 역할도 빼 보고 무엇이 다르게 변하는지 견줘 봐.','[data-action="remove-role"]');
       if (!d.ran) return options(`${roles.find(role => role.id===d.removed).name}가 사라질 때를 예상해 봐.`,'[data-action="prediction"]');
       if (d.step<2) return action('모형 그림과 막대가 어떻게 달라지는지 지켜봐.','');
-      if (!d.restored && !reads.has('p04:'+d.removed)) return options('처음과 가장 크게 달라진 막대를 골라.','[data-action="experiment-read"]');
-      return options('모형에서 달라진 것과 맞는 설명을 골라.','[data-action="experiment-answer"]');
+      return options('가장 많이 달라진 막대를 눌러 봐.','[data-action="experiment-read"]');
     case 'p05': return d.selected
       ? options('이 생물을 먹는 쪽을 골라.',`.web-node:not([data-value="${d.selected}"])`)
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
     case 'p06': {
       const next = ['grasshopper','frog'].find(value => !d.tested.includes(value));
-      if (p06Unread(d)) return options('뱀까지 먹이 길이 남은 쪽을 골라.','[data-action="compare-read"]');
+      if (p06Unread(d)) return action('양분 달리기로 두 먹이 길을 직접 달려 봐.','[data-action="p06-run"]');
       // Predict first: one organism leaves, every other condition stays the same.
       if (next && !d.predict?.[next]) return options(`조건은 그대로, ${next==='grasshopper'?'메뚜기':'개구리'}만 빼면? 예상해 봐.`,'[data-action="compare-predict"]');
       return next
@@ -152,7 +151,7 @@ export function activityGuidance(id, d, context = {}) {
       if (showingResult && needRight(d) && careNeeds(d.selected).length) return action('「작전 바꾸기」로 대책을 바꿔 세 곳 모두 나아지게 해 봐.','[data-action="strategy-edit"]');
       if (showingResult) return needRight(d)
         ? options('이 작전으로 먼저 해결하려 한 문제를 골라.','[data-action="strategy-reason"]')
-        : options('결과 막대를 읽고 골라.','[data-action="strategy-need"]');
+        : options('점선에 못 미친 막대를 눌러 봐.','[data-action="strategy-need"]');
       return d.selected.length
         ? action('고른 대책을 시험해 봐.','[data-action="strategy-run"]')
         : options('동전을 쓸 대책을 골라.','[data-action="strategy"]');
@@ -212,9 +211,9 @@ export const retryNotes = {
   p07: (wrong, keys) => [`${wrong.length}칸이 달라. 왼쪽 단서 글과 칸을 하나씩 견줘 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
   p08: pick => [{ automatic: '모든 물가가 저절로 똑같이 회복될까? 두 물가의 「변화 후」를 견줘 봐.', clear: '대책 없이 지낸 물가의 「변화 후」를 다시 봐. 물 색이 어땠어?' }[pick] || '두 대책 카드를 다시 눌러 배수구 아래의 물을 견줘 봐.',
     '대책 없이 지낸 물가의 「변화 후」에서 물 색과 쓰레기는 어떻게 됐어?', '두 물가의 「변화 후」를 다시 쓸어 봐. 무엇이 달랐고, 그 차이는 어떤 행동에서 생겼을까?'],
-  p09: (ids, pick) => [pick === 'none' ? '세 줄 가운데 「돌봄 필요」가 적힌 줄이 정말 없어? 막대 오른쪽 말을 읽어 봐.' : `「${placeNames[pick]}」 줄 오른쪽에 적힌 말을 읽어 봐. 아직 돌봄이 필요하다고 적혀 있어?`,
-      '막대 오른쪽에 적힌 말을 읽어 봐. 「돌봄 필요」가 적힌 줄이 있어?',
-      '세 줄 오른쪽 말을 위에서부터 하나씩 소리 내어 읽어 봐. 아직 나아지지 않았다고 적힌 줄이 있어?'],
+  p09: (ids, pick) => [pick === 'none' ? '세 막대가 정말 모두 점선을 넘었어? 막대 끝을 점선과 하나씩 견줘 봐.' : `「${placeNames[pick]}」 막대 끝은 점선을 넘었어. 다른 막대를 봐.`,
+      '막대 끝과 점선 사이를 손가락으로 짚어 봐. 점선 왼쪽에서 멈춘 막대가 있어?',
+      '고른 대책 카드가 돌보는 곳을 떠올려 봐. 아무 대책도 돌보지 않은 곳의 막대는 어디까지 왔어?'],
 };
 // Said back after a right answer: the evidence the student just saw.
 export const proofNotes = {

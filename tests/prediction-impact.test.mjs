@@ -28,15 +28,15 @@ test('each first removal in P06 waits for a prediction under unchanged condition
   assert.ok(html.includes('내 예상') && !html.includes('data-action="compare-predict"'), 'the prediction stays visible until the trial');
   d.removed = 'grasshopper'; d.tested = ['grasshopper'];
   // 2026-12-11: the student reads which model kept a path before the next prediction is asked.
-  assert.match(nextCue('p06', d), /뱀까지 먹이 길이 남은 쪽/);
+  assert.match(nextCue('p06', d), /양분 달리기/);
   html = compareView(d, ui);
-  assert.ok(html.includes('data-action="compare-read" data-value="grasshopper:B"') && !html.includes('data-action="compare-predict"') && !html.includes('예상대로'), 'no verdict before the reading');
+  assert.ok(html.includes('data-action="p06-run" data-value="grasshopper"') && !html.includes('data-action="compare-predict"') && !html.includes('예상대로'), 'no verdict before the reading');
   reads.add('p06:grasshopper');
   assert.match(nextCue('p06', d), /개구리만.*예상/);
   assert.ok(compareView(d, ui).includes('data-value="frog:A"'));
   d.predict.frog = 'both'; d.tested.push('frog'); d.removed = 'frog';
-  assert.ok(!compareView(d, ui).includes('data-action="compare-answer"'), 'the reason waits for the second reading');
-  reads.add('p06:frog'); assert.ok(compareView(d, ui).includes('data-action="compare-answer"'));
+  // 2026-12-22: the second removal is not read again; the reason comes right after it.
+  assert.ok(compareView(d, ui).includes('data-action="compare-answer"'));
   d.answer = 'paths';
   assert.ok(!compareView(d, ui).includes('data-action="compare-predict"'));
   reads.clear();

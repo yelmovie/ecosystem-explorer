@@ -1,4 +1,5 @@
 import { residents } from './residents.js';
+import { runLines } from './nutrient-run.js';
 export const voiceLines = [
   {
     "id": "welcome",
@@ -501,7 +502,7 @@ export const voiceLines = [
   {
     "id": "hint-p04-3",
     "speaker": "도토",
-    "text": "짙은 세로선(처음 상태)과 지금 막대를 비교해. 달라진 항목을 보기에서 찾아봐.",
+    "text": "짙은 세로선(처음 상태)과 지금 막대를 비교해. 가장 멀리 간 막대를 눌러 봐.",
     "src": "./assets/audio/voices/el-hint-p04-3.mp3"
   },
   {
@@ -567,7 +568,7 @@ export const voiceLines = [
   {
     "id": "hint-p09-4",
     "speaker": "도토",
-    "text": "막대 오른쪽 글자를 읽어 봐. 「돌봄 필요」가 적힌 줄을 고르고, 그런 줄이 없으면 맨 아래 보기를 골라.",
+    "text": "막대 끝이 점선까지 갔는지 하나씩 봐. 못 미친 막대를 누르고, 없으면 아래 단추를 눌러.",
     "src": "./assets/audio/voices/el-hint-p09-4.mp3"
   },
   {
@@ -786,6 +787,8 @@ export const voiceLines = [
     "text": "해냈어! 너랑 함께한 탐험, 정말 즐거웠어. 고마워, 탐험가!",
     "src": "./assets/audio/voices/story-finale-4.mp3"
   },
+  // P06 nutrient run (2026-12-22): 도토, the same voice as the hints. Words live in nutrient-run.js.
+  ...Object.entries(runLines).map(([key, text]) => ({ id: `run-p06-${key}`, speaker: '도토', text, src: `./assets/audio/voices/el-run-p06-${key}.mp3` })),
   // Residents: the words live in residents.js, so the bubble and the voice can never differ.
   ...residents.flatMap((r, i) => [['arrive', r.arrive], ['thanks', r.thanks], ...r.chat.map((text, k) => [`chat-${k + 1}`, text])].map(([kind, text]) => ({ id: `resident-${i + 1}-${kind}`, speaker: r.name, text, src: `./assets/audio/voices/resident-${i + 1}-${kind}.mp3` })))
 ];

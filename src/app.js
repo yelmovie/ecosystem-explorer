@@ -71,6 +71,18 @@ const pendingRestoration = new Set();
 const openPlaces = s => chapters.map((_, i) => accessible(s, activities[i * 2].id));
 let heardOpen = openPlaces(state);
 // One opening cue (a soft opening, then small bells) once the map has settled and no dialog, card or voice is on; given up after 20 s.
+// 2026-12-22: on the map one voice at a time: the villain's line, then the resident's thanks, then the flower note.
+// Waits (up to 20 s) while a dialog, a won card, a villain line, a resident bubble or any voice is on screen.
+function whenMapQuiet(main, fn, wait = 0) {
+  const from = performance.now();
+  const attempt = () => {
+    if (route !== 'map' || !main.isConnected || performance.now() - from > 20000) return;
+    const busy = document.hidden || document.querySelector('dialog[open],.rc-layer,.map-doto-bubble,.map-encounter-clear:not([hidden])') || narration.state.status === 'playing';
+    if (busy) { setTimeout(attempt, 250); return; }
+    fn();
+  };
+  setTimeout(attempt, wait);
+}
 function announceOpening() {
   const from = performance.now();
   const attempt = () => {
@@ -271,9 +283,9 @@ function render(focusHeading = false) {
       sound:()=>{if(narration.state.status!=='playing'){configureAudio(state);playSound('connect');}}});
     // 2026-12-16: seeds, flowers, leaf arrows, banner and sparrows (decoration and play; not part of the record).
     mapQuest=mapScreen.mountQuest(main,{state,preview:!!studentState,next:nextChapter(),reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
-      sound:kind=>{if(narration.state.status!=='playing'){configureAudio(state);playSound(kind);}},say:text=>{toast(text);mapNote=notice.textContent;}});
+      sound:kind=>{if(narration.state.status!=='playing'){configureAudio(state);playSound(kind);}},say:text=>whenMapQuiet(main,()=>{toast(text);mapNote=notice.textContent;})});
     // After the unlock sound the place's resident says thanks, unless a dialog or a won card is on screen.
-    if(restoredSites.length)setTimeout(()=>{if(route==='map'&&main.isConnected&&!document.querySelector('dialog[open],.rc-layer'))thankFromResident(restoredSites.at(-1));},1500);
+    if(restoredSites.length)whenMapQuiet(main,()=>thankFromResident(restoredSites.at(-1)),1800);
     if(!studentState){pendingRestoration.clear();const now=openPlaces(state),fresh=now.some((open,i)=>open&&!heardOpen[i]);heardOpen=now;if(fresh)announceOpening();}
     if(studentState||chapters.some((_,i)=>chapterDone(state,i)))mapScreen.mountRepair(main,{state,save,sound:kind=>{configureAudio(state);playSound(kind);},kind:'clean',preview:!!studentState,available:chapters.map((c,
     i)=>({id:i,label:c.title||c.name||`${i+1}번 구역`})).filter(c=>studentState||chapterDone(state,c.id))});
