@@ -97,9 +97,11 @@ export function mountLaneRun(spec, { reduced = false, say = () => {}, sound = ()
   doc.body.append(layer);
   const $ = s => layer.querySelector(s), runner = $('.nr-runner'), course = $('.nr-course');
   const speed = spec.speed || 0.0105; // % of the path per ms: about 8 s from start to end on the food path
-  let i = 0, lane = 'top', x = 4, last = '', next = 1, bag = 0, state = 'ready', raf = 0, t0 = 0, y = LANES.mid, timer = 0;
+  let i = 0, lane = 'top', x = 4, last = '', next = 1, bag = 0, state = 'ready', raf = 0, t0 = 0, y = LANES.mid, timer = 0, voiceT = 0;
   const results = spec.courses.map(() => null), cur = () => spec.courses[i], n = () => cur().cols.length;
-  const tell = (key, name = '') => { $('.nr-say').innerHTML = (name ? `<b class="nr-tag">${name}</b> ` : '') + lines[key]; say(`${spec.prefix}-${key}`); };
+  // 2026-12-22: after a fall or the goal the cue rings first and the line follows 0.35 s later (it started 30 ms after the cue, on top of it).
+  const tell = (key, name = '', after = 0) => { $('.nr-say').innerHTML = (name ? `<b class="nr-tag">${name}</b> ` : '') + lines[key]; clearTimeout(voiceT);
+    const id = `${spec.prefix}-${key}`; if (after) voiceT = setTimeout(() => { if (layer.isConnected) say(id); }, after); else say(id); };
   const actions = list => { $('.nr-actions').innerHTML = list.map(([label, act, main]) => `<button type="button" class="button ${main ? 'primary' : 'secondary'}" data-nr="${act}">${label}</button>`).join(''); };
   function draw() {
     const c = cur(), cols = c.cols;
@@ -131,12 +133,12 @@ ${p.html}<small>${p.gone ? '× ' : ''}${p.name}</small></span>`).join('')).join(
   }
   function start(k = i) {
     i = k; x = 4; last = cur().start; next = 1; lane = lane || 'top'; y = LANES.mid; t0 = 0; state = 'running';
-    runner.classList.remove('fell', 'won'); runner.innerHTML = `<i></i>${cur().carry ? `<b class="nr-carry">${cur().carry}</b>` : ''}`; draw(); place(); actions([]); $('.nr-say').textContent = '';
+    clearTimeout(voiceT); runner.classList.remove('fell', 'won'); runner.innerHTML = `<i></i>${cur().carry ? `<b class="nr-carry">${cur().carry}</b>` : ''}`; draw(); place(); actions([]); $('.nr-say').textContent = '';
     sound('experiment'); raf = requestAnimationFrame(frame);
   }
   function fall(s) {
     state = 'stopped'; runner.classList.add('fell'); place(); sound('error');
-    tell(s.why, s.name);
+    tell(s.why, s.name, 350);
     if (!cur().failEnds) { actions([['다시 달리기', 'again', true]]); return; }
     results[i] = false;
     timer = setTimeout(() => { if (layer.isConnected) { tell(cur().failLine); actions([['다시 달리기', 'again'], [cur().next, 'next', true]]); } }, reduced ? 0 : 1400);
@@ -144,12 +146,12 @@ ${p.html}<small>${p.gone ? '× ' : ''}${p.name}</small></span>`).join('')).join(
   function finish() {
     state = 'stopped'; results[i] = true; runner.classList.add('won'); place(); sound('discover');
     onStep(i, cur());
-    if (i === spec.courses.length - 1) { bag = 0; tell('goal'); actions([['확인 끝', 'done', true]]); return; }
+    if (i === spec.courses.length - 1) { bag = 0; tell('goal', '', 350); actions([['확인 끝', 'done', true]]); return; }
     if (spec.auto) { timer = setTimeout(() => { if (layer.isConnected) start(i + 1); }, reduced ? 200 : 700); return; }
-    tell('goal'); actions([[cur().next || '다음 →', 'next', true]]);
+    tell('goal', '', 350); actions([[cur().next || '다음 →', 'next', true]]);
   }
   function setLane(v) { if (state === 'closed') return; lane = v; layer.querySelectorAll('.nr-lane').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lane === lane))); }
-  function close(done) { cancelAnimationFrame(raf); clearTimeout(timer); state = 'closed'; layer.remove(); doc.removeEventListener('keydown', key); removeEventListener('hashchange', away); if (done) onDone(results.slice()); }
+  function close(done) { cancelAnimationFrame(raf); clearTimeout(timer); clearTimeout(voiceT); state = 'closed'; layer.remove(); doc.removeEventListener('keydown', key); removeEventListener('hashchange', away); if (done) onDone(results.slice()); }
   // 2026-12-22: the tablet's Back button changes the page under the run, so the run leaves with it (it stayed on top of the map).
   const away = () => close(false);
   addEventListener('hashchange', away);

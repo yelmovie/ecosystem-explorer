@@ -14,9 +14,9 @@ test('restored experiment and strategy histories remain bounded and valid',()=>{
   const safe=restoreState(state);assert.deepEqual(safe.drafts.p06.tested,['frog','grasshopper']);assert.deepEqual(safe.drafts.p09.history,['["source","habitat"]']);assert.deepEqual(recovery(JSON.parse(safe.drafts.p09.history[0])),[60,70,30]);
 });
 test('learning cues follow current experiment conditions and ask for both removal trials',()=>{
-  const d=initialState().drafts;assert.match(nextCue('p04',d.p04),/예상/);d.p04.prediction='leaves';d.p04.ran=true;assert.match(nextCue('p04',d.p04),/막대/);d.p04.step=2;assert.match(nextCue('p04',d.p04),/막대를 눌러/);
+  const d=initialState().drafts;assert.match(nextCue('p04',d.p04),/예상/);d.p04.prediction='leaves';d.p04.ran=true;assert.match(nextCue('p04',d.p04),/막대/);d.p04.step=2;assert.match(nextCue('p04',d.p04),/결과 막대/);
   // 2026-12-22: only the first removal (메뚜기) is read on the two panels; the second goes straight on.
-  d.p06.removed='grasshopper';d.p06.tested=['grasshopper'];assert.match(nextCue('p06',d.p06),/양분 달리기/);reads.add('p06:grasshopper');assert.match(nextCue('p06',d.p06),/영향을 견줘/);d.p06.effects={frog:'direct',snake:'indirect'};assert.match(nextCue('p06',d.p06),/개구리만/);d.p06.removed='frog';d.p06.tested.push('frog');assert.match(nextCue('p06',d.p06),/까닭/);reads.clear();
+  d.p06.removed='grasshopper';d.p06.tested=['grasshopper'];assert.match(nextCue('p06',d.p06),/양분 달리기/);reads.add('p06:grasshopper');assert.match(nextCue('p06',d.p06),/개구리와 뱀/);d.p06.effects={frog:'direct',snake:'indirect'};assert.match(nextCue('p06',d.p06),/개구리만/);d.p06.removed='frog';d.p06.tested.push('frog');assert.match(nextCue('p06',d.p06),/까닭/);reads.clear();
 });
 test('every activity has its own concept and three progressively revealed hints',()=>{
   for(const[id,c]of Object.entries(concepts)){assert.equal(c.lines.length,3);assert.equal(hints[id].length,3);assert.ok(c.title&&c.nodes.length>=3);}assert.equal(Object.keys(concepts).length,10);

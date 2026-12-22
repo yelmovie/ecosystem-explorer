@@ -107,7 +107,8 @@ export function activityGuidance(id, d, context = {}) {
       ? options('눈으로 본 특징과 맞는 설명을 골라.','[data-action="observe-answer"]')
       : options('돋보기 표시를 누르거나 큰 돋보기를 옮겨 봐.','.hotspot:not(.found)');
     case 'p02': {
-      if (!Object.keys(d.groups).length) return action('분류 달리기로 달리며 나눠 봐. 카드를 끌어 넣어도 돼.','[data-action="p02-run"]');
+      // 12-22: the full how-to (run, or drag the cards) sits beside the button; the guide line only names the action.
+      if (!Object.keys(d.groups).length) return action('분류 달리기를 해 봐.','[data-action="p02-run"]');
       const selected = context.selectedSpecimen || specimens.find(item => !d.groups[item.id])?.id;
       if (selected) return options(`${specimens.find(item => item.id===selected).name} 카드를 어느 상자에 놓을까?`,'[data-action="specimen-place"]');
       if (!specimens.every(item => d.groups[item.id]===item.type)) return options('다시 살펴볼 카드를 골라 봐.','[data-action="specimen-pick"]');
@@ -124,14 +125,14 @@ export function activityGuidance(id, d, context = {}) {
       if (d.restored && d.answer===roles.find(role => role.id===d.removed).prediction && rolesTried(d) < 2) return action('다른 역할도 빼 보고 무엇이 다르게 변하는지 견줘 봐.','[data-action="remove-role"]');
       if (!d.ran) return options(`${roles.find(role => role.id===d.removed).name}가 사라질 때를 예상해 봐.`,'[data-action="prediction"]');
       if (d.step<2) return action('모형 그림과 막대가 어떻게 달라지는지 지켜봐.','');
-      return options('가장 많이 달라진 막대를 눌러 봐.','[data-action="experiment-read"]');
+      return options('결과 막대를 읽어 봐.','[data-action="experiment-read"]'); // how to read it sits beside the bars
     case 'p05': return d.selected
       ? options('이 생물을 먹는 쪽을 골라.',`.web-node:not([data-value="${d.selected}"])`)
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
     case 'p06': {
       const next = ['grasshopper','frog'].find(value => !d.tested.includes(value));
-      if (p06Unread(d)) return action('양분 달리기로 두 먹이 길을 직접 달려 봐.','[data-action="p06-run"]');
-      if (p06Effects(d)) return options('개구리와 뱀이 받는 영향을 견줘 봐.','[data-action="compare-effect"]');
+      if (p06Unread(d)) return action('양분 달리기를 해 봐.','[data-action="p06-run"]');
+      if (p06Effects(d)) return options('메뚜기가 줄면 개구리와 뱀은?','[data-action="compare-effect"]');
       // Predict first: one organism leaves, every other condition stays the same.
       if (next && !d.predict?.[next]) return options(`조건은 그대로, ${next==='grasshopper'?'메뚜기':'개구리'}만 빼면? 예상해 봐.`,'[data-action="compare-predict"]');
       return next
@@ -158,7 +159,7 @@ export function activityGuidance(id, d, context = {}) {
       if (showingResult && needRight(d) && careNeeds(d.selected).length) return action('「작전 바꾸기」로 대책을 바꿔 세 곳 모두 나아지게 해 봐.','[data-action="strategy-edit"]');
       if (showingResult) return needRight(d)
         ? options('이 작전으로 먼저 해결하려 한 문제를 골라.','[data-action="strategy-reason"]')
-        : options('점선에 못 미친 막대를 눌러 봐.','[data-action="strategy-need"]');
+        : options('결과 막대를 읽어 봐.','[data-action="strategy-need"]'); // the question itself sits above the bars
       return d.selected.length
         ? action('고른 대책을 시험해 봐.','[data-action="strategy-run"]')
         : options('동전을 쓸 대책을 골라.','[data-action="strategy"]');

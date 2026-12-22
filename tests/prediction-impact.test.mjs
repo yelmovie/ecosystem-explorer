@@ -33,7 +33,7 @@ test('each first removal in P06 waits for a prediction under unchanged condition
   assert.ok(html.includes('data-action="p06-run" data-value="grasshopper"') && !html.includes('data-action="compare-predict"') && !html.includes('예상대로'), 'no verdict before the reading');
   reads.add('p06:grasshopper');
   // 2026-12-22: with the run read, a direct effect (개구리) and an indirect one (뱀) are compared before the next removal.
-  assert.match(nextCue('p06', d), /영향을 견줘/);
+  assert.match(nextCue('p06', d), /개구리와 뱀/);
   html = compareView(d, ui);
   for (const v of ['frog:direct', 'frog:indirect', 'snake:direct', 'snake:indirect']) assert.ok(html.includes(`data-action="compare-effect" data-value="${v}"`), v);
   assert.ok(!html.includes('data-action="compare-predict"') && !html.includes('영향 비교'), 'one question at a time');
