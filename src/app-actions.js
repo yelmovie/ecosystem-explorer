@@ -1,5 +1,6 @@
 // Moved from app.js on 2026-12-05 (E2: file size). The code is the same; app.js variables are read and set through UI.
 import { UI } from './app.js';
+import { bounced } from './interactions.js';
 import { roleCards } from './data.js';
 import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
 import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport, talkWithResident } from './app-pages.js';
@@ -133,11 +134,17 @@ export function placeCause(d,item,group){
   d.picks[group]=Number(n);if(d.recheck)d.recheck=[];playSound('connect');return true;
 }
 // Listeners registered once by app.js, where they stood before the move.
+let lastTap={t:-1e9,x:0,y:0},bounce=null;
+export const isBounce=e=>e===bounce;
 export function installActions() {
+// Capture: this sees each click first, so the action buttons and the dialog's outside-tap close agree on a bounce.
+// Every tap restarts the wait, so a run of quick taps on one spot counts once.
+document.addEventListener('click',e=>{if(bounced(e,lastTap))bounce=e;if(e.detail)lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};},true);
 document.addEventListener('click',e=>{
   if(e.target.closest('summary')&&UI.playback.running){stopPlayback('일시정지');updatePlaybackControls();}
   if(UI.interactions?.isSuppressed()){e.preventDefault();return;}
   const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
+  if(isBounce(e))return;
   // A press while the choices rest still answers: the clue line pulses once (no sound, no progress).
   if(resting(el)&&!UI.simulatedPlayback){const cue=app.querySelector('.mission-guide .next-cue');if(cue){cue.classList.remove('rest-nudge');void cue.offsetWidth;cue.classList.add('rest-nudge');setTimeout(()=>cue.classList.remove('rest-nudge'),600);}return;}
   const action=el.dataset.action,value=el.dataset.value,d=UI.state.drafts[UI.route];
@@ -303,6 +310,11 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'compare-predict':{playSound('pick');const[target,guess]=value.split(':');if(!['grasshopper','frog'].includes(target)||d.tested.includes(target))return;d.predict[target]=guess;break;}
     case'cause-impact':if(d.solved.length<2)return;playSound('pick');d.impact=d.impact===value?'':value;break;
     case'compare-remove':if(d.removed===value)return;
+      // 2026-12-22: the first removal is run and its effects compared before anything else is taken out or put back
+      // (a second quick tap on the same organism put it back and skipped the run).
+      if(!UI.simulatedPlayback){const {p06Unread,p06Effects}=UI.activityScreen;
+        if(p06Unread(d)){toast('먼저 양분 달리기로 두 먹이 길을 달려 봐.',true);return;}
+        if(p06Effects(d)){toast('먼저 개구리와 뱀이 받는 영향을 견줘 봐.',true);return;}}
       // A first removal waits for the student's prediction (the teacher auto-play demonstrates without one).
       if(value&&!d.tested.includes(value)&&!d.predict[value]&&!UI.simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
         toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
@@ -325,6 +337,8 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
       return;}
     case'compare-read':{const[target,pick]=value.split(':');if(target!==d.removed)return;
       if(pick==='B'){UI.activityScreen.reads.add('p06:'+target);delete misses['p06:read'];playSound('discover');}else nudge('p06:read',UI.activityScreen.retryNotes.p06read());break;}
+    case'compare-effect':{const[who,pick]=value.split(':'),{p06Effects,effectAnswers,retryNotes}=UI.activityScreen;if(!p06Effects(d)||!Object.hasOwn(effectAnswers,who))return;
+      if(effectAnswers[who]===pick){(d.effects||={})[who]=pick;delete misses['p06:effect'];playSound('discover');}else nudge('p06:effect',retryNotes.p06effect(who));break;}
     case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',UI.activityScreen.retryNotes.p06(value));}break;
     case'time-policy':d.policy=value;d.position=0;recordTime(d);UI.timeSweep=true;playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;

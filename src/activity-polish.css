@@ -285,3 +285,30 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .connection-how:no
 .nr-start{white-space:nowrap}
 .nr-gate{width:min(15%,22vh)}.nr-gate-sign{font-size:clamp(14px,1.9vw,26px);white-space:nowrap}
 @media (max-height:500px){.nr-course{max-height:46vh}.nr-plat{width:min(13%,15vh)}.nr-gate{width:min(15%,18vh)}.nr-card small{font-size:10px;line-height:1.1}.nr-note{font-size:12px;padding:2px 10px}.nr-head{font-size:.9em}}
+
+/* 2026-12-22: P05 arrow example. It sits in the label row until the first arrow is drawn; where the row is too short it takes a second row whole. */
+html body #app .stage-page .workspace-label:has(.arrow-example):not(#_){flex-wrap:wrap;align-items:center;border-radius:22px;max-width:100%}
+html body #app .stage-page .arrow-example:not(#_){display:inline-flex;align-items:center;gap:6px;padding-left:10px;border-left:2px solid #d8cfa8;font-size:var(--support-size);line-height:1.35;white-space:nowrap}
+html body #app .stage-page .arrow-example>b:not(#_){padding:1px 9px;border-radius:999px;background:#17382d;color:#fff;font-size:14px}
+html body #app .stage-page .arrow-example .specimen-art:not(#_){width:44px;height:40px;object-fit:contain}
+html body #app .stage-page .arrow-example svg:not(#_){width:44px;height:14px;flex:none}
+/* Both ways to link (dragging, two taps) are named beside the undo button. */
+html body #app .stage-page .web-toolbar .link-ways:not(#_){padding:6px 12px;border-radius:12px;background:#fffdf4de;color:#2b2410;font-size:var(--support-size);line-height:1.3;word-break:keep-all}
+
+/* 2026-12-22: P06 direct and indirect effects, one row per organism. A compared row turns green and keeps its result. */
+html body #app .stage-page .effect-compare>p:not(#_),html body #app .stage-page .compare-reflection .run-call>p:not(#_){margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff7dc;color:#2b2410;line-height:1.4;word-break:keep-all}
+html body #app .stage-page .effect-compare>p small:not(#_){display:block;margin-top:2px;font-size:var(--support-size);color:#3d4a3f}
+html body #app .stage-page .effect-row:not(#_){margin-top:8px;padding:8px 10px;border-radius:14px;background:#fffdf4}
+html body #app .stage-page .effect-row.done:not(#_){background:#e6f1dc}
+html body #app .stage-page .effect-row>p:not(#_){display:flex;align-items:center;gap:8px;margin:0;font-size:var(--support-size);line-height:1.35;word-break:keep-all}
+html body #app .stage-page .effect-row .specimen-art:not(#_){width:44px;height:40px;object-fit:contain;flex:none}
+html body #app .stage-page .effect-row em:not(#_){font-style:normal;font-weight:800;color:#1f4a35;margin:0 6px 0 2px}
+html body #app .stage-page .effect-row .icon:not(#_){width:18px;height:18px;vertical-align:-3px;color:#1f4a35}
+html body #app .stage-page .effect-picks:not(#_){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+html body #app .stage-page .effect-picks .choice:not(#_){margin:0;width:100%;min-height:48px}
+/* One row left: the guide frame goes just outside the two buttons (inside, it only showed in the gap between them). */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .effect-picks.next-target.next-group:not(:focus-visible):not(#_){outline-offset:5px;border-radius:14px}
+/* 2026-12-22: upright tablets put the guide line on its own row, so a note keeps the whole row (it was squeezed to a third). */
+@media(max-width:900px){html body #app .stage-page .mission-guide.has-note:not(#_){max-width:none}}
+/* A note that takes two rows starts its second row after 모아's picture (the picture covered the first letter). */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .mission-guide.has-note .next-cue>span:not(#_){display:block;padding-left:2.25em;text-indent:-2.25em}

@@ -32,8 +32,18 @@ test('each first removal in P06 waits for a prediction under unchanged condition
   html = compareView(d, ui);
   assert.ok(html.includes('data-action="p06-run" data-value="grasshopper"') && !html.includes('data-action="compare-predict"') && !html.includes('예상대로'), 'no verdict before the reading');
   reads.add('p06:grasshopper');
+  // 2026-12-22: with the run read, a direct effect (개구리) and an indirect one (뱀) are compared before the next removal.
+  assert.match(nextCue('p06', d), /영향을 견줘/);
+  html = compareView(d, ui);
+  for (const v of ['frog:direct', 'frog:indirect', 'snake:direct', 'snake:indirect']) assert.ok(html.includes(`data-action="compare-effect" data-value="${v}"`), v);
+  assert.ok(!html.includes('data-action="compare-predict"') && !html.includes('영향 비교'), 'one question at a time');
+  d.effects.frog = 'direct';
+  html = compareView(d, ui);
+  assert.ok(!html.includes('data-value="frog:direct"') && html.includes('data-value="snake:indirect"'), 'a compared organism shows its result, the other still asks');
+  d.effects.snake = 'indirect';
   assert.match(nextCue('p06', d), /개구리만.*예상/);
-  assert.ok(compareView(d, ui).includes('data-value="frog:A"'));
+  html = compareView(d, ui);
+  assert.ok(html.includes('data-value="frog:A"') && html.includes('영향 비교') && !html.includes('data-action="compare-effect"'), 'the two effects stay side by side while the next step is asked');
   d.predict.frog = 'both'; d.tested.push('frog'); d.removed = 'frog';
   // 2026-12-22: the second removal is not read again; the reason comes right after it.
   assert.ok(compareView(d, ui).includes('data-action="compare-answer"'));
@@ -58,6 +68,11 @@ test('predictions and the +1 choice survive a reload and reject unknown values',
   assert.ok(!compareView(done, ui).includes('data-action="compare-read"') && compareView(done, ui).includes('data-action="compare-answer"'));
   assert.deepEqual(old.drafts.p06.predict, {}, 'a save from before predictions still opens');
   assert.equal(readyToRecord('p06', old.drafts.p06), true);
+  // 2026-12-22: the effects step is new. A finished save has none, stays finished and is not asked; unknown values are dropped.
+  assert.deepEqual(old.drafts.p06.effects, {});
+  assert.ok(!compareView(done, ui).includes('data-action="compare-effect"'));
+  s.drafts.p06.effects = { frog: 'direct', snake: 'direct', plants: 'direct', x: 3 };
+  assert.deepEqual(restoreState(JSON.parse(JSON.stringify(s))).drafts.p06.effects, { frog: 'direct' });
 });
 
 test('+1 shows the links one human activity may reach, with evidence and without counts', () => {

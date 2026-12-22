@@ -113,3 +113,42 @@ test('P04 is recorded after two different roles were explained', async () => {
   const { activityProgress } = await import('../src/progress.js');
   assert.deepEqual(activityProgress('p04', { ...one, log:['producer:food','decomposer:leaves'] }), [5, 5]);
 });
+
+// 2026-12-22: P06 compares a direct effect (개구리) with an indirect one (뱀) once the 메뚜기 run is read.
+test('P06 asks for the direct and the indirect effect after the first removal is read, and old saves skip it', async () => {
+  const { p06Effects, reads, activityProgress } = await import('../src/progress.js');
+  const { activityGuidance, activityHint, retryNotes } = await import('../src/learning.js');
+  const d = initialState().drafts.p06;
+  assert.equal(p06Effects(d), false, 'nothing removed yet');
+  d.removed = 'grasshopper'; d.tested = ['grasshopper']; d.predict = { grasshopper: 'A' };
+  assert.equal(p06Effects(d), false, 'the run is read first');
+  reads.add('p06:grasshopper');
+  try {
+    assert.equal(p06Effects(d), true);
+    assert.match(activityGuidance('p06', d).selector, /compare-effect/);
+    assert.match(activityHint('p06', d, {}, 1), /화살표/); assert.match(activityHint('p06', d, {}, 2), /직접.*간접/);
+    assert.deepEqual(activityProgress('p06', d), [1, 4]);
+    d.effects.frog = 'direct'; assert.equal(p06Effects(d), true, 'one of two');
+    d.effects.snake = 'direct'; assert.equal(p06Effects(d), true, 'a wrong value never counts');
+    d.effects.snake = 'indirect'; assert.equal(p06Effects(d), false);
+    assert.match(activityGuidance('p06', d).selector, /compare-predict/);
+    assert.deepEqual(activityProgress('p06', d), [2, 4]);
+  } finally { reads.clear(); }
+  // A save finished before this step has no effects: it stays finished, full on the chip, and is not asked again.
+  const old = { removed: 'frog', answer: 'paths', tested: ['grasshopper', 'frog'] };
+  assert.equal(p06Effects(old), false); assert.equal(readyToRecord('p06', old), true); assert.deepEqual(activityProgress('p06', old), [4, 4]);
+  // Both removals tried before the step existed, reason not chosen yet: the step comes before the reason.
+  assert.equal(p06Effects({ removed: '', answer: '', tested: ['grasshopper', 'frog'] }), true);
+  for (const who of ['frog', 'snake']) { const notes = retryNotes.p06effect(who); assert.equal(notes.length, 3); assert.ok(notes.every(t => !/직접|간접/.test(t)), 'a retry points at the arrows, not at the answer'); }
+});
+
+test('a quick tap on the same spot is dropped; another spot, the keyboard and auto-play never are', async () => {
+  const { bounced } = await import('../src/interactions.js');
+  const last = { t: 1000, x: 200, y: 300 }, tap = (ms, x = 200, y = 300, detail = 1) => ({ detail, timeStamp: 1000 + ms, clientX: x, clientY: y });
+  assert.equal(bounced(tap(30), last), true);
+  assert.equal(bounced(tap(299, 220, 310), last), true, 'a finger never lands on quite the same point');
+  assert.equal(bounced(tap(300), last), false);
+  assert.equal(bounced(tap(120, 420, 300), last), false, 'the second organism of a link');
+  assert.equal(bounced(tap(1, 200, 300, 0), last), false, 'keyboard or auto-play');
+  assert.equal(bounced(tap(5), { t: -1e9, x: 0, y: 0 }), false, 'the first tap of a visit');
+});

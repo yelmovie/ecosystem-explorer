@@ -2,7 +2,7 @@ import { learningNotes } from './teaching-content.js';
 export { learningNotes, curriculum } from './teaching-content.js';
 import { finalCheck, needRight, careNeeds } from './engine.js';
 import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
-import { rolesTried, plansTried, reads, p06Unread } from './progress.js';
+import { rolesTried, plansTried, reads, p06Unread, p06Effects } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
 // highlight and the scene buttons all read these numbers (see films/ and tests/concept-timing).
@@ -56,6 +56,10 @@ export function activityHint(id, d, context = {}, level = 0) {
     if (level === 1) return '모형 그림에서 처음과 달라진 곳을 찾아봐. 짙은 세로선은 처음 상태야.';
     return '세 막대 끝을 처음 상태 선(짙은 세로선)과 하나씩 견줘 봐. 가장 멀리 간 막대를 눌러.';
   }
+  // 2026-12-22: while the two effects are compared, the deeper hints are about counting arrows from 메뚜기.
+  if (id === 'p06' && level > 0 && !context.completed && p06Effects(d)) return level === 1
+    ? 'B에서 메뚜기부터 화살표를 따라가 봐. 개구리와 뱀까지 화살표를 몇 개 지나?'
+    : '화살표 하나로 닿으면 바로 받는 직접 영향, 다른 생물을 지나야 닿으면 간접 영향이야.';
   if (context.completed || !hint) return guidance.text || hint || '';
   if (level === 0) {
     const initial = (id === 'p01' && !d.current && !d.found.length) ||
@@ -127,6 +131,7 @@ export function activityGuidance(id, d, context = {}) {
     case 'p06': {
       const next = ['grasshopper','frog'].find(value => !d.tested.includes(value));
       if (p06Unread(d)) return action('양분 달리기로 두 먹이 길을 직접 달려 봐.','[data-action="p06-run"]');
+      if (p06Effects(d)) return options('개구리와 뱀이 받는 영향을 견줘 봐.','[data-action="compare-effect"]');
       // Predict first: one organism leaves, every other condition stays the same.
       if (next && !d.predict?.[next]) return options(`조건은 그대로, ${next==='grasshopper'?'메뚜기':'개구리'}만 빼면? 예상해 봐.`,'[data-action="compare-predict"]');
       return next
@@ -208,6 +213,9 @@ export const retryNotes = {
     'B에서 메뚜기를 빼도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', 'A에서도 풀부터 뱀까지 선을 따라가 봐. B와 달리 어디에서 막혀?'],
   // 2026-12-11: a wrong reading of the two panels points back to the panels, never at the answer.
   p04read: () => ['짙은 세로선(처음)에서 가장 멀리 간 막대를 찾아봐.', '세 막대 끝을 처음 선과 하나씩 견줘 봐.', '막대마다 처음 선과 끝 사이가 얼마나 벌어졌는지 견줘 봐. 어느 쪽이 가장 멀어?'],
+  p06effect: who => who === 'frog'
+    ? ['B에서 메뚜기와 개구리 사이의 화살표를 찾아봐. 몇 개야?', '개구리는 무엇을 먹어? 그 먹이가 줄면 어떻게 될까?', '메뚜기에서 개구리까지 화살표를 손가락으로 짚어 봐. 사이에 다른 생물이 있어?']
+    : ['뱀이 메뚜기를 먹어? B에서 메뚜기부터 뱀까지 화살표를 따라가 봐.', '메뚜기와 뱀 사이에 어떤 생물이 있는지 찾아봐.', '메뚜기에서 뱀까지 화살표를 손가락으로 짚어 봐. 중간에 어떤 생물을 지나?'],
   p06read: () => ['두 판 아래 「뱀까지 남은 먹이 길」 칸을 다시 읽어 봐.', '판마다 풀부터 뱀까지 화살표를 따라가 봐. 어디에서 끊겨?', '칸마다 ✓와 × 가운데 무엇이 적혔는지 하나씩 소리 내어 읽어 봐.'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
   p07: (wrong, keys) => [`${wrong.length}칸이 달라. 왼쪽 단서 글과 칸을 하나씩 견줘 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],

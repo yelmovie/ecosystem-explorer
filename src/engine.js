@@ -9,7 +9,7 @@ export function initialState() {
   return { version: 1, mapRepairs: [], mapHits: {}, evidence: {}, achievement: {}, predictions: {}, completed: [], unlocked: false, muted: false, music: true, sfx: true, voice: true, musicVolume: 63, musicMix: 1, sfxVolume: 100, reduced: false, last: 'map', drafts: {
     p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {}, transfer: '' },
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
-    p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
+    p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {}, effects: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
     p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], ran: false, reason: '', history: [], need: '' },
     p10: { phase: 'report', elements: [], edges: [], selected: '', strategies: [], initialized: false, shock: false, tested: false, trials: [], practice: '', doneOn: '' }
   } };
@@ -87,6 +87,8 @@ export function restoreState(raw) {
   if(!['grasshopper','frog'].includes(base.drafts.p06.removed))base.drafts.p06.removed='';
   base.drafts.p06.tested=[...new Set(base.drafts.p06.tested.filter(x=>['grasshopper','frog'].includes(x)))];
   base.drafts.p06.predict=Object.fromEntries(Object.entries(base.drafts.p06.predict).filter(([k,v])=>['grasshopper','frog'].includes(k)&&['A','both'].includes(v)));
+  // 2026-12-22: only right picks are kept (frog: one arrow from 메뚜기, snake: two). Older saves simply have none.
+  base.drafts.p06.effects=Object.fromEntries(Object.entries(base.drafts.p06.effects).filter(([k,v])=>({frog:'direct',snake:'indirect'})[k]===v));
   if(!['pollution','habitat'].includes(base.drafts.p07.impact))base.drafts.p07.impact='';
   base.drafts.p09.history=base.drafts.p09.history.slice(-3).filter(x=>{try{const ids=JSON.parse(x);return Array.isArray(ids)&&ids.length<=3&&ids.every(id=>strategies.some(s=>s.id===id));}catch{return false;}});
   if(!['water','habitat','forest','none'].includes(base.drafts.p09.need))base.drafts.p09.need='';

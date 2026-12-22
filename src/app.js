@@ -33,7 +33,7 @@ import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay
 import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, placeRoleTransfer, placeTransfer, toggleStrategy } from './app-actions.js';
 import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showStory, storySeen } from './app-modals.js';
 import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter, thankFromResident } from './app-pages.js';
-import { installActions } from './app-actions.js';
+import { installActions, isBounce } from './app-actions.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
@@ -456,7 +456,7 @@ modal.addEventListener('close',()=>{narration.stop();modalVoiceCleanup();modalVo
 app.querySelector('[data-action="hint"]')?.setAttribute('aria-expanded','false');modal.querySelector('video')?.pause();filmOpen(false);mediaPriority(false);scheduleExperiment();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.open&&app.querySelector('.hint-bubble')){e.preventDefault();if(!closeMapBubble())closeHint();}});
 // B1(2026-11-22): 설정 창은 아래 「닫기」와 Esc로만 닫는다. 다른 창은 바깥을 눌러 닫는 방식 그대로.
-modal.addEventListener('click',e=>{if(e.target===modal&&!modal.querySelector('[data-science-settings]')){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();}});
+modal.addEventListener('click',e=>{if(e.target===modal&&!isBounce(e)&&!modal.querySelector('[data-science-settings]')){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal();}});
 window.addEventListener('hashchange',()=>{if(modal.open)closeModal();routeChanged();});
 // Browsers allow music only after a gesture, so the main theme starts on the first tap or key.
 for(const type of ['pointerdown','keydown'])document.addEventListener(type,startMusic,{once:true});

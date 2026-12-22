@@ -149,15 +149,22 @@ ${p.html}<small>${p.gone ? '× ' : ''}${p.name}</small></span>`).join('')).join(
     tell('goal'); actions([[cur().next || '다음 →', 'next', true]]);
   }
   function setLane(v) { if (state === 'closed') return; lane = v; layer.querySelectorAll('.nr-lane').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lane === lane))); }
-  function close(done) { cancelAnimationFrame(raf); clearTimeout(timer); state = 'closed'; layer.remove(); doc.removeEventListener('keydown', key); if (done) onDone(results.slice()); }
+  function close(done) { cancelAnimationFrame(raf); clearTimeout(timer); state = 'closed'; layer.remove(); doc.removeEventListener('keydown', key); removeEventListener('hashchange', away); if (done) onDone(results.slice()); }
+  // 2026-12-22: the tablet's Back button changes the page under the run, so the run leaves with it (it stayed on top of the map).
+  const away = () => close(false);
+  addEventListener('hashchange', away);
   const key = e => { if (e.key === 'ArrowUp') setLane('top'); else if (e.key === 'ArrowDown') setLane('bottom'); else if (e.key === 'Escape') close(false); };
   doc.addEventListener('keydown', key);
+  // 2026-12-22: the second tap of a bounced finger on the button that opened the run landed here and switched the lane.
+  const opened = performance.now(), early = e => e.timeStamp - opened < 300;
   layer.addEventListener('pointerdown', e => {
+    if (early(e)) return;
     const b = e.target.closest('.nr-lane');
     if (b) { e.preventDefault(); setLane(b.dataset.lane); return; }
     if (e.target.closest('.nr-course')) { const r = course.getBoundingClientRect(); setLane(e.clientY < r.top + r.height / 2 ? 'top' : 'bottom'); }
   });
   layer.addEventListener('click', e => {
+    if (early(e)) return;
     const act = e.target.closest('[data-nr]')?.dataset.nr;
     if (act === 'again' || act === 'go') start();
     else if (act === 'next') start(i + 1);

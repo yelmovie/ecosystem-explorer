@@ -12,6 +12,11 @@ export const reads = new Set();
 // P06 asks for the reading of the current removal, unless the reason is already chosen (a finished or reopened save).
 // 2026-12-22: only the first removal (메뚜기) is read; the second showed the same B-only result and repeated the question.
 export const p06Unread = d => d.removed === 'grasshopper' && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
+// 2026-12-22: once the 메뚜기 run is read, two organisms are compared: 개구리 (one arrow from 메뚜기, a direct effect) and
+// 뱀 (two arrows away, an indirect one). Only right picks are saved. A save that already chose the reason is not asked.
+export const effectAnswers = { frog: 'direct', snake: 'indirect' };
+const effectsCompared = d => d.answer === 'paths' || Object.entries(effectAnswers).every(([k, v]) => d.effects?.[k] === v);
+export const p06Effects = d => d.tested.includes('grasshopper') && !p06Unread(d) && !effectsCompared(d);
 export function readyToRecord(id, d) {
   if (!d) return false;
   switch (id) {
@@ -39,7 +44,7 @@ export function activityProgress(id, d) {
     case 'p03': return n([...roleCards.map(c => !!d.roles[c.id]), d.transfer === 'decomposer']);
     case 'p04': { const t = rolesTried(d); return n([t >= 1 || !!d.prediction, t >= 1 || d.ran, t >= 1, t >= 2 || (t >= 1 && d.ran), t >= 2]); }
     case 'p05': return n(foodEdges.map(e => d.edges.includes(e)));
-    case 'p06': return n([d.tested.includes('grasshopper'), d.tested.includes('frog'), d.answer === 'paths']);
+    case 'p06': return n([d.tested.includes('grasshopper'), d.tested.includes('grasshopper') && effectsCompared(d), d.tested.includes('frog'), d.answer === 'paths']);
     case 'p07': return n(['0', '1'].map(row => d.solved.includes(row)));
     case 'p08': return n([...['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].map(k => d.seen.includes(k)), d.answer === 'evidence']);
     case 'p09': { const t = plansTried(d); return n([d.selected.length > 0 || t >= 1, t >= 1, t >= 2, t >= 2 && d.ran && needRight(d), readyToRecord('p09', d)]); }

@@ -22,7 +22,7 @@ export function playbackStep(id,d,cursor=0){
       return pause('관찰 기록을 고를 차례');
     case'p06':{
       const conditions=['grasshopper','','frog',''];
-      return cursor<conditions.length?action('compare-remove',conditions[cursor],cursor%2?'기준 상태로 복원':'같은 생물 제거 중'):pause('까닭을 고를 차례');
+      return cursor<conditions.length?action('compare-remove',conditions[cursor],cursor%2?'기준 상태로 복원':'같은 생물 제거 중'):pause('영향을 견주고 까닭을 고를 차례');
     }
     case'p08':{
       const positions=[0,25,50,75,100];

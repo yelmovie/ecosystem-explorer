@@ -1,4 +1,9 @@
 // Pointer events work with fingers, pens and mice. Tap alternatives stay in the UI.
+// 2026-12-22: a finger that bounces, or a child who taps one spot again and again, sends taps a fraction of a second
+// apart. The later ones landed on whatever the first had just put there: they undid the pick, chose on the next screen,
+// or pressed a button in a dialog that had only just opened. A tap on another spot (the second organism of a link) is
+// never dropped, and neither are keyboard presses or the teacher's auto-play (detail 0).
+export const bounced = (e, last) => e.detail > 0 && e.timeStamp - last.t < 300 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
 export function mountInteractions({app,applyDrop,connectDrop,onScrub}) {
   let drag=null, suppressedUntil=0;
   const clear=()=>{

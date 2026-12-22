@@ -3,7 +3,7 @@ import { finalCheck, strategyCost, reachable, recovery, careNeeds, needRight } f
 import { specimenArt, riverArt, restorationBoard, clueArt, causeArt } from './visuals.js';
 import { experimentLabels, experimentSummary, careLine } from './metrics.js';
 import { foodEvidence } from './learning.js';
-import { readyToRecord, rolesTried, plansTried, reads, p06Unread } from './progress.js';
+import { readyToRecord, rolesTried, plansTried, reads, p06Unread, p06Effects } from './progress.js';
 const htmlText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // P04: the model picture itself shows what a missing role does (grass gone or spreading, animals weak, leaves piling up);
@@ -63,14 +63,27 @@ ${predict[shown]==='A'?'예상대로야. A만 뱀까지 가는 길이 끊겼어.
   return mine||ask?`<div class="reflection inline-reflection">${mine}${ask}</div>`:'';
 }
 
+// 2026-12-22: one organism is fewer, two effects are compared. 개구리 eats 메뚜기 (one arrow: direct); 뱀 is reached through
+// 개구리 and 참새 (two arrows: indirect). A compared row shows its result, so the two end up side by side.
+const effectRows=[['frog','개구리','개구리가 받는 영향','메뚜기를 먹어.','먹이인 메뚜기가 바로 줄어.'],['snake','뱀','뱀이 받는 영향','개구리와 참새를 먹어.','개구리와 참새를 거쳐서 먹이가 줄 수 있어.']];
+const effectNames={direct:'직접 영향',indirect:'간접 영향'};
+function effectBox(d,choice,icon) {
+  const got=d.effects||{};
+  return `<div class="reflection inline-reflection effect-compare"><p><b>메뚜기</b>가 줄면 누가 어떻게 영향을 받을까?<small>바로 받으면 <b>직접</b>, 다른 생물을 거쳐서 받으면 <b>간접</b> 영향이야.</small></p>\
+${effectRows.map(([id,name,label,eats,why])=>`<div class="effect-row${got[id]?' done':''}" role="group" aria-label="${label}"><p>${specimenArt(id)}<span><b>${name}</b> ${got[id]?`${icon('check')}<em>${effectNames[got[id]]}</em> ${why}`:eats}</span></p>\
+${got[id]?'':`<div class="effect-picks">${Object.entries(effectNames).map(([key,text])=>choice(text,'compare-effect',`${id}:${key}`)).join('')}</div>`}</div>`).join('')}</div>`;
+}
 export function compareView(d,ui) {
   const {btn,choice,icon,webGraph,completedFooter}=ui;
   const simple=['plants','grasshopper','frog','snake'];
-  const reflection=d.tested.length===2&&!p06Unread(d)?`<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="두 모형의 반응이 다른 까닭">${choice('B에는 사라진 생물을 거치지 않는 다른 먹이 길이 있어.','compare-answer','paths',
-  d.answer==='paths')}${choice('B에서는 그 생물을 빼지 않아서 길이 남았어.','compare-answer','kept',false)}${choice('생물의 종류가 많으면 어떤 변화에도 항상 안전해.','compare-answer','always',false)}</div></div>`:predictionBox(d,choice);
-  return `<div class="compare-grid">${[['A','한 갈래 먹이사슬',chainEdges,simple],['B','여러 갈래 먹이그물',foodEdges,organisms.map(o=>o.id)]].map(([id,title,edges,active])=>{const hasPath=!d.removed||reachable(edges,active,
-  d.removed).has('snake');return `<section class="compare-panel"><h3><span>${id}</span>${title}</h3>${webGraph(edges,{active,removed:d.removed,action:null,small:true,graphId:id,tap:['grasshopper','frog'],
-  tapAction:'compare-remove'})}<p class="comparison-result ${d.removed?(hasPath?'path-remains':'path-lost'):''}"><span>뱀까지 남은 먹이 길</span><b>${d.removed?(hasPath?'✓ 있음':'× 없음'):'제거 전'}</b></p></section>`;}).join('')}</div>\
+  // While the effects are compared both panels show 메뚜기 gone (a save from before this step may hold another state).
+  const effects=p06Effects(d),removed=effects?'grasshopper':d.removed,got=d.effects||{};
+  const compared=!effects&&d.answer!=='paths'&&got.frog&&got.snake?`<p class="compare-prediction effect-summary" role="status"><b>영향 비교</b> 개구리는 바로(직접), 뱀은 개구리와 참새를 거쳐서(간접) 영향을 받을 수 있어.</p>`:'';
+  const reflection=effects?effectBox(d,choice,icon):compared+(d.tested.length===2&&!p06Unread(d)?`<div class="reflection inline-reflection"><div class="choices" role="group" aria-label="두 모형의 반응이 다른 까닭">${choice('B에는 사라진 생물을 거치지 않는 다른 먹이 길이 있어.','compare-answer','paths',
+  d.answer==='paths')}${choice('B에서는 그 생물을 빼지 않아서 길이 남았어.','compare-answer','kept',false)}${choice('생물의 종류가 많으면 어떤 변화에도 항상 안전해.','compare-answer','always',false)}</div></div>`:predictionBox(d,choice));
+  return `<div class="compare-grid">${[['A','한 갈래 먹이사슬',chainEdges,simple],['B','여러 갈래 먹이그물',foodEdges,organisms.map(o=>o.id)]].map(([id,title,edges,active])=>{const hasPath=!removed||reachable(edges,active,
+  removed).has('snake');return `<section class="compare-panel"><h3><span>${id}</span>${title}</h3>${webGraph(edges,{active,removed,action:null,small:true,graphId:id,tap:['grasshopper','frog'],
+  tapAction:'compare-remove'})}<p class="comparison-result ${removed?(hasPath?'path-remains':'path-lost'):''}"><span>뱀까지 남은 먹이 길</span><b>${removed?(hasPath?'✓ 있음':'× 없음'):'제거 전'}</b></p></section>`;}).join('')}</div>\
 <div class="compare-reflection">${reflection}${completedFooter('p06',d.answer==='paths','비교 기록하기')}<details class="stage-note"><summary>비교 모형 안내</summary>\
 <p>실선은 이어진 먹이 길, 점선은 끊긴 먹이 길이야. 실제 생태계에는 물·기후·서식처 같은 조건도 영향을 줘.</p></details></div>`;
 }

@@ -15,7 +15,7 @@ export { mountInteractions } from './interactions.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { mountNutrientRun, mountLaneRun, sortRun, causeRun } from './nutrient-run.js';
 export { playbackStep, playbackDelay } from './playback.js';
-export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb, reads, p06Unread } from './progress.js';
+export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb, reads, p06Unread, p06Effects, effectAnswers } from './progress.js';
 export { playFeedback } from './feedback.js';
 export { specimenArt } from './visuals.js';
 
@@ -175,8 +175,12 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
   function renderWeb() {
     const { state } = context;
     const d=state.drafts.p05;
-    return `<div class="workspace-label"><b>연결 ${d.edges.length}/${foodEdges.length}</b>${btn(`${icon('book')} 먹이 수첩`,'food-guide','','button subtle')}</div><div class="web-layout"><section>${webGraph(d.edges,{
-    selected:d.selected})}<div class="web-toolbar">${btn(`${icon('reset')} 마지막 선 지우기`,'undo-edge','','button',d.edges.length?'':'disabled')}</div></section></div>${completedFooter('p05',
+    // 2026-12-22: what an arrow means, shown once with a pair that is not on the board (so no answer is given away).
+    // It leaves with the first arrow the student draws.
+    const example=d.edges.length?'':`<span class="arrow-example" role="note"><b>예시</b>${specimenArt('dragonfly')}<svg viewBox="0 0 44 14" aria-hidden="true"><path d="M3 7H30" stroke="#3e815c" stroke-width="3" stroke-linecap="round"/><path d="M29 1 42 7 29 13Z" fill="#438d75"/></svg>${specimenArt('frog')}\
+<span>화살표는 <b>먹는 쪽</b>을 가리켜. 개구리가 잠자리를 먹어.</span></span>`;
+    return `<div class="workspace-label"><b>연결 ${d.edges.length}/${foodEdges.length}</b>${btn(`${icon('book')} 먹이 수첩`,'food-guide','','button subtle')}${example}</div><div class="web-layout"><section>${webGraph(d.edges,{
+    selected:d.selected})}<div class="web-toolbar">${btn(`${icon('reset')} 마지막 선 지우기`,'undo-edge','','button',d.edges.length?'':'disabled')}<span class="link-ways">끌거나, 두 생물을 차례로 눌러 이어 봐.</span></div></section></div>${completedFooter('p05',
     foodEdges.every(e=>d.edges.includes(e)),'먹이그물 기록하기')}`;
   }
   function renderCompare(){return compareView(context.state.drafts.p06,{btn,choice,icon,tag,webGraph,completedFooter});}
