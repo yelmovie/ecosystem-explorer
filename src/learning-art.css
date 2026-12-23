@@ -7,7 +7,6 @@
 .observation-note .specimen-art{width:96px;height:96px}
 .web-node>span{display:flex;align-items:center;justify-content:center;line-height:1}
 .web-node .specimen-art{width:52px;height:48px}
-.small-web .web-node .specimen-art{width:44px;height:40px}
 .final-habitat .web-node .specimen-art{width:48px;height:44px}
 .field-guide b,.compact-food-guide b{display:flex;align-items:center;gap:8px}
 .field-guide .specimen-art{width:36px;height:36px}
@@ -15,12 +14,10 @@
 .environment-tokens .specimen-art{width:28px;height:28px}
 .tank-being{text-align:center}
 .tank-being .specimen-art{width:88px;height:88px}
-.tank-sun .specimen-art{width:48px;height:48px}
 .experiment-controls .choice>.specimen-art{width:32px;height:32px}
 .ending-animal .specimen-art{width:88px;height:88px}
-.strategy-art .specimen-art{width:64px;height:64px}
 .empty-habitat>.specimen-art{width:96px;height:96px}
-@media(max-width:1050px){.drag-card .specimen-art{width:44px;height:44px}.role-token .specimen-art{width:64px;height:64px}.small-web .web-node .specimen-art{width:40px;height:36px}}
+@media(max-width:1050px){.drag-card .specimen-art{width:44px;height:44px}.role-token .specimen-art{width:64px;height:64px}}
 @media(max-width:650px){.role-token .specimen-art{width:48px;height:48px}.web-node .specimen-art{width:40px;height:36px}.observation-note .specimen-art{width:76px;height:76px}}
 
 /* A nature exploration stage, with quiet floating tools and a large work surface. */
@@ -52,9 +49,6 @@ body:has(.activity-page) .evidence-counter{padding:8px 14px;background:var(--sta
 .work-area .web-node .specimen-art{width:76px;height:64px}
 .work-area .web-node>b{font-size:20px;line-height:1.25}
 .work-area .web-node.selected{background:#ffedab;border-color:#ac8434;box-shadow:0 0 0 4px #e8ca6b50,0 5px 0 #73684d25}
-.work-area .small-web .web-node{width:64px;min-height:68px;padding:4px;border-radius:13px}
-.work-area .small-web .web-node .specimen-art{width:44px;height:38px}
-.work-area .small-web .web-node>b{font-size:16px}
 .final-habitat .food-web .web-node{width:84px;min-height:82px;padding:5px}
 .final-habitat .food-web .web-node .specimen-art{width:60px;height:48px}
 .final-habitat .food-web .web-node>b{font-size:18px}
@@ -68,7 +62,6 @@ body:has(.activity-page) .evidence-counter{padding:8px 14px;background:var(--sta
 .tank-earth{height:68px;background:none;border:0;z-index:-1;display:flex;justify-content:center;overflow:hidden}
 .tank-earth .specimen-art{width:100%;height:160px;object-fit:fill;object-position:top}
 .tank-being .specimen-art{width:100px;height:100px}.tank-being small{padding:3px 12px;background:#fffaf0;border:1px solid #c8bc8b;border-radius:10px;color:#36573d}
-.leaf-pile{left:58%;bottom:10px;z-index:2}.leaf-pile .specimen-art{width:120px;height:70px}
 .river-art{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none}
 .time-scene.scene{height:auto;aspect-ratio:16/9;background:none;border:2px solid #c8bc8b;border-radius:18px}
 .time-scene .river-art,.changed-scene .river-art{position:absolute;inset:0;object-fit:fill}
@@ -79,12 +72,6 @@ body:has(.activity-page) .evidence-counter{padding:8px 14px;background:var(--sta
 .cause-banner::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#153b2df2 0%,#153b2dd9 38%,transparent 85%)}
 .cause-banner>div{max-width:58%}.cause-banner p{color:#fff9e9}
 .cause-banner.pollution>.river-art{object-position:left center}.cause-banner.habitat>.river-art{object-position:right center}
-.restoration-board{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;background:#eff0df;border:1px solid #d3ccaa;border-radius:18px}
-.restoration-piece{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px;background:#fffdf1;border:1px dashed #bdbea4;border-radius:14px}
-.restoration-piece>.specimen-art{width:82px;height:72px;opacity:.45;filter:grayscale(.65)}
-.restoration-piece>b{font-size:18px}.restoration-piece>small{font-size:16px;color:#66755e}
-.restoration-piece.applied{border:2px solid #5e8658;background:#e7f0da}.restoration-piece.applied>.specimen-art{opacity:1;filter:none}.restoration-piece.applied>small{color:#2e6242;font-weight:bold}
-.strategy-card .strategy-art{width:96px;height:92px;flex-basis:96px;background:#f1efdc}.strategy-card .strategy-art>.specimen-art{width:86px;height:86px}
 .ending-scene>.river-art{position:absolute;inset:0;z-index:-2}.ending-scene .ending-glow{background:linear-gradient(90deg,#123d30e6,transparent 75%)}
 .ending-content{position:relative;color:#fff9e9}.ending-content p{color:#fff9e9}
 .activity-complete{border:2px solid #7f9e5f;background:#edf2d8;box-shadow:0 4px 0 #5c794a22}
@@ -97,7 +84,7 @@ body:has(.activity-page) .evidence-counter{padding:8px 14px;background:var(--sta
   .activity-page .mission-guide{min-height:60px}.activity-page .mission-layout{gap:10px}
 }
 @media(max-width:1050px){.activity-heading{max-width:100%}.activity-page{padding-inline:14px}.role-token .specimen-art{width:76px;height:76px}.drag-card .specimen-art{width:56px;height:56px}.work-area .web-node{width:90px;min-height:92px}.work-area .web-node .specimen-art{width:64px;height:58px}.cause-banner>div{max-width:75%}}
-@media(max-width:650px){.activity-page{padding-inline:10px}.activity-heading{padding:8px 14px}.activity-heading h1{font-size:24px}.activity-page .evidence-counter{display:none}.guide-avatar{display:none}.work-area .web-node{width:68px;min-height:76px;padding:4px}.work-area .web-node .specimen-art{width:48px;height:44px}.work-area .web-node>b{font-size:16px}.role-token .specimen-art{width:56px;height:56px}.drag-card{min-height:76px}.drag-card .specimen-art{width:48px;height:48px}.role-token{min-height:100px}.strategy-card .strategy-art{width:72px;flex-basis:72px;height:72px}.strategy-card .strategy-art>.specimen-art{width:64px;height:64px}.cause-banner{min-height:190px}.cause-banner>div{max-width:90%}.time-scene .before-label,.time-scene .change-label{font-size:12px;padding:4px 6px}.tank-being .specimen-art{width:76px;height:76px}}
+@media(max-width:650px){.activity-page{padding-inline:10px}.activity-heading{padding:8px 14px}.activity-heading h1{font-size:24px}.activity-page .evidence-counter{display:none}.guide-avatar{display:none}.work-area .web-node{width:68px;min-height:76px;padding:4px}.work-area .web-node .specimen-art{width:48px;height:44px}.work-area .web-node>b{font-size:16px}.role-token .specimen-art{width:56px;height:56px}.drag-card{min-height:76px}.drag-card .specimen-art{width:48px;height:48px}.role-token{min-height:100px}.cause-banner{min-height:190px}.cause-banner>div{max-width:90%}.time-scene .before-label,.time-scene .change-label{font-size:12px;padding:4px 6px}.tank-being .specimen-art{width:76px;height:76px}}
 @media(prefers-reduced-motion:reduce){.activity-page button{transition:none}.activity-page button:active{translate:none}}
 @media print{.guide-avatar,.ending-scene{display:none!important}}
 .observe-scene .hotspot{width:90px;height:94px;min-width:0;border:1px solid #c8ba82;border-radius:18px;background:#fff9e9e8;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #73684d25}
@@ -107,7 +94,6 @@ body:has(.activity-page) .evidence-counter{padding:8px 14px;background:var(--sta
 .work-area .work-footer{position:relative;background:transparent}
 @media(max-width:1050px) and (min-width:651px){.web-layout .food-web{height:clamp(300px,calc(100dvh - 400px),440px)}}
 @media(max-width:650px){.observe-scene .hotspot{width:64px;height:68px}.observation-target>.specimen-art{width:52px;height:52px}.observe-scene .hotspot b{top:72px;font-size:13px}}
-.tank-sun{left:8px;right:auto;top:8px}.tank-sun .specimen-art{width:36px;height:36px}
 .time-reading{padding:24px;background:#fffaf0e8;border:1px solid #c8bc8b;border-radius:18px}
 .time-reading h3{margin-bottom:14px;font-size:24px}.time-reading p{margin:14px 0;font-size:20px}.time-reading small{color:#687153;font-size:16px}
 .time-evidence-count{display:flex;justify-content:space-between;align-items:center;margin:20px 0;padding:12px;background:#e9efd9;border-radius:12px}.time-evidence-count b{font-size:28px;color:#356346}
@@ -170,12 +156,6 @@ body:has(.home-page) .topbar .icon-button{background:var(--stage-paper);border-c
   display:block;max-width:100%;margin:0;font-size:clamp(16px,3cqw,22px);
   line-height:1.3;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
 }
-.work-area .small-web .web-node{
-  width:clamp(56px,18cqw,88px);min-width:0;min-height:72px;
-  padding:4px;gap:4px;border-radius:16px;box-shadow:0 4px 0 #627a4526;
-}
-.work-area .small-web .web-node .specimen-art{width:clamp(36px,12cqw,56px);height:clamp(32px,10cqw,48px)}
-.work-area .small-web .web-node>b{font-size:clamp(14px,3cqw,18px);line-height:1.3;margin:0}
 .work-area .web-node.selected{background:#fff0b7;border-color:#a57d29;box-shadow:0 0 0 4px #e4c66566,0 5px 0 #8d722e40}
 .work-area .web-node.reachable{background:#f0f7e6;border-color:#67915a}
 .work-area .web-node.disconnected{background:#f2efe7;border-style:dashed;filter:grayscale(.65)}
@@ -206,10 +186,6 @@ body:has(.home-page) .topbar .icon-button{background:var(--stage-paper);border-c
 .tank-being.removed{opacity:.55;filter:grayscale(1)}
 .tank-being.removed::after{content:"×";position:absolute;top:0;right:8px;display:grid;place-items:center;width:28px;height:28px;background:#715a4b;color:#fff;border:2px solid #fffdf1;border-radius:50%;font-size:24px;line-height:1}
 .tank-being.removed small{border-style:dashed;text-decoration:line-through}
-.tank-sun{top:12px;left:16px;z-index:1}
-.tank-sun .specimen-art{width:40px;height:40px}
-.leaf-pile{left:58%;bottom:32px;z-index:2;pointer-events:none}
-.leaf-pile .specimen-art{width:104px;height:56px;filter:drop-shadow(0 3px 2px #5b512a2b)}
 
 .cause-banner{border:1px solid #9fb48c;border-radius:20px;box-shadow:inset 0 0 0 4px #ffffff20}
 .cause-banner::after{background:linear-gradient(90deg,#173e30f2 0%,#173e30df 40%,#173e302e 80%)}
@@ -220,29 +196,15 @@ body:has(.home-page) .topbar .icon-button{background:var(--stage-paper);border-c
 .time-scene.scene{box-shadow:0 5px 0 #61744824;background:#d2e5ce}
 
 /* Action stamps distinguish the work done from the places still needing care. */
-.restoration-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0;background:none;border:0;border-radius:0}
-.restoration-piece{position:relative;min-width:0;align-content:start;padding:40px 8px 16px;gap:4px;border:1px dashed #bfc4ac;border-radius:20px;background:#f4f3e9}
-.restoration-piece>.specimen-art{width:88px;height:72px;max-width:100%;opacity:.5;filter:grayscale(.75)}
-.restoration-piece>b{font-size:clamp(16px,1.2vw,22px);line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
-.restoration-piece>p{font-size:clamp(14px,1vw,18px);line-height:1.5;margin:4px 0;color:#4c6251;word-break:keep-all}
-.restoration-piece>small{font-size:clamp(14px,1vw,18px);line-height:1.4;color:#68745e}
-.restoration-status{position:absolute;top:8px;left:8px;padding:4px 8px;border-radius:8px;background:#e4e3d8;color:#686a5d;font-size:clamp(14px,1vw,18px);font-weight:800;line-height:1.3}
-.restoration-piece.applied{padding:39px 7px 15px;border:2px solid #6c925d;background:linear-gradient(#f2f7e7,#e5efda);box-shadow:0 4px 0 #52774928}
-.restoration-piece.applied>.specimen-art{filter:drop-shadow(0 5px 3px #385b2920);opacity:1}
-.restoration-piece.applied .restoration-status{top:7px;left:7px;background:#376c4b;color:#fffdf0}
 
 @container (max-width:340px){
   .web-node,.work-area .web-node,.final-habitat .food-web .web-node{width:60px;min-height:80px;padding:4px;gap:4px;border-radius:16px}
   .work-area .web-node .specimen-art,.final-habitat .food-web .web-node .specimen-art{width:40px;height:40px}
   .work-area .web-node>b,.final-habitat .food-web .web-node>b{font-size:16px}
-  .work-area .small-web .web-node{width:56px;min-height:72px}
-  .work-area .small-web .web-node .specimen-art{width:36px;height:32px}
-  .work-area .small-web .web-node>b{font-size:14px}
 }
 @media(min-width:1600px){
   .observe-scene .hotspot b,.work-area .small-web .web-node>b,.web-legend{font-size:18px}
   .observation-note>p,.observation-note .choice{font-size:22px}
-  .restoration-piece>p,.restoration-piece>small,.restoration-status{font-size:18px}
 }
 @media(max-width:760px){
   .observe-scene .hotspot{min-height:88px;padding:8px 4px;border-radius:16px}
@@ -252,7 +214,6 @@ body:has(.home-page) .topbar .icon-button{background:var(--stage-paper);border-c
   .tank-being small{font-size:16px;padding:4px}
   .cause-banner>div{max-width:100%}
   .cause-banner::after{background:linear-gradient(90deg,#173e30ed,#173e30c9 70%,#173e3080)}
-  .restoration-board{gap:8px}
 }
 
 /* Concept notes and the next action share the same visual language. */

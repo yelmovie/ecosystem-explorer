@@ -66,9 +66,9 @@ test('deep hints follow the available observation tool and keep both conclusions
   assert.doesNotMatch(activityHint('p01',drafts.p01,{},2),/버섯|정답/);
   assert.match(activityHint('p04',drafts.p04,{},2),/없앨 역할.*예상 보기/);
   Object.assign(drafts.p04,{ ran:true,step:2 });
-  assert.match(activityHint('p04',drafts.p04,{},2),/막대.*눌러/);
+  assert.match(activityHint('p04',drafts.p04,{},2),/처음.*사진.*눌러/);
   drafts.p04.restored = true;
-  assert.match(activityHint('p04',drafts.p04,{},2),/세 막대.*처음 상태/);
+  assert.match(activityHint('p04',drafts.p04,{},2),/「처음」 사진/);
   assert.doesNotMatch(activityHint('p04',drafts.p04,{},2),/분해자|낙엽/);
 });
 
@@ -95,11 +95,11 @@ test('role experiment hints point to evidence without exposing the observed outc
     const draft = { ...initialState().drafts.p04, removed: role.id, ran: true, step: 2 };
     for (const completed of [false, true]) {
       const hint = activityHint('p04', draft, { completed }, 2);
-      assert.match(hint, /세 막대/);
-      assert.doesNotMatch(hint, /처음부터|처음보다|늘어난|올랐|올라야|증가|감소|낙엽/);
+      assert.match(hint, /「처음」 사진/);
+      assert.doesNotMatch(hint, /처음보다|늘어난|올랐|올라야|증가|감소|낙엽/);
     }
     draft.restored = true;
-    assert.match(activityHint('p04', draft, {}, 2), /세 막대.*처음 상태/);
+    assert.match(activityHint('p04', draft, {}, 2), /「처음」 사진/);
   }
 });
 
@@ -107,6 +107,6 @@ test('2026-12-11: wrong-try notes point back to the evidence, never at the answe
   const p07 = retryNotes.p07(['사람의 행동'], causes[0].keys);
   assert.match(p07[0], /^1칸이 달라/);
   assert.ok(p07.every(t => !t.includes('사람의 행동 칸') && !t.includes(causes[0].action[0])), 'p07 does not name the slot or its card');
-  const late = [retryNotes.p06('kept')[2], retryNotes.p08('clear')[2], retryNotes.p09([], 'water')[2], retryNotes.p09([], 'none')[2]];
+  const late = [retryNotes.p06('kept')[2], retryNotes.p08('clear')[2]];
   for (const t of late) assert.doesNotMatch(t, /보기를 봐|가장 짧은 막대|저절로 나아지지 않았어|어떤 보기가 맞을까/);
 });

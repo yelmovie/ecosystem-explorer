@@ -3,36 +3,36 @@ export const chapters = [
   { name: '저마다의 역할', place: '양분의 정원', icon: 'leaf', color: '#c39345', evidence: '역할 실험 기록', summary: '생산자·소비자·분해자는 서로 영향을 줘.', reward: '역할을 없앴을 때의 변화', x: 39, y: 32 },
   { name: '이어지는 생명의 그물', place: '연결의 초원', icon: 'web', color: '#4b9aab', evidence: '먹이 관계 기록', summary: '먹이 경로가 이어지면 다른 먹이를 이용할 수도 있어.', reward: '먹이그물과 대체 먹이의 증거', x: 62, y: 39 },
   { name: '변화에는 이유가 있어', place: '시간의 습지', icon: 'clock', color: '#a386b8', evidence: '환경 변화 기록', summary: '원인을 줄이고 서식처를 지키는 행동이 필요해.', reward: '원인과 시간 변화의 증거', x: 73, y: 64 },
-  { name: '우리가 만드는 내일', place: '복원의 연구소', icon: 'flag', color: '#ce9851', evidence: '복원 전략 기록', summary: '한정된 자원으로 원인과 서식처를 함께 돌봐.', reward: '직접 세운 전략과 최종 설계', x: 49, y: 76 },
+  { name: '우리가 만드는 내일', place: '복원의 연구소', icon: 'flag', color: '#ce9851', evidence: '물가 복원 기록', summary: '원인을 막고 살 곳을 만들면 생물이 돌아와.', reward: '되살린 물가와 최종 설계', x: 49, y: 76 },
 ];
 export const activities = [
-  ['흔적을 자세히 살펴봐', '물가에 도착했어. 네 지점을 조사하고, 눈으로 확인한 특징을 기록하자.', '관찰'],
+  ['흔적을 자세히 살펴봐', '물가에 도착했어. 곳곳을 조사하고, 눈으로 확인한 특징을 기록하자.', '관찰'],
   ['무엇이 생태계를 이룰까?', '찾아낸 것들을 기준에 따라 나누고, 다른 장소에도 같은 기준을 적용해 봐.', '분류'],
   ['양분은 어디에서 올까?', '생물이 양분을 얻는 흔적을 읽고, 세 가지 역할을 찾아보자.', '조사'],
   ['한 역할이 사라진다면?', '먼저 예상하고, 한 가지 역할만 없애 본 뒤 변화를 비교해 봐.', '실험'],
   ['끊어진 먹이 관계를 이어 줘', '먹히는 생물, 먹는 생물 순서로 눌러. 화살표는 양분이 이동하는 방향이야.', '연결'],
-  ['다른 먹이 길이 남아 있을까?', '같은 생물을 없애고 두 그물의 남은 먹이 경로를 비교해 보자.', '비교'],
+  ['다른 먹이 길이 남아 있을까?', '양분 구슬을 뱀까지 옮겨 봐. 한 생물이 사라지면 어떻게 될까?', '비교'],
   ['변화의 원인을 추적해', '현장 단서를 읽고 인간의 활동부터 생물에게 생긴 영향까지 이어 봐.', '추론'],
   ['시간이 흐르면 어떻게 될까?', '같은 장소의 전후를 비교해. 우리의 행동에 따라 달라지는 것도 찾아보자.', '관찰'],
-  ['6포인트로 복원 작전!', '모든 대책을 고를 수는 없어. 필요한 대책을 조합하고 결과를 확인해 봐.', '전략'],
+  ['물가 되살리기', '지금까지 배운 것으로 물가를 되살리자! 먼저 어디를 도와줄까?', '복원'],
   ['생명의 그물 지도를 완성해', '조사 기록을 바탕으로 새 생태계를 만들고, 변화를 견디는지 시험해 보자.', '최종 미션'],
 ].map(([title, desc, verb], i) => ({ id: `p${String(i + 1).padStart(2, '0')}`, title, desc, verb, chapter: Math.floor(i / 2) }));
 // x, y: where the thing sits in the pond picture itself (fractions of the picture, see .observe-scene in activity-polish.css).
 // look: what the magnifier shows. proof: the evidence said back after a right answer. retry: three steps that never give the answer.
 export const observations = [
-  { id: 'plant', name: '물가의 풀', emoji: '🌱', x: 74, y: 50, look: 'obs-plant', text: '잎 사이에서 작은 새잎이 올라왔어.', choices: ['자라면서 새잎이 생겨.', '햇빛처럼 스스로 빛나.', '바람에 흔들리니 살아 있어.'], correct: 0,
+  { id: 'plant', name: '물가의 풀', emoji: '🌱', x: 68, y: 44, look: 'obs-plant', text: '잎 사이에서 작은 새잎이 올라왔어.', choices: ['자라면서 새잎이 생겨.', '햇빛처럼 스스로 빛나.', '바람에 흔들리니 살아 있어.'], correct: 0,
     why: { 1: '풀잎이 빛을 내는 모습이 보였어? 큰 그림을 다시 봐.', 2: '흔들리는 건 바람 때문이야. 풀에게서 새로 생긴 것을 찾아봐.' },
     proof: '새잎이 올라온 건 풀이 자라고 있다는 증거야.',
     retry: ['큰 그림에서 풀 한가운데를 다시 봐. 무엇이 새로 보여?', '어제는 없던 잎이 오늘 생겼다면, 풀에게 무슨 일이 일어난 걸까?', '풀은 빛을 내지 않아. 새잎이 생긴 까닭을 말하는 보기를 찾아봐.'] },
-  { id: 'water', name: '흐르는 물', emoji: '💧', x: 40, y: 62, look: 'obs-water', text: '돌 사이로 물이 흐르고, 물가에 풀이 자라고 있어.', choices: ['흐르니까 동물이야.', '생물이 살아가는 데 필요한 환경이야.', '소리가 나니까 살아 있어.'], correct: 1,
+  { id: 'water', name: '흐르는 물', emoji: '💧', x: 33, y: 60, look: 'obs-water', text: '돌 사이로 물이 흐르고, 물가에 풀이 자라고 있어.', choices: ['흐르니까 동물이야.', '생물이 살아가는 데 필요한 환경이야.', '소리가 나니까 살아 있어.'], correct: 1,
     why: { 0: '흐르는 건 움직임일 뿐이야. 물이 자라거나 새끼를 낳는 모습이 보였어?', 2: '물소리는 물이 돌에 부딪혀서 나. 물이 자라는지 생각해 봐.' },
     proof: '물은 흐르지만 자라지 않아. 물가의 풀은 이 물이 있어야 살아.',
     retry: ['큰 그림에서 물과 물가의 풀을 함께 봐.', '물이 새잎을 내거나 자라는 모습이 보였어? 풀과 견줘 봐.', '움직인다고 모두 살아 있는 건 아니야. 물가의 풀에게 물이 어떤 것인지 생각해 봐.'] },
-  { id: 'sun', name: '햇빛', emoji: '☀️', x: 56, y: 36, look: 'obs-sun', text: '밝은 곳에서 풀잎이 빛을 받고 있어.', choices: ['식물이 양분을 만드는 데 쓰여.', '빛이 밝으니 살아 있어.', '햇빛이 풀을 먹고 따뜻해져.'], correct: 0,
+  { id: 'sun', name: '햇빛', emoji: '☀️', x: 51, y: 33, look: 'obs-sun', text: '밝은 곳에서 풀잎이 빛을 받고 있어.', choices: ['식물이 양분을 만드는 데 쓰여.', '빛이 밝으니 살아 있어.', '햇빛이 풀을 먹고 따뜻해져.'], correct: 0,
     why: { 1: '밝다고 살아 있는 건 아니야. 빛이 자라는 모습이 보였어?', 2: '햇빛은 무엇을 먹지 않아. 빛을 받는 풀잎이 무엇을 하는지 봐.' },
     proof: '햇빛은 자라지 않아. 풀잎은 이 빛을 받아 양분을 만들어.',
     retry: ['큰 그림에서 빛이 어디에 닿는지 봐.', '빛이 자라거나 새잎을 내는 모습이 보였어? 빛을 받는 풀잎과 견줘 봐.', '밝다고 살아 있는 건 아니야. 풀잎이 빛을 받아 무엇을 하는지 말하는 보기를 찾아봐.'] },
-  { id: 'mushroom', name: '죽은 나무의 버섯', emoji: '🍄', x: 85, y: 76, look: 'obs-mushroom', text: '죽은 나무에 버섯이 자라고, 나무는 잘게 부서지고 있어.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.', '나무의 한 부분이라 생물이 아니야.'], correct: 1,
+  { id: 'mushroom', name: '죽은 나무의 버섯', emoji: '🍄', x: 85, y: 73, look: 'obs-mushroom', text: '죽은 나무에 버섯이 자라고, 나무는 잘게 부서지고 있어.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.', '나무의 한 부분이라 생물이 아니야.'], correct: 1,
     why: { 0: '풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 죽은 나무를 다시 살펴봐.', 2: '버섯은 나무 위에서 따로 자라났어. 버섯이 없는 곳의 나무와 견줘 봐.' },
     proof: '버섯은 움직이지 않아도 자라. 버섯이 자란 곳의 죽은 나무는 잘게 부서지고 있었지.',
     // A wrong pick points back to what was seen: the grass and the mushroom, neither of which moves.
@@ -57,13 +57,14 @@ export const seawaterFeedback = {
   last: '물 카드를 어느 상자에 놓았는지 봐. 바닷물도 물이니, 물이 스스로 자라는지 떠올려 봐.',
   success: '바닷물 자체는 비생물 요소야.\n그 안에는 작은 생물이 살 수 있어.\n그 생물은 생물 요소로 나눠.'
 };
-// clue: what was seen, in words that are not the role's definition. metrics: [풀, 동물, 쌓인 낙엽] against a first state of 65.
+// clue: what was seen, in words that are not the role's definition.
+// place: what visibly changes in the forest without this role (0 풀, 1 동물, 2 낙엽).
 export const roles = [
-  { id: 'producer', name: '생산자', emoji: '🌿', clue: '햇빛을 받는 곳에서 푸른 잎을 펼쳐. 무언가를 먹는 모습은 볼 수 없어.', target: '풀', result: '풀이 사라져서 풀을 먹는 동물부터 먹이가 줄어들어.', prediction: 'food', metrics: [5, 30, 65],
+  { id: 'producer', name: '생산자', emoji: '🌿', clue: '햇빛을 받는 곳에서 푸른 잎을 펼쳐. 무언가를 먹는 모습은 볼 수 없어.', target: '풀', result: '풀이 사라져서 풀을 먹는 동물부터 먹이가 줄어들어.', prediction: 'food', place: 1,
     proof: '풀은 아무것도 먹지 않고 햇빛을 받아 자랐지.' },
-  { id: 'consumer', name: '소비자', emoji: '🐸', clue: '긴 혀를 내밀어 메뚜기를 잡아 삼켰어.', target: '개구리', result: '풀을 먹는 동물이 사라져서 풀이 덜 먹히고 늘어나.', prediction: 'plants', metrics: [92, 0, 65],
+  { id: 'consumer', name: '소비자', emoji: '🐸', clue: '긴 혀를 내밀어 메뚜기를 잡아 삼켰어.', target: '개구리', result: '풀을 먹는 동물이 사라져서 풀이 덜 먹히고 늘어나.', prediction: 'plants', place: 0,
     proof: '개구리는 메뚜기를 잡아먹었지.' },
-  { id: 'decomposer', name: '분해자', emoji: '🍄', clue: '죽은 나무에 붙어 자라. 그 나무가 푸석하게 부서지고 있어.', target: '버섯', result: '낙엽과 죽은 나무가 분해되지 않고 쌓여.', prediction: 'leaves', metrics: [65, 65, 96],
+  { id: 'decomposer', name: '분해자', emoji: '🍄', clue: '죽은 나무에 붙어 자라. 그 나무가 푸석하게 부서지고 있어.', target: '버섯', result: '낙엽과 죽은 나무가 분해되지 않고 쌓여.', prediction: 'leaves', place: 2,
     proof: '버섯이 자란 죽은 나무는 푸석하게 부서지고 있었지.' },
 ];
 // P03 cards (2026-12-16): two observed living things for each way of getting food. The first three keep the role ids
@@ -89,13 +90,11 @@ export const organisms = [
 ];
 export const foodEdges = ['plants>grasshopper', 'plants>caterpillar', 'grasshopper>frog', 'caterpillar>frog', 'grasshopper>sparrow', 'caterpillar>sparrow', 'frog>snake', 'sparrow>snake'];
 export const chainEdges = ['plants>grasshopper', 'grasshopper>frog', 'frog>snake'];
-// P06: a prediction made before one organism is taken out (everything else stays the same). Both say "can", not "will".
-export const pathPredictions = [['A', 'A에서만 뱀까지 가는 먹이 길이 끊길 수 있어.'], ['both', 'A와 B 모두 뱀까지 가는 먹이 길이 끊길 수 있어.']];
 export const strategies = [
-  { id: 'source', name: '오염원 줄이기', emoji: '🚰', cost: 2, desc: '오염 물질이 물가로 들어오는 원인을 줄여.', effect: [35, 0, 0] },
-  { id: 'clean', name: '하천 청소', emoji: '💧', cost: 2, desc: '물가에 쌓인 쓰레기를 수거해.', effect: [25, 5, 0] },
-  { id: 'habitat', name: '서식처 보호', emoji: '🏞️', cost: 2, desc: '생물이 사는 곳인 서식처를 지켜.', effect: [0, 45, 5] },
-  { id: 'trees', name: '나무 심기', emoji: '🌳', cost: 2, desc: '훼손된 숲에 나무를 심어 숲을 돌봐.', effect: [5, 10, 40] },
+  { id: 'source', name: '오염원 줄이기', emoji: '🚰' },
+  { id: 'clean', name: '하천 청소', emoji: '💧' },
+  { id: 'habitat', name: '서식처 보호', emoji: '🏞️' },
+  { id: 'trees', name: '나무 심기', emoji: '🌳' },
 ];
 export const finalElements = [...organisms, { id: 'light', name: '햇빛', emoji: '☀️' }, { id: 'water', name: '물', emoji: '💧' }, { id: 'soil', name: '흙', emoji: '⛰️' }, { id: 'fungi', name: '버섯', emoji: '🍄' }];
 export const practiceActions = [
@@ -135,9 +134,9 @@ export const stagePredictions = {
   p08: { ask: '대책 없이 둔 물가는 시간이 지나면 어떻게 될까?', fit: 'worse',
     options: [['worse', '더 흐려지고 쓰레기가 쌓일 거야.'], ['same', '지금과 그대로일 거야.'], ['better', '저절로 맑아질 거야.']],
     result: '대책 없이 지낸 물가는 더 흐려졌어.' },
-  p09: { ask: '동전 6개로 대책 세 가지를 고를 수 있어. 어떻게 고르면 좋을까?', fit: 'mix',
-    options: [['mix', '물·서식처·숲을 고루 돌보는 대책을 섞어.'], ['water', '물을 돌보는 대책에 몰아서 써.']],
-    result: '물·서식처·숲을 고루 돌봐야 세 줄이 다 나아졌어.' },
+  p09: { ask: '더러워진 물가에 생물이 다시 돌아오게 하려면 어떻게 해야 할까?', fit: 'mix',
+    options: [['mix', '물도 맑게 하고, 살 곳도 만들어야 해.'], ['water', '물만 맑게 하면 돼.']],
+    result: '물이 맑아지고 살 곳이 생기자 생물이 차례로 돌아왔어.' },
   p10: { ask: '내가 만든 생태계에서 메뚜기가 사라져도 뱀까지 양분이 이어지려면 무엇이 가장 중요할까?', fit: 'web',
     options: [['web', '먹이 길이 여러 갈래로 이어진 그물'], ['many', '한 가지 생물을 아주 많이 두기'], ['strong', '가장 힘센 동물 하나']],
     result: '먹이 길이 여러 갈래라 메뚜기 없이도 양분이 이어졌어.' },

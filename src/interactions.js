@@ -4,7 +4,7 @@
 // or pressed a button in a dialog that had only just opened. A tap on another spot (the second organism of a link) is
 // never dropped, and neither are keyboard presses or the teacher's auto-play (detail 0).
 export const bounced = (e, last) => e.detail > 0 && e.timeStamp - last.t < 300 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
-export function mountInteractions({app,applyDrop,connectDrop,onScrub}) {
+export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
   let drag=null, suppressedUntil=0;
   const clear=()=>{
     if(!drag)return;
@@ -48,6 +48,7 @@ export function mountInteractions({app,applyDrop,connectDrop,onScrub}) {
     const item=source.dataset.item,action=source.dataset.action,value=source.dataset.value;
     clear();
     if(kind==='scrub'||moved)suppressedUntil=Date.now()+400;
+    if(kind==='lens'){onLens(e.clientX,e.clientY,moved);return;}
     if(!moved)return;
     if(kind==='edge'&&target&&target!==source&&target.dataset.action===action)connectDrop(value,target.dataset.value,action==='final-edge');
     else if(target?.dataset.drop===kind)applyDrop(kind,item,target.dataset.group);

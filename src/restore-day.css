@@ -1,0 +1,136 @@
+/* P09 「물가 되살리기」 (src/restore-day.js, 2026-12-24). Lengths inside .rd-river are % of the picture; the camera scales it. */
+@property --r{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --g1{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --g2{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --g3{syntax:'<percentage>';inherits:false;initial-value:0%}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area[data-stage="p09"]:not(#_){padding:0 4px 4px}
+.rd{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;user-select:none;-webkit-user-select:none}
+.rd [hidden]{display:none!important}
+.rd-scene{position:relative;flex:1;min-height:0;overflow:hidden;border-radius:24px;background:#6f8f6a;box-shadow:0 0 0 4px #fff,0 0 0 7px #17493a,0 14px 30px #16302355;margin:7px}
+.rd-river{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.45,0,.2,1)}
+.rd-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+/* A healed place spreads out from where the child worked. */
+.rd-heal{opacity:1}
+.rd-water{-webkit-mask-image:radial-gradient(circle at 20% 46%,#000 calc(var(--r) - 16%),#0000 var(--r));mask-image:radial-gradient(circle at 20% 46%,#000 calc(var(--r) - 16%),#0000 var(--r));transition:--r .8s}
+.rd-water.on{--r:118%;transition:--r 2.6s cubic-bezier(.35,.1,.4,1)}
+.rd-water.bail{animation:rd-bail 2.4s ease-in-out}
+.rd-bank{--r:calc(var(--grow,0)*5%);-webkit-mask-image:radial-gradient(circle at 12% 62%,#000 calc(var(--r) - 16%),#0000 var(--r));mask-image:radial-gradient(circle at 12% 62%,#000 calc(var(--r) - 16%),#0000 var(--r));transition:--r .7s}
+.rd-bank.on{--r:118%;transition:--r 2.2s cubic-bezier(.35,.1,.4,1)}
+.rd-hill{--m:radial-gradient(circle at 69% 42%,#000 calc(var(--g1) - 9%),#0000 var(--g1)),radial-gradient(circle at 79% 51%,#000 calc(var(--g2) - 9%),#0000 var(--g2)),radial-gradient(circle at 87.5% 37%,#000 calc(var(--g3) - 9%),#0000 var(--g3)),radial-gradient(circle at 80% 45%,#000 calc(var(--r) - 16%),#0000 var(--r));-webkit-mask-image:var(--m);mask-image:var(--m);transition:--g1 .9s,--g2 .9s,--g3 .9s,--r .8s}
+.rd-hill.on{--r:118%;transition:--g1 .9s,--g2 .9s,--g3 .9s,--r 2.2s cubic-bezier(.35,.1,.4,1)}
+.rd-living{opacity:0;transition:opacity 1.6s ease}.rd-living.on{opacity:1}
+@keyframes rd-bail{0%,15%{--r:0%}45%,55%{--r:26%}100%{--r:0%}}
+/* The stream from the pipe */
+.rd-flow{position:absolute;left:18.6%;top:46.5%;width:5%;height:12%;pointer-events:none}
+.rd-flow i{position:absolute;left:0;top:0;width:15%;aspect-ratio:1;border-radius:50%;background:#7a4d1fd9;animation:rd-fall 1.5s linear infinite}
+.rd-flow i:nth-child(2){animation-delay:-.3s;left:14%}.rd-flow i:nth-child(3){animation-delay:-.62s;left:6%}.rd-flow i:nth-child(4){animation-delay:-.9s;left:20%}.rd-flow i:nth-child(5){animation-delay:-1.2s;left:9%}
+.rd-flow.clear i{background:#e9fbffcc;width:9%;transition:background 1s}
+@keyframes rd-fall{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:1}70%{transform:translate(290%,560%) scale(1)}100%{transform:translate(620%,690%) scale(1.5);opacity:0}}
+.rd-swim{position:absolute;left:46.5%;top:59%;width:6%;opacity:0;transition:opacity 1s 1.4s;pointer-events:none;animation:rd-swim 11s ease-in-out infinite}
+.rd-swim.on{opacity:.92}.rd-swim img,.rd-act img,.rd-pipe img,.rd-litter img{display:block;width:100%}
+@keyframes rd-swim{0%,100%{transform:translate(0,0)}46%{transform:translate(-120%,18%)}50%{transform:translate(-120%,18%) scaleX(-1)}96%{transform:translate(0,0) scaleX(-1)}}
+/* Wrong tools show what happens: the fish leaves, the bucket cannot keep up. */
+.rd-act{position:absolute;left:32%;top:49%;width:8%;pointer-events:none}.rd-act img{display:none}
+.rd-act.fish img:first-child{display:block;animation:rd-flee 2.4s ease-in-out both}
+.rd-act.bucket img:last-child{display:block;animation:rd-scoop 2.4s ease-in-out both}
+@keyframes rd-flee{0%{transform:translate(60%,-240%) rotate(-50deg);opacity:0}18%{opacity:1}30%{transform:translate(0,0)}46%{transform:translate(-22%,4%) rotate(9deg)}54%{transform:translate(-22%,4%) rotate(-9deg)}62%{transform:translate(-22%,4%) rotate(0) scaleX(-1)}94%{opacity:1}100%{transform:translate(330%,60%) scaleX(-1);opacity:0}}
+@keyframes rd-scoop{0%{transform:translate(120%,-120%);opacity:0}15%{opacity:1}30%{transform:translate(0,-10%) rotate(-38deg)}50%{transform:translate(0,-16%) rotate(0)}85%{opacity:1}100%{transform:translate(140%,-150%);opacity:0}}
+/* Things to touch: solid disc, thick white, dark green ring (the P01 mark). */
+.rd button{font:inherit;color:#12372b;cursor:pointer;touch-action:none}
+html body #app .stage-page .rd :is(.rd-pipe,.rd-litter:not(.in),.rd-hole.grown):disabled:not(#_):not(#__){opacity:1}
+html body #app .stage-page .rd:not([data-view="trees"]) .rd-hole:not(.grown):not(#_):not(#__){opacity:0}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .rd :is(.rd-mark,.rd-pipe,.rd-litter,.rd-hole):not(#_):not(#__){position:absolute;translate:-50% -50%;padding:0;border:0;background:none;box-shadow:none;min-height:0;outline:none;border-radius:50%;animation:none}
+.rd-mark{display:grid;justify-items:center;gap:8px;width:max-content;transition:opacity .35s,scale .35s}
+.rd-disc{display:block;width:clamp(84px,9vw,132px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#fffdf1;border:5px solid #fff;box-shadow:0 0 0 4px #17493a,0 10px 18px #0b2419a6}
+.rd-disc img{display:block;width:100%;height:100%;object-fit:cover}.rd-mark[data-value="go:clean"] img{object-fit:contain;padding:12%}
+.rd-mark b,.rd-card b{padding:3px 14px;border-radius:999px;border:2px solid #17493a;background:#fffdf1;font-size:clamp(18px,1.7vw,24px);font-weight:900;line-height:1.3;white-space:nowrap;box-shadow:0 3px 0 #0b241966}
+.rd-mark:not(:disabled) .rd-disc{animation:rd-call 1.8s ease-in-out infinite}
+.rd:not([data-view="all"]) .rd-mark,.rd-mark.done{opacity:0;scale:.6;pointer-events:none}
+@keyframes rd-call{50%{box-shadow:0 0 0 4px #17493a,0 0 0 14px #ffe48fb0,0 10px 18px #0b2419a6}}
+.rd-pipe{left:19%;top:42.8%;width:6.2%;height:14.4%}
+html body #app .stage-page .rd .rd-pipe:not(#_):not(#__){border-radius:50%}
+.rd-pipe img{height:100%;object-fit:fill;opacity:0;transition:opacity .2s}.rd-pipe.fixed img{opacity:1;filter:drop-shadow(0 2px 2px #0008)}
+.rd[data-view="source"] .rd-pipe:not(.fixed)::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:4px dashed #fff;box-shadow:0 0 0 3px #17493a,inset 0 0 0 3px #17493a;animation:rd-beat 1.3s ease-in-out infinite}
+.rd[data-view="source"]:not([data-tool=""]) .rd-pipe:not(.fixed)::after,.rd-pipe.drop-ready::after{border-style:solid!important;border-color:#ffd75e!important;box-shadow:0 0 0 3px #17493a,0 0 26px 8px #fff3b0!important}
+@keyframes rd-beat{50%{scale:1.12}}
+.rd-litter{filter:drop-shadow(0 .3vw .2vw #1a0f0580);transition:opacity .2s}
+.rd-litter:nth-of-type(even) img{rotate:-8deg}.rd-litter.in{opacity:0;pointer-events:none}
+.rd[data-view="clean"] .rd-litter:not(.in) img{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff);animation:rd-wiggle 2.6s ease-in-out infinite}
+.rd[data-view="clean"] .rd-litter:nth-of-type(3n) img{animation-delay:-.9s}.rd[data-view="clean"] .rd-litter:nth-of-type(3n+1) img{animation-delay:-1.7s}
+@keyframes rd-wiggle{0%,80%,100%{transform:none}86%{transform:rotate(-7deg)}94%{transform:rotate(7deg)}}
+.rd-basket{position:absolute;right:16%;bottom:9%;width:clamp(180px,25%,330px);padding:4%;margin:-4%;box-sizing:content-box;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff) drop-shadow(0 12px 10px #10261c80)}
+.rd-basket img{display:block;width:100%}.rd-basket img+img{position:absolute;width:24%;left:calc(22% + var(--n)*9%);top:30%;opacity:0;transition:opacity .15s .5s;rotate:calc(var(--n)*17deg - 30deg)}.rd-basket img.in{opacity:1}
+.rd-basket img:nth-child(3){--n:3}.rd-basket img:nth-child(4){--n:1.4;top:36%!important}.rd-basket img:nth-child(5){--n:4;top:38%!important}.rd-basket img:nth-child(6){--n:2.4;top:40%!important}.rd-basket img:nth-child(2){--n:0}.rd-basket.drop-ready{outline:none!important;background:none!important;scale:1.08}
+.rd-fly{position:fixed;z-index:50;pointer-events:none}
+.rd-hole{width:7.4%;aspect-ratio:1;opacity:0;pointer-events:none;transition:opacity .4s}
+.rd[data-view="trees"] .rd-hole,.rd-hole.grown{opacity:1}.rd[data-view="trees"] .rd-hole:not(.grown){pointer-events:auto}
+.rd-pit{position:absolute;left:10%;right:10%;bottom:4%;height:34%;border-radius:50%;background:radial-gradient(#2c1608 45%,#5a3115 72%);border:3px dashed #fff;box-shadow:0 0 0 3px #17493a;animation:rd-beat 1.6s ease-in-out infinite}
+.rd-hole .specimen-art{position:absolute;left:0;bottom:12%;width:100%;height:auto;opacity:0;transform-origin:50% 96%;scale:.62;transition:scale .7s cubic-bezier(.2,.9,.3,1.5)}
+.rd-hole:is(.planted,.grown) .specimen-art{opacity:1;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}.rd-hole.grown .specimen-art{scale:1.18;filter:drop-shadow(0 4px 3px #10261c66)}
+.rd-hole:is(.planted,.grown) .rd-pit{display:none}
+.rd-hole.planted::after{content:"";position:absolute;right:-6%;top:-6%;width:34%;aspect-ratio:1;border-radius:50% 0 50% 50%;rotate:-45deg;background:#48b9ee;border:3px solid #fff;box-shadow:0 0 0 3px #17493a;animation:rd-beat 1.2s ease-in-out infinite}
+.rd-rain{position:absolute;inset:-30% 5% 30%;opacity:0;background:radial-gradient(ellipse 5% 12% at 20% 20%,#bfeaff 98%,#0000),radial-gradient(ellipse 5% 12% at 50% 5%,#bfeaff 98%,#0000),radial-gradient(ellipse 5% 12% at 80% 24%,#bfeaff 98%,#0000),radial-gradient(ellipse 5% 12% at 36% 50%,#bfeaff 98%,#0000),radial-gradient(ellipse 5% 12% at 66% 46%,#bfeaff 98%,#0000)}
+.rd-hole.wet .rd-rain{animation:rd-rain .85s ease-in}
+@keyframes rd-rain{0%{opacity:0;transform:translateY(-30%)}25%{opacity:1}100%{opacity:0;transform:translateY(45%)}}
+.rd-hole.drop-ready .rd-pit{border-style:solid;border-color:#ffd75e;box-shadow:0 0 0 3px #17493a,0 0 20px 8px #fff3b0}
+/* Living things come back and the food arrows light up. */
+.rd-org{position:absolute;translate:-50% -50%;opacity:0;pointer-events:none}
+.rd-org>.specimen-art{display:block;width:100%;height:auto;filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 7px 5px #10261c80)}
+.rd-org.here{opacity:1;animation:rd-come .8s cubic-bezier(.2,.8,.3,1.2)}.rd-org.here>.specimen-art{animation:rd-breathe 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.rd-org[data-org="frog"].here>.specimen-art{animation-delay:-1.3s}.rd-org[data-org="snake"].here>.specimen-art{animation-delay:-2.2s}
+@keyframes rd-come{0%{opacity:0;transform:translate(120%,-30%) scale(.7)}40%{opacity:1}70%{transform:translate(-6%,-12%)}100%{transform:none}}
+.rd-org[data-org="plants"].here,.rd-org[data-org="mushroom"].here{animation-name:rd-sprout;transform-origin:50% 95%}
+@keyframes rd-sprout{0%{opacity:0;transform:scale(.1)}70%{transform:scale(1.14)}100%{opacity:1;transform:none}}
+@keyframes rd-breathe{50%{transform:scale(1.03,.97)}}
+.rd-org.visit{z-index:3;animation:rd-visit 2.9s ease-in-out both}.rd-org.visit>.specimen-art{animation:rd-look 2.9s linear both}
+@keyframes rd-visit{0%{opacity:0;transform:translate(170%,-20%)}16%{opacity:1}26%,72%{opacity:1;transform:none}100%{opacity:0;transform:translate(190%,-10%)}}
+@keyframes rd-look{0%,38%{transform:none}40%,54%{transform:scaleX(-1)}56%,70%{transform:none}72%,100%{transform:scaleX(-1)}}
+.rd-think{position:absolute;left:50%;bottom:88%;display:none;place-items:center;width:84%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 .28vw #17493a;translate:-50% 0}
+.rd-think::before,.rd-think::after{content:"";position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 0 .22vw #17493a}
+.rd-think::before{width:22%;aspect-ratio:1;left:22%;bottom:-14%}.rd-think::after{width:12%;aspect-ratio:1;left:14%;bottom:-28%}
+.rd-org.visit .rd-think{display:grid;animation:rd-think .3s .7s both cubic-bezier(.2,.9,.3,1.4)}
+@keyframes rd-think{from{scale:0}}
+.rd-think .specimen-art{width:72%;height:auto;filter:brightness(0);opacity:.2}.rd-think b{position:absolute;font-size:3.4vw;font-weight:900;color:#c4481d;line-height:1}
+.rd-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rd-arrows g{opacity:0;transition:opacity .5s .5s}.rd-arrows g.on{opacity:1}
+.rd-arrows path{fill:none;stroke:#17493a;stroke-width:1.15;stroke-linecap:round}.rd-arrows path+path{stroke:#ffd75e;stroke-width:.62;stroke-dasharray:1.7 1;animation:rd-food 1s linear infinite}
+.rd-arrows [data-arrow="mushroom"] path+path{stroke:#e8a35c}
+.rd-arrows marker path{fill:#ffd75e;stroke:#17493a;stroke-width:1.2;animation:none}
+@keyframes rd-food{to{stroke-dashoffset:-2.7}}
+/* Trays */
+.rd-tray{display:flex;justify-content:center;align-items:end;gap:clamp(10px,1.6vw,24px);z-index:4}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .rd :is(.rd-card,.rd-answer,.rd-out):not(#_):not(#__){position:relative;border:4px solid #fff;border-radius:26px;background:#fffdf1;box-shadow:0 0 0 4px #17493a,0 9px 0 4px #0b241966;outline:none;animation:none}
+.rd-card{display:grid;justify-items:center;align-content:end;gap:4px;width:clamp(112px,12vw,164px);padding:10px 8px 8px;transition:translate .15s,scale .15s}
+.rd-card>img,.rd-card>.specimen-art{width:auto;max-width:92%;height:clamp(64px,8.4vh,92px);object-fit:contain;filter:drop-shadow(0 4px 3px #10261c40);pointer-events:none}
+.rd-card b{border:0;box-shadow:none;background:none;padding:0}
+html body #app .stage-page .rd .rd-card[aria-pressed="true"]:not(#_):not(#__){background:#ffe48f;translate:0 -10px}
+html body #app .stage-page .rd .rd-card.dragging:not(#_):not(#__){opacity:.4}
+.rd-out{position:absolute!important;left:22px;top:22px;z-index:5;min-height:52px;padding:6px 18px;font-size:clamp(18px,1.6vw,22px)!important;font-weight:900!important}
+html body #app .stage-page .rd .rd-out:not(#_):not(#__){position:absolute;border-width:3px;border-radius:999px;box-shadow:0 0 0 3px #17493a,0 5px 0 3px #0b241955}
+.rd-why{flex-direction:column;align-items:center;gap:12px}
+html body #app .stage-page .rd .rd-why h3:not(#_){margin:0;padding:6px 24px;border-radius:999px;background:#fffdf1;border:3px solid #17493a;font-size:clamp(22px,2.2vw,30px);font-weight:900;color:#12372b;box-shadow:0 4px 0 #0b241966}
+.rd-why>div{display:flex;gap:clamp(12px,1.8vw,26px);width:100%;justify-content:center}
+.rd-answer{display:grid;justify-items:center;align-content:space-between;gap:8px;flex:1 1 0;max-width:310px;padding:14px 12px}
+.rd-answer span{display:flex;align-items:center;justify-content:center;gap:4px;height:clamp(76px,12vh,116px)}
+.rd-answer span>*{height:100%;width:auto;max-width:50%;object-fit:contain}
+.rd-answer b{font-size:clamp(18px,1.7vw,23px);font-weight:900;line-height:1.3;word-break:keep-all}
+.rd-clock circle{fill:#eef7fb;stroke:#17493a;stroke-width:4}.rd-clock path{fill:none;stroke:#17493a;stroke-width:4;stroke-linecap:round}.rd-clock path+path{stroke:#d9632f}
+.activity-shell .rd-tray{position:absolute;left:0;right:0;bottom:26px;padding:0 24px;pointer-events:none}.activity-shell .rd-tray button{pointer-events:auto}
+/* The work happens where the ring calls; the general dashed frame would only add noise here. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .rd .next-target:not(#_):not(#__):not(:focus-visible){outline:none}
+html body #app .stage-page .rd .rd-card.next-target:not(#_):not(#__),html body #app .stage-page .rd .next-group .rd-card:not(#_):not(#__){animation:rd-nod 2.2s ease-in-out infinite}
+@keyframes rd-nod{0%,70%,100%{transform:none}80%{transform:translateY(-7px)}90%{transform:none}}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .rd button:focus-visible:not(#_):not(#__){outline:5px solid #ffb020;outline-offset:7px}
+.drag-ghost.rd-ghost{display:block;width:clamp(96px,11vw,150px);height:auto;padding:0;border:0;background:none;box-shadow:none;transform:translate(-50%,-50%) rotate(-4deg);opacity:1}
+.drag-ghost.rd-ghost>img{display:block;width:100%;height:auto;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 12px 9px #10261c66)}.drag-ghost.rd-ghost>b{display:none}
+.rd .drop-ready{outline:none!important;background:none!important}
+/* Portrait and small screens: the window shows 82% of the river's width, so every mark and animal is in it; the tray sits under it. */
+.activity-flow .rd-scene{flex:none;aspect-ratio:1.45;max-height:max(290px,56dvh)}
+.activity-flow .rd-tray{padding:14px 8px 10px;flex-wrap:nowrap}.activity-flow .rd-card{flex:0 1 164px;width:auto;min-width:0}
+.activity-flow .rd-disc{width:clamp(72px,12vw,110px)}
+@media(orientation:portrait) and (min-width:700px){.activity-flow .rd-card{flex-basis:190px;padding-block:18px 14px}.activity-flow .rd-card>img,.activity-flow .rd-card>.specimen-art{height:104px}.activity-flow .rd-think b{font-size:5vw}.activity-flow .rd-card b,.activity-flow .rd-mark b{font-size:24px}}
+@media(max-width:520px){.rd-tray{gap:10px}.rd-card b,.rd-answer b{font-size:16px}.rd-answer{padding:8px 4px}.rd-think b{font-size:7vw}.activity-flow .rd-disc{width:60px}.rd-mark b{font-size:15px;padding-inline:8px}}
+.rd-still,.rd-still *,html.reduced-motion .rd *,html.reduced-motion .rd *::after{transition:none!important}
+html.reduced-motion .rd *,html.reduced-motion .rd *::after{animation:none!important}
+html.reduced-motion .rd :is(.rd-org.visit,.rd-act.fish img:first-child,.rd-act.bucket img:last-child){opacity:1}
+@media(prefers-reduced-motion:reduce){.rd *,.rd *::after{animation:none!important;transition:none!important}.rd .rd-org.visit{opacity:1}}

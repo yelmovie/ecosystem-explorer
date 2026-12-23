@@ -201,7 +201,7 @@
 | 번호 · 파일 | 만든 도구 | 날짜 · 과정 | 이용 조건 | 근거 | 상태 |
 |---|---|---|---|---|---|
 | **IMG-16** `assets/web/resident-{bawu,songi,deuri,garam,hangyeol}.webp` 5장 | Codex 기본 이미지 도구(GPT 이미지). 참고 그림은 이 앱의 모아 초상 1장(화풍만) | 2026-12-17. 5명 시트 1장을 한 명씩 잘라 높이 520px webp로 저장. 실존 인물 아님, 글자 없음 | 다른 GPT 이미지 줄과 같음 | 원본 `_scratch/design-14-20261217/sheet.png` | 확인됨 |
-| **VOX-08** `assets/audio/voices/resident-{1~5}-{arrive,thanks}.mp3` 10줄 | ElevenLabs `eleven_v4`. Voice Library 목소리 Grandfather Namchun·수진·sena·Jisun·Rowan. 실제 인물 복제 아님 | 2026-12-17. 줄별 requestId·받아쓰기·SHA-256 기록 | VOX-01과 같음(Creator 요금제) | `docs/VOICE-RESIDENTS-20261217.json` | 확인됨 |
+| **VOX-08** `assets/audio/voices/resident-{1~5}-{arrive,thanks}.mp3` 10줄 | ElevenLabs `eleven_v4`. Voice Library 목소리 Grandfather Namchun·수진·Jusen(들이, 2026-12-24부터. 전에는 sena)·Jisun·Rowan. 실제 인물 복제 아님 | 2026-12-17. 줄별 requestId·받아쓰기·SHA-256 기록 | VOX-01과 같음(Creator 요금제) | `docs/VOICE-RESIDENTS-20261217.json` | 확인됨 |
 
 ## 2026-12-18 빠진 카드 그림 5장
 
@@ -214,4 +214,8 @@
 | 번호 · 파일 | 만든 도구 | 날짜 · 과정 | 이용 조건 | 근거 | 상태 |
 |---|---|---|---|---|---|
 | **IMG-21** `assets/web/resident-px-{bawu,songi,deuri,garam,hangyeol}.webp` 5장(64×72 무손실 webp, 약 3KB) | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림은 이 앱의 주인공 걷기 그림(IMG-05 계열 `moa-walk-v4`의 정면 한 칸)과 주민 초상 5명(IMG-16) | 2026-12-18. 5명이 한 줄로 선 투명 시트 1장을 한 명씩 잘라 10분의 1로 줄여(점 추출) 주인공과 같은 64×72 칸에 발을 맞춰 넣었다. 실존 인물 아님, 글자 없음 | 다른 GPT 이미지 줄과 같음 | 원본 `_scratch/design-14-20261218/npc-sheet.png`(sha256 앞 16자 `682b72abf7fdc550`), 프롬프트 `npc-gen-sheet.sh` | 확인됨 |
+| **IMG-22** `learning-v3/lab-no-{producer,consumer,decomposer}.webp` 3장 | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림은 이 앱의 숲 실험 그림 `learning-v2/forest-floor-lab-v3.webp` | 2026-12-24. 같은 숲에서 한 역할만 없앤 장면. 실존 장소·인물 아님, 글자 없음 | 다른 GPT 이미지 줄과 같음 | 원본 `.tmp/run-art-20261224/lab-no-*.png`(sha256 앞 16자 producer `52103eb8d812986a`, consumer `1f7363d1a3df1d0f`, decomposer `99dcab3832867873`), 프롬프트 `gen2.sh` | 확인됨 |
+| **IMG-23** `assets/web/restore-{bag,bottle,can,tray,wrapper,filter,bucket,fish}.webp` 8장 | `gpt-imagegen` 스킬(ChatGPT 앱의 Codex 이미지 도구, GPT 이미지). 참고 그림은 이 앱의 `learning-v2/river-neglect.webp`와 생물 카드 묶음 | 2026-12-24. 투명 시트 1장(4×2칸)을 칸별로 잘랐다. 상표·글자 없음 | 다른 GPT 이미지 줄과 같음 | 원본 `.tmp/p09-20261224/sheet.png`(sha256 앞 16자 `28bbf8ff1e8e737c`) | 확인됨 |
+| **IMG-24** `assets/web/restore-heal-{water,spots,bank,hill}.webp` 4장, `learning-v3/meadow-time.webp` 1장 | 새로 생성하지 않음. 앞의 네 장은 이 앱의 `river-protect`에서 되살아난 부분만 오려 낸 층, `meadow-time`은 `habitat-valley`에서 해를 지운 사본 | 2026-12-24, 자체 편집 | 바탕 그림 줄과 같음 | 바탕 그림은 저장소 안 | 확인됨 |
 | **VOX-09** `assets/audio/voices/resident-{1~5}-chat-{1~3}.mp3` 15줄 | ElevenLabs `eleven_v4`. VOX-08과 같은 목소리 5개. 실제 인물 복제 아님 | 2026-12-18. 줄별 requestId·받아쓰기·SHA-256 기록. 867자 | VOX-01과 같음(Creator 요금제) | `docs/VOICE-RESIDENTS-CHAT-20261218.json` | 확인됨(사람이 귀로 듣지는 않음) |
+| **VOX-10** 2026-12-24 새로 녹음한 57줄(「네」를 뺀 줄, 들이 5줄, 새 놀이 `orb-p06-*`·`torch-p07-*`·`wheel-p02-*`, p09 안내·힌트·개념) | ElevenLabs `eleven_v4`. 들이만 Yuna에서 Jusen - Gentle, Warm & Clear로 바꿨고 나머지는 쓰던 목소리. 실제 인물 복제 아님 | 2026-12-24. 줄별 requestId·받아쓰기·SHA-256 기록. 약 2,200자(재녹음 포함 약 8,600자) | VOX-01과 같음(Creator 요금제) | `docs/VOICE-FILL-20261118.json`, `VOICE-MOA-20261211.json`, `VOICE-PROVENANCE-20261110.json`, `VOICE-RESIDENTS-20261217.json`, `VOICE-RESIDENTS-CHAT-20261218.json` | 확인됨(사람이 귀로 듣지는 않음) |

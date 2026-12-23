@@ -116,9 +116,6 @@ body:has(.preview-banner) .map-title-chip{top:82px}
 .activity-page .hint-heading b{min-width:0;font-size:var(--support-size)}
 .activity-page .hint-heading .icon-button{flex-shrink:0}
 .activity-page .hint-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-.activity-page .metrics>div{display:grid;grid-template-columns:minmax(80px,auto) minmax(32px,1fr) minmax(80px,auto);gap:8px}
-.activity-page .metrics>div>span,.activity-page .metrics b{width:auto;min-width:0;flex-basis:auto}
-.activity-page .metrics .meter{min-width:0;width:100%;background:#dfe5d3;box-shadow:inset 0 1px 3px #203f341a}
 
 /* Field trays keep the illustration and the criterion in the same reading order. */
 .activity-page :is(.specimen-tray,.placed-cards){gap:16px}
@@ -146,10 +143,6 @@ body:has(.preview-banner) .map-title-chip{top:82px}
 .activity-page .element-grid .element>span{line-height:1;max-width:100%}
 .activity-page .element-grid .element .specimen-art{max-width:100%;object-fit:contain}
 .activity-page .element-grid .element i{top:4px;right:4px;display:grid;place-items:center;width:16px;height:16px;line-height:1;font-size:14px;font-style:normal;background:var(--forest);color:#fff;border-radius:50%}
-.activity-page .strategy-card{display:grid;grid-template-columns:72px minmax(0,1fr) 48px;gap:16px;align-items:center}
-.activity-page .strategy-card .strategy-art{display:flex;align-items:center;justify-content:center;width:72px;height:72px;flex-basis:auto;border-radius:16px}
-.activity-page .strategy-card .strategy-art .specimen-art{width:64px;height:64px;max-width:100%}
-.activity-page .strategy-card .cost{min-width:0;width:auto}
 .teacher-skip{position:relative;right:auto;bottom:auto;margin:16px 0 0 auto;width:fit-content;max-width:100%;flex-wrap:wrap;justify-content:center}
 body:has(.teacher-skip) .activity-page{padding-bottom:24px}
 .activity-page{padding-bottom:max(24px,env(safe-area-inset-bottom));scroll-margin-top:16px}
@@ -195,9 +188,6 @@ body:has(.teacher-skip) .activity-page{padding-bottom:24px}
   .activity-page .role-token{padding:12px;gap:12px}
   .activity-page .observation-note{padding:12px}
   .activity-page .hint-actions>*{width:100%;justify-content:center}
-  .activity-page .strategy-card{grid-template-columns:48px minmax(0,1fr) 44px;gap:8px}
-  .activity-page .strategy-card .strategy-art{width:48px;height:56px;border-radius:12px}
-  .activity-page .strategy-card .strategy-art .specimen-art{width:48px;height:48px}
 }
 @media(max-height:440px){
   body:has(.activity-page) .topbar{position:relative;min-height:64px}

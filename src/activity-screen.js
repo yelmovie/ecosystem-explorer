@@ -1,28 +1,31 @@
 import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, organisms, foodEdges, strategies, practiceActions, stagePredictions } from './data.js';
-import { evidenceCount, recovery, reachable, strategyCost } from './engine.js';
-import { experimentView, finalView, causeView, compareView, timeView, strategyView } from './experiences.js';
-import { renderMetrics as metrics } from './metrics.js';
+import { evidenceCount, reachable } from './engine.js';
+import { experimentView, finalView, causeView, compareView, timeView } from './experiences.js';
 import { activityGuidance, activityHint, learningNotes } from './learning.js';
 import { emphasizeConcept } from './concept-focus.js';
 import { nextUnplaced, readyToRecord, activityProgress } from './progress.js';
 import { specimenArt, riverArt, setArtStage } from './visuals.js';
 import { replaying, canReplay } from './achievement.js';
+import { restoreView } from './restore-day.js';
 
 export { mountConceptRecall } from './concept-recall.js';
 export { emphasizeConcept } from './concept-focus.js';
 export { timeReflection } from './experiences.js';
 export { mountInteractions } from './interactions.js';
+export { mountRestoreDay } from './restore-day.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
-export { mountNutrientRun, mountLaneRun, sortRun, causeRun } from './nutrient-run.js';
 export { playbackStep, playbackDelay } from './playback.js';
-export { readyToRecord, nextUnplaced, nextConnection, importFoodWeb, reads, p06Unread, p06Effects, effectAnswers } from './progress.js';
+export { mountTorch } from './torch.js';
+export { readyToRecord, activityProgress, nextUnplaced, nextConnection, importFoodWeb, reads, p06Unread, p06Effects, p06Step, p06Next, effectAnswers } from './progress.js';
+export { orbMove, orbReset, orbEnded, orbLines } from './orb.js';
 export { playFeedback } from './feedback.js';
+export { mountTimeWheel, wheelItems } from './time-wheel.js';
 export { specimenArt } from './visuals.js';
 
 const ro = word => { const text=word.replace(/[^가-힣]+$/,''), code=text.charCodeAt(text.length-1)-0xAC00, last=code%28; return !(code>=0)||last===0||last===8?'로':'으로'; };
 const stageTitles = {
   p01: '물가 관찰', p02: '생물과 환경', p03: '생물의 역할', p04: '생태계 모형 실험',
-  p05: '먹이그물 잇기', p06: '먹이 길 비교', p07: '변화의 원인', p08: '물가의 전후', p09: '복원 작전',
+  p05: '먹이그물 잇기', p06: '양분 구슬', p07: '변화의 원인', p08: '물가의 전후', p09: '물가 되살리기',
 };
 const finalTitles = { report: '최종 보고', design: '생태계 설계', ending: '탐험 마무리', certificate: '인증서' };
 
@@ -37,7 +40,7 @@ export function createActivityView(context) {
   function guidanceContext() {
     const { state, route } = context;
     return {
-      completed:state.completed.includes(route)&&!replaying(state,route),selectedSpecimen:context.selectedSpecimen,selectedRole:context.selectedRole,strategyReflect:context.strategyReflect,designTab:context.designTab
+      completed:state.completed.includes(route)&&!replaying(state,route),selectedSpecimen:context.selectedSpecimen,selectedRole:context.selectedRole,designTab:context.designTab
     };
   }
   // L1 (2026-12-05): before an activity starts, the student picks a prediction (p04 and p06 ask their own inside).
@@ -108,7 +111,7 @@ subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next
     return `<div class="observation-layout${o?' is-inspecting':''}"><div class="scene observe-scene"><div class="observe-lens" data-drag="lens" data-item="lens" aria-hidden="true"><span></span></div>${observations.map(o=>
     btn(`<span class="observation-target">${specimenArt(o.id)}</span>${d.found.includes(o.id)?icon('check'):`<span class="observation-pin" aria-hidden="true">${icon('search')}</span>`}<b>${o.name}</b>`,'observe',o.id,`hotspot ${d.found.includes(o.id)?'found':''}`,
     `data-drop="lens" data-group="${o.id}" style="--px:${o.x/100};--py:${o.y/100}" aria-label="${o.name} 관찰" aria-pressed="${d.current===o.id}"`)).join('')}</div><aside class="observation-note">${o?`<figure class="observation-look">\
-<img src="./assets/learning-v3/${o.look}.webp" alt="돋보기로 크게 본 ${o.name}" width="640" height="640" decoding="async" draggable="false"><figcaption>돋보기로 본 모습</figcaption></figure><h3>${o.name}</h3>\
+<img src="./assets/learning-v3/${o.look}.webp" alt="돋보기로 크게 본 ${o.name}" width="640" height="640" decoding="async" draggable="false"><figcaption>돋보기로 본 모습</figcaption></figure>${btn('✕','observe',o.id,'note-close','aria-label="설명 닫기"')}<h3>${o.name}</h3>\
 <p>${o.text}</p>${found?`<p class="observation-proof">${icon('check')}<span>${o.proof}</span></p>`:o.choices.map((text,i)=>choice(text,'observe-answer',i)).join('')}`:''}<div class="observation-progress" role="status" aria-label="발견한 곳 ${d.found.length}/${observations.length}">
 <span>${icon('book')} 발견 <b>${d.found.length}/${observations.length}</b></span><div aria-hidden="true">${observations.map(v=>`<span class="${d.found.includes(v.id)?'found':''}">${d.found.includes(v.id)?icon('check'):''}</span>`).join('')}</div>
 </div></aside></div>${completedFooter('p01',d.found.length===observations.length,'관찰 마치기')}`;
@@ -119,8 +122,8 @@ subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next
     if(!context.selectedSpecimen)context.selectedSpecimen=nextUnplaced(specimens,d.groups);
     const card=s=>btn(`<span>${specimenArt(s.id)}</span><b>${s.name}</b>`,'specimen-pick',s.id,`drag-card ${context.selectedSpecimen===s.id?'selected':''}`,`data-drag="classify" data-item="${s.id}" aria-pressed="${context.selectedSpecimen===s.id}" aria-label="${s.name} 카드 선택"`);
     const runLeft=specimens.some(s=>!d.groups[s.id])||!d.transfer;
-    return `${runLeft?`<div class="run-call sort-run-call"><p>찾은 것을 들고 달리며 <b>생물 문</b>과 <b>비생물 문</b>으로 나눠 봐. 카드를 끌어 넣어도 돼.</p>\
-<button type="button" class="button primary nr-start" data-action="p02-run">▶ 분류 달리기</button></div>`:''}<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
+    return `${runLeft?`<div class="run-call sort-run-call"><p>시간이 흐르면 자랄까? 카드를 바로 끌어 넣어도 돼.</p>\
+<button type="button" class="button primary nr-start" data-action="p02-wheel">시간 태엽 돌리기</button></div>`:''}<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
     '생물이 살아갈 환경이야.']].map(([id,name,desc])=>`<section class="sort-zone" data-drop="classify" data-group="${id}" aria-label="${name} 조사 상자">${btn(`<b>${name}</b><span>${desc}</span>`,'specimen-place',id,'zone-label',
     `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>\
 ${specimens.every(s=>d.groups[s.id]===s.type)?`<div class="transfer"><span class="transfer-drag" data-drag="classify" data-item="seawater" title="위 상자로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/seawater.webp" alt="바닷가에서 유리병에 담은 바닷물" width="640" height="640" \
@@ -148,28 +151,20 @@ decoding="async" draggable="false"></span>\
 <div><p><b>처음 보는 곳</b> ${roleTransfer.text} 곰팡이는 어떤 역할일까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${roleTransfer.success}</p>`:''}</div>\
 ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',solved&&!!d.transfer,'역할 확인하기')}`;
   }
-  function renderExperiment(){const { state } = context;return experimentView(state.drafts.p04,{btn,choice,icon,tag,metrics,completedFooter,done:state.completed.includes('p04')&&!replaying(state,'p04')});}
+  function renderExperiment(){const { state } = context;return experimentView(state.drafts.p04,{btn,choice,completedFooter,done:state.completed.includes('p04')&&!replaying(state,'p04')});}
 
-  const upright={plants:[50,86],grasshopper:[22,61],caterpillar:[78,61],frog:[22,35],sparrow:[78,35],snake:[50,12]};
-  function webGraph(edges, { active = organisms.map(o=>o.id), selected = '', removed = '', action = 'edge', small = false, graphId = 'web', tap = [], tapAction = '' }={}) {
+  function webGraph(edges, { active = organisms.map(o=>o.id), selected = '', removed = '', action = 'edge', graphId = 'web' }={}) {
     const { state } = context;
-    const reached=removed?reachable(edges,active,removed):new Set(active);
-    // 2026-12-21: the two p06 panels are tall on a tablet, so they also get an upright web (food at the bottom, snake on top)
-    // that CSS shows in the shell layout; the wide one stays for short, wide panels. Nodes carry both places.
-    const lines=(pts,id,cls)=>`<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="web-lines${cls}" aria-hidden="true"><defs>\
-<marker id="arrow-${id}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6Z" fill="#438d75"/></marker></defs>${edges.map(e=>{const[a,b]=e.split('>'),
-    p=pts[a],q=pts[b];if(!p||!q||!active.includes(a)||!active.includes(b))return '';const off=a===removed||b===removed||!reached.has(a), dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
-    return `<line x1="${p.x+dx/len*7}" y1="${p.y+dy/len*7}" x2="${q.x-dx/len*8}" y2="${q.y-dy/len*8}" class="${off?'broken':'flow-line'}" marker-end="url(#arrow-${id})"/>${!off&&!state.reduced&&
+    const reached=removed?reachable(edges,active,removed):new Set(active),places=Object.fromEntries(organisms.map(o=>[o.id,o]));
+    const lines=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" class="web-lines" aria-hidden="true"><defs>\
+<marker id="arrow-${graphId}" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0 0 6 3 0 6Z" fill="#438d75"/></marker></defs>${edges.map(e=>{const[a,b]=e.split('>'),
+    p=places[a],q=places[b];if(!p||!q||!active.includes(a)||!active.includes(b))return '';const off=a===removed||b===removed||!reached.has(a), dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy);
+    return `<line x1="${p.x+dx/len*7}" y1="${p.y+dy/len*7}" x2="${q.x-dx/len*8}" y2="${q.y-dy/len*8}" class="${off?'broken':'flow-line'}" marker-end="url(#arrow-${graphId})"/>${!off&&!state.reduced&&
     !matchMedia('(prefers-reduced-motion: reduce)').matches?`<circle r="1" class="energy-dot"><animateMotion dur="2.8s" repeatCount="indefinite" path="M${p.x+dx/len*7},${p.y+dy/len*7} L${q.x-dx/len*8},${q.y-dy/len*8}"/>\
 </circle>`:''}`;}).join('')}</svg>`;
-    const wide=Object.fromEntries(organisms.map(o=>[o.id,o]));
-    const tall=Object.fromEntries(Object.entries(upright).map(([id,[x,y]])=>[id,{x,y}]));
-    const place=o=>small?`left:${o.x}%;top:${o.y}%;--tx:${tall[o.id].x}%;--ty:${tall[o.id].y}%`:`left:${o.x}%;top:${o.y}%`;
-    return `<div class="food-web ${small?'small-web':''}">${lines(wide,graphId,small?' wide':'')}${small?lines(tall,graphId+'-tall',' tall'):''}${organisms.filter(o=>active.includes(o.id)).map(o=>action?btn(`<span>${specimenArt(o.id)}</span><b>${o.name}</b>`,action,o.id,
+    return `<div class="food-web">${lines}${organisms.filter(o=>active.includes(o.id)).map(o=>action?btn(`<span>${specimenArt(o.id)}</span><b>${o.name}</b>`,action,o.id,
     `web-node ${selected===o.id?'selected':''} ${removed===o.id?'removed':''}`,
-    `style="${place(o)}" aria-pressed="${selected===o.id}" aria-label="${o.name} 연결"`):tap.includes(o.id)?btn(`<span>${specimenArt(o.id)}</span><b>${o.name}</b>`,tapAction,removed===o.id?'':o.id,
-    `web-node static tappable ${removed===o.id?'removed':''}`,
-    `style="${place(o)}" aria-pressed="${removed===o.id}" aria-label="${o.name} ${removed===o.id?'되돌리기':'빼기'}"`):`<div class="web-node static ${removed===o.id?'removed':removed?(reached.has(o.id)?'reachable':'disconnected'):''}" style="${place(o)}">\
+    `style="left:${o.x}%;top:${o.y}%" aria-pressed="${selected===o.id}" aria-label="${o.name} 연결"`):`<div class="web-node static ${removed===o.id?'removed':removed?(reached.has(o.id)?'reachable':'disconnected'):''}" style="left:${o.x}%;top:${o.y}%">\
 <span>${specimenArt(o.id)}</span><b>${o.name}</b></div>`).join('')}</div>`;
   }
   function renderWeb() {
@@ -183,20 +178,13 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
     selected:d.selected})}<div class="web-toolbar">${btn(`${icon('reset')} 마지막 선 지우기`,'undo-edge','','button',d.edges.length?'':'disabled')}<span class="link-ways">끌어도, 차례로 눌러도 돼.</span></div></section></div>${completedFooter('p05',
     foodEdges.every(e=>d.edges.includes(e)),'먹이그물 기록하기')}`;
   }
-  function renderCompare(){return compareView(context.state.drafts.p06,{btn,choice,icon,tag,webGraph,completedFooter});}
+  function renderCompare(){return compareView(context.state.drafts.p06,{btn,choice,icon,completedFooter});}
 
   function renderCauses(){return causeView(context.state.drafts.p07,{btn,icon,tag,completedFooter});}
 
   function renderTime(){return timeView(context.state.drafts.p08,{btn,choice,icon,tag,completedFooter});}
 
-  function strategyCards(ids, action='strategy') {
-    const coins=action==='strategy'?Math.max(0,Math.floor((6-strategyCost(ids))/2)):0;
-    return `${action==='strategy'?`<div class="coin-tray" aria-hidden="true"><b>자원 동전</b>${Array.from({length:coins},()=>'<span class="point-coin" data-drag="coin" data-item="coin">2</span>').join('')}${Array.from({
-    length:3-coins},()=>'<span class="point-coin spent">2</span>').join('')}</div>`:''}<div class="strategy-grid">${strategies.map(s=>btn(`<span class="strategy-art">${specimenArt(s.id)}</span>\
-<span class="strategy-content"><b>${s.name}</b><small>${s.desc}</small></span><span class="cost">${ids.includes(s.id)?icon('check'):'2'}<small>${ids.includes(s.id)?'선택':'포인트'}</small></span>`,action,s.id,
-    `strategy-card ${ids.includes(s.id)?'selected':''}`,`aria-pressed="${ids.includes(s.id)}" ${action==='strategy'&&!ids.includes(s.id)?`data-drop="coin" data-group="${s.id}"`:''}`)).join('')}</div>`;
-  }
-  function renderStrategy(){return strategyView(context.state.drafts.p09,{btn,choice,icon,tag,metrics,strategyCards,completedFooter},context.strategyReflect);}
+  function renderRestore(){return `${restoreView()}${completedFooter('p09',readyToRecord('p09',context.state.drafts.p09))}`;}
 
   function reportPage(){
     const { state } = context;
@@ -211,7 +199,7 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
   const certificateDate=(t=new Date())=>`${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()}.`;
   function endingPage(certificate=false) {
     const { state } = context;
-    const d=state.drafts.p10,vals=recovery(d.strategies),collected=evidenceCount(state);
+    const d=state.drafts.p10,trees=d.strategies.includes('trees'),clean=d.strategies.includes('clean'),collected=evidenceCount(state);
     if(certificate){
       // 2026-11-22 인증서 디자인: A4 가로 종이 한 장(테두리 그림 + 화면 글자).
       // 받는 사람 줄은 밑줄 빈칸: 인쇄하거나 PNG로 저장한 뒤 손으로 적는다(화면 입력 없음).
@@ -231,16 +219,16 @@ ${out('num','cert-short')}<i>번</i></span><span class="cert-to-part cert-to-nam
     const practiceButton=btn(d.practice?'실천 약속 살펴보기':'생활 속 실천 약속','practice-show','',d.practice?'button subtle':'button primary');
     const certificateButton=btn(`${icon('trophy')} 탐험 인증서 받기`,'final-phase','certificate',d.practice?'button primary':'button');
     return `<div class="ending-scene scene">${riverArt("protect")}<div class="ending-glow"></div><div class="ending-content"><h2>다시 이어진,<br>생명의 그물.</h2>\
-<p>네가 찾은 증거와 고친 설계가<br>생물들의 먹이 길을 이어 줬어.</p>${moa('ending-moa')}</div><span class="ending-animal one">${specimenArt("frog")}</span><span class="ending-animal two">${specimenArt("sparrow")}</span></div>\
+<p>찾아낸 증거와 고친 설계가<br>생물들의 먹이 길을 이어 줬어.</p>${moa('ending-moa')}</div><span class="ending-animal one">${specimenArt("frog")}</span><span class="ending-animal two">${specimenArt("sparrow")}</span></div>\
 <div class="ending-report"><div><h3>우리의 작전이 만든 변화</h3>\
-<p>${d.strategies.includes('trees')?'숲을 되살릴 나무를 심었어. 물에 남은 오염은 계속 살펴보자.':d.strategies.includes('clean')?'물가에 쌓인 쓰레기를 줄였어. 훼손된 숲도 앞으로 돌봐 주자.':'오염 원인과 서식처를 돌봤어. 물과 숲의 남은 문제도 지켜보자.'}</p>${predictionReview('p10')}</div>${metrics(vals)}</div>\
+<p>${trees===clean?'오염 원인과 서식처를 돌봤어. 물과 숲의 남은 문제도 지켜보자.':trees?'숲을 되살릴 나무를 심었어. 물에 남은 오염은 계속 살펴보자.':'물가에 쌓인 쓰레기를 줄였어. 훼손된 숲도 앞으로 돌봐 주자.'}</p>${predictionReview('p10')}</div></div>\
 <div class="work-footer">${btn('지도에서 변화 보기','go','map','button subtle')}${btn(`${icon('play')} 개념 보기`,'concept','p10','button subtle')}${btn(`${icon('play')} 마무리 영상`,'story','finale',
     'button subtle')}${d.practice?practiceButton+certificateButton:certificateButton+practiceButton}</div>`;
   }
   function activityPage(a) {
     setArtStage(a.id);
     const { state } = context;
-    const views=[renderObservation,renderClassify,renderRoles,renderExperiment,renderWeb,renderCompare,renderCauses,renderTime,renderStrategy,()=>{const phase=state.drafts.p10.phase;return phase==='report'?reportPage():phase==='design'?finalDesign():endingPage(phase==='certificate');}];
+    const views=[renderObservation,renderClassify,renderRoles,renderExperiment,renderWeb,renderCompare,renderCauses,renderTime,renderRestore,()=>{const phase=state.drafts.p10.phase;return phase==='report'?reportPage():phase==='design'?finalDesign():endingPage(phase==='certificate');}];
     return `<main id="main" class="page activity-page stage-page" data-phase="${a.id==='p10'?state.drafts.p10.phase:'activity'}"><div class="mission-layout ${a.id==='p10'&&
     state.drafts.p10.phase==='design'?'final-workbench':''}">${helper(a)}<section class="work-area" data-stage="${a.id}" aria-label="${a.title}">${predicting(a.id)?predictionCard(a.id):views[activities.indexOf(a)]()}</section></div>${stageTransport(a)}</main>`;
   }

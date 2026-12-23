@@ -1,8 +1,9 @@
 import { learningNotes } from './teaching-content.js';
 export { learningNotes, curriculum } from './teaching-content.js';
-import { finalCheck, needRight, careNeeds } from './engine.js';
+import { finalCheck, placeReady, allBack } from './engine.js';
+import { nextMove } from './restore-day.js';
 import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
-import { rolesTried, plansTried, reads, p06Unread, p06Effects } from './progress.js';
+import { rolesTried, p06Step, p06Next, p06Effects } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
 // highlight and the scene buttons all read these numbers (see films/ and tests/concept-timing).
@@ -16,7 +17,7 @@ export const concepts = {
   p06: { title: '다른 먹이 길이 있다면', lines: ['A는 한 갈래 사슬, B는 여러 갈래 그물이야.', '메뚜기가 사라지자 A는 뱀까지 가는 길이 끊겼어.', 'B에는 메뚜기를 거치지 않는 길이 남았어.'], nodes: ['plant','insect','frog','caterpillar'] },
   p07: { title: '변화의 원인을 이어 보자', lines: ['오염 물질을 흘려보내면 물이 오염돼.', '물이 오염되면 물속 생물이 살기 어려워져.', '사람의 행동 → 환경 변화 → 생물의 영향을 살펴봐.'], nodes: ['pipe','water','fish'] },
   p08: { title: '같은 장소, 달라진 내일', lines: ['아무 대책 없이 지낸 물가를 관찰해.', '오염원을 줄이고 서식처를 보호한 물가와 비교해.', '같은 조건에서 전후를 비교해야 차이를 알 수 있어.'], nodes: ['water','tree','frog'] },
-  p09: { title: '자원은 한정되어 있어', lines: ['한 대책으로 모든 문제를 해결하기는 어려워.', '오염 원인과 서식처를 함께 돌봐.', '작전을 바꾸고 결과를 비교해 더 나은 선택을 해.'], nodes: ['pipe','tree','water'] },
+  p09: { title: '물가를 되살리려면', lines: ['더러운 물이 나오는 곳부터 막아.', '쓰레기를 치우고 나무를 심으면 살 곳이 생겨.', '먹이와 살 곳이 있어야 생물이 돌아와.'], nodes: ['pipe','tree','water'] },
   p10: { title: '시험하고 고치는 생태 탐험가', lines: ['빛·물·흙과 생물의 역할을 갖추고 먹이 길을 이어.', '메뚜기가 사라졌을 때도 먹이 길이 남는지 시험해.', '결과를 보고 고치는 과정이 생태계 설계야.'], nodes: ['sun','plant','frog','fungi'] },
 };
 for (const c of Object.values(concepts)) Object.assign(c, { duration: conceptClock.duration, cues: [...conceptClock.cues] });
@@ -32,15 +33,15 @@ export const foodEvidence = {
 };
 
 export const hints = {
-  p01: ['풍경의 돋보기 네 곳을 눌러 특징을 관찰해.', '움직이는지만 보지 말고 자라는지 생각해 봐.', '돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 세 보기와 비교해.'],
+  p01: ['풍경의 돋보기를 눌러 특징을 관찰해.', '움직이는지만 보지 말고 자라는지 생각해 봐.', '돋보기를 누르고 설명을 다시 읽어 봐. 그림에서 확인한 특징을 세 보기와 비교해.'],
   p02: ['선택된 카드를 읽고 생물·비생물 상자를 눌러. 끌어 놓아도 돼.', '카드가 스스로 자라고 살아가는지 생각해 봐.', '옮길 카드를 다시 눌러. 카드의 특징을 두 상자의 분류 기준과 비교해 봐.'],
   p03: ['선택된 관찰 카드를 읽고 맞는 역할을 눌러 줘. 끌어 놓아도 돼.', '카드의 문장에서 양분을 어디서 어떻게 얻는지 찾아봐.', '관찰 카드를 다시 눌러. 양분을 얻는 방법을 세 상자의 역할 설명과 비교해 봐.'],
-  p04: ['없앨 역할을 고른 뒤 예상을 누르면 실험이 시작돼.', '역할을 뺀 뒤 어떤 막대가 달라졌는지 살펴봐.', '짙은 세로선(처음 상태)과 지금 막대를 비교해. 가장 멀리 간 막대를 눌러 봐.'],
+  p04: ['없앨 역할을 고른 뒤 예상을 누르면 실험이 시작돼.', '역할을 뺀 뒤 숲이 어떻게 달라졌는지 살펴봐.', '「처음」 사진을 꾹 눌러 지금 숲과 견줘 봐. 달라진 것을 숲에서 눌러.'],
   p05: ['생물에서 다른 생물로 끌어 연결해. 눌러 연결하면 다음 출발점이 선택돼.', '먹히는 생물에서 먹는 생물 쪽으로 이어. 수첩에서 먹이를 확인해.', '먹이 수첩을 눌러 내가 이으려는 두 생물의 기록을 찾아봐. 그 관계와 화살표 방향을 비교해.'],
-  p06: ['생물을 제거하고 A와 B에서 남은 선을 살펴봐.', '두 모형에서 같은 생물을 뺐을 때 어디까지 길이 이어지는지 봐.', '같은 제거 버튼을 눌러 놓고 A와 B에서 뱀까지 선을 따라가 봐. 끊긴 곳과 남은 곳을 비교해.'],
+  p06: ['양분 구슬을 끌거나 다음 생물을 눌러 옮겨 봐. 화살표를 따라가면 돼.', '같은 생물이 사라진 A와 B에서 구슬이 어디까지 가는지 견줘 봐.', '빈자리를 만나면 다른 화살표를 찾아봐. A와 B 가운데 어디에 다른 길이 있어?'],
   p07: ['현장 단서를 읽고 맞는 카드를 눌러. 빈칸에 바로 놓여.', '단서에서 처음에 일어난 일과 그 뒤 달라진 것을 찾아봐.', '현장 단서와 빈칸 제목을 다시 읽어 봐. 고른 카드가 그 칸의 질문에 답하는지 비교해.'],
   p08: ['사진 위를 직접 쓸어 전후를 비교해 봐.', '위의 대책 카드를 누르면 시간이 흘러. 사진 위를 쓸어서 다시 볼 수도 있어.', '다른 대책을 눌러 같은 곳을 다시 봐. 배수구 아래와 그루터기 주변이 각각 어떻게 달라졌는지 비교해.'],
-  p09: ['대책을 고르고 작전을 실행해. 6포인트 안에서 바꿀 수 있어.', '대책 카드가 바꾸려는 것과 작전 결과의 막대를 비교해 봐.', '작전 바꾸기를 눌러 대책 하나만 바꿔 봐. 다시 실행하고 이전 작전과 같은 항목의 막대를 비교해.'],
+  p09: ['도와줄 곳을 하나 골라 봐. 물, 쓰레기, 언덕 어디든 좋아.', '더러운 물은 어디에서 나올까? 나오는 곳을 막아야 다시 더러워지지 않아.', '거름망은 배수구에, 쓰레기는 바구니에, 어린나무는 구멍에 놓아 봐.'],
   p10: ['조사 기록을 참고해서 요소와 먹이 길, 보전 대책을 살펴봐.', '점검 기록에서 확인할 항목을 찾아 해당 탭을 눌러 봐.', '해당 탭에서 한 가지를 바꾸고 다시 시험해. 점검 기록에서 바꾸기 전과 뒤를 비교해 봐.'],
 };
 
@@ -50,16 +51,20 @@ export function activityHint(id, d, context = {}, level = 0) {
   const hint = hints[id]?.[level];
   // A replay still needs the current experiment's clue, even after its first record.
   if (id === 'p04' && hint && level > 0) {
-    if (d.restored && d.answer===roles.find(role => role.id===d.removed).prediction) return '세 막대가 처음 상태와 어떻게 달랐는지 기억하고, 다른 역할도 빼서 견줘 봐.';
+    if (d.restored && d.answer===roles.find(role => role.id===d.removed).prediction) return '이번 숲에서 달라진 것을 기억하고, 다른 역할도 빼서 견줘 봐.';
     if (!d.ran) return '없앨 역할을 하나 눌러. 그 역할을 빼면 무엇이 달라질지 아래 예상 보기와 비교해.';
-    if (d.step < 2) return '막대가 바뀌는 모습을 봐. 곧 마지막 모습이 나와.';
-    if (level === 1) return '모형 그림에서 처음과 달라진 곳을 찾아봐. 짙은 세로선은 처음 상태야.';
-    return '세 막대 끝을 처음 상태 선(짙은 세로선)과 하나씩 견줘 봐. 가장 멀리 간 막대를 눌러.';
+    if (d.step < 2) return '숲이 바뀌는 모습을 봐. 곧 마지막 모습이 나와.';
+    if (level === 1) return '숲 그림에서 처음과 달라진 것을 찾아봐. 왼쪽 위에 처음 사진이 있어.';
+    return '「처음」 사진을 꾹 누르면 처음 숲이 보여. 손을 뗄 때 달라지는 것을 찾아 눌러.';
   }
   // 2026-12-22: while the two effects are compared, the deeper hints are about counting arrows from 메뚜기.
   if (id === 'p06' && level > 0 && !context.completed && p06Effects(d)) return level === 1
     ? 'B에서 메뚜기부터 화살표를 따라가 봐. 개구리와 뱀까지 화살표를 몇 개 지나?'
     : '화살표 하나로 닿으면 바로 받는 직접 영향, 다른 생물을 지나야 닿으면 간접 영향이야.';
+  // 2026-12-24: once the river is ready, the deeper hints are about who eats what, then about what was done first.
+  if (id === 'p09' && level > 0 && !context.completed && placeReady(d)) return allBack(d)
+    ? '맨 처음에 한 일을 떠올려 봐. 무엇을 막고, 무엇을 심었지?'
+    : '동물은 먹이가 있어야 살 수 있어. 먹이가 되는 것부터 불러 봐.';
   if (context.completed || !hint) return guidance.text || hint || '';
   if (level === 0) {
     const initial = (id === 'p01' && !d.current && !d.found.length) ||
@@ -72,10 +77,6 @@ export function activityHint(id, d, context = {}, level = 0) {
   if (level === 2) {
     if (id === 'p01' && (!d.current || d.found.includes(d.current))) return '아직 살펴보지 않은 돋보기 표시를 눌러. 무엇이 보이는지 자세히 봐.';
     if (id === 'p02' && guidance.selector?.includes('transfer')) return seawaterFeedback.hint;
-    if (id === 'p09' && (context.strategyReflect ?? d.ran) && !needRight(d)) return '막대 끝이 점선까지 갔는지 하나씩 봐. 못 미친 막대를 누르고, 없으면 아래 단추를 눌러.';
-    if (id === 'p09' && !(context.strategyReflect ?? d.ran)) return d.selected.length
-      ? '작전 실행을 눌러. 결과의 막대를 보고 다음에 다시 비교할 항목을 골라 봐.'
-      : '대책 카드를 눌러. 카드마다 바꾸려는 것과 남은 자원을 비교해 봐.';
     if (id === 'p10') {
       if (d.phase !== 'design' || guidance.selector?.includes('final-finish') || guidance.selector?.includes('final-shock')) return guidance.text;
       if (!d.tested) {
@@ -107,8 +108,8 @@ export function activityGuidance(id, d, context = {}) {
       ? options('눈으로 본 특징과 맞는 설명을 골라.','[data-action="observe-answer"]')
       : options('돋보기 표시를 누르거나 큰 돋보기를 옮겨 봐.','.hotspot:not(.found)');
     case 'p02': {
-      // 12-22: the full how-to (run, or drag the cards) sits beside the button; the guide line only names the action.
-      if (!Object.keys(d.groups).length) return action('분류 달리기를 해 봐.','[data-action="p02-run"]');
+      // 12-22: the full how-to (wind the wheel, or drag the cards) sits beside the button; the guide line only names the action.
+      if (!Object.keys(d.groups).length) return action('시간 태엽을 돌려 봐.','[data-action="p02-wheel"]');
       const selected = context.selectedSpecimen || specimens.find(item => !d.groups[item.id])?.id;
       if (selected) return options(`${specimens.find(item => item.id===selected).name} 카드를 어느 상자에 놓을까?`,'[data-action="specimen-place"]');
       if (!specimens.every(item => d.groups[item.id]===item.type)) return options('다시 살펴볼 카드를 골라 봐.','[data-action="specimen-pick"]');
@@ -124,24 +125,23 @@ export function activityGuidance(id, d, context = {}) {
     case 'p04':
       if (d.restored && d.answer===roles.find(role => role.id===d.removed).prediction && rolesTried(d) < 2) return action('다른 역할도 빼 보고 무엇이 다르게 변하는지 견줘 봐.','[data-action="remove-role"]');
       if (!d.ran) return options(`${roles.find(role => role.id===d.removed).name}가 사라질 때를 예상해 봐.`,'[data-action="prediction"]');
-      if (d.step<2) return action('모형 그림과 막대가 어떻게 달라지는지 지켜봐.','');
-      return options('결과 막대를 읽어 봐.','[data-action="experiment-read"]'); // how to read it sits beside the bars
+      if (d.step<2) return action('숲이 어떻게 달라지는지 지켜봐.','');
+      return options('숲에서 달라진 것을 눌러 봐.','[data-action="experiment-read"]');
     case 'p05': return d.selected
       ? options('이 생물을 먹는 쪽을 골라.',`.web-node:not([data-value="${d.selected}"])`)
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
     case 'p06': {
-      const next = ['grasshopper','frog'].find(value => !d.tested.includes(value));
-      if (p06Unread(d)) return action('양분 달리기를 해 봐.','[data-action="p06-run"]');
-      if (p06Effects(d)) return options('메뚜기가 줄면 개구리와 뱀은?','[data-action="compare-effect"]');
-      // Predict first: one organism leaves, every other condition stays the same.
-      if (next && !d.predict?.[next]) return options(`조건은 그대로, ${next==='grasshopper'?'메뚜기':'개구리'}만 빼면? 예상해 봐.`,'[data-action="compare-predict"]');
-      return next
-        ? options(`${next==='grasshopper'?'메뚜기':'개구리'}를 빼고 두 먹이 길을 비교해.`,`[data-action="compare-remove"][data-value="${next}"]`)
-        : options('두 모형의 변화가 다른 까닭을 골라.','[data-action="compare-answer"]');
+      const step=p06Step(d),name={grasshopper:'메뚜기',frog:'개구리'}[p06Next(d)];
+      if(step==='intro')return options('A의 양분 구슬을 화살표 따라 뱀까지 옮겨 봐.','[data-action="orb-move"]');
+      if(step==='predict')return options(`${name}가 사라지면 어느 뱀이 배고플까?`,'[data-action="compare-predict"]');
+      if(step==='remove')return action(`${name}를 눌러 멀리 보내 봐.`,'[data-action="compare-remove"]');
+      if(step==='orb')return options('A와 B의 구슬을 다시 뱀까지 옮겨 봐.','[data-action="orb-move"]');
+      if(step==='effects')return options('메뚜기가 사라진 영향이 바로 왔을까, 거쳐서 왔을까?','[data-action="compare-effect"]');
+      return options('B의 뱀은 왜 괜찮았을까?','[data-action="compare-answer"]');
     }
     case 'p07': {
       const next = ['action','change','impact'].find(key => d.picks[key]===undefined);
-      if (!Object.keys(d.picks).length) return action('단서를 읽고 원인 추적 달리기를 해 봐. 카드를 끌어도 돼.','[data-action="p07-run"]');
+      if (!Object.keys(d.picks).length) return action('손전등으로 단서를 찾아봐. 카드를 끌어도 돼.','[data-action="p07-torch"]');
       return next
         ? options('단서에 맞는 카드를 골라.',`[data-action="cause-pick"][data-value^="${next}:"]`)
         : options('단서와 다시 비교해 볼 카드를 골라.','[data-action="cause-pick"]');
@@ -153,17 +153,7 @@ export function activityGuidance(id, d, context = {}) {
         ? '대책 없이 지낸 물가의 변화를 봐.'
         : '대책을 세웠을 때 같은 물가의 변화를 봐.',`[data-action="time-policy"][data-value="${next}"]`);
     }
-    case 'p09': {
-      const showingResult = context.strategyReflect ?? d.ran;
-      if (showingResult && needRight(d) && plansTried(d) < 2) return action('「작전 바꾸기」를 눌러 대책 하나를 바꿔 다시 실행해 봐.','[data-action="strategy-edit"]');
-      if (showingResult && needRight(d) && careNeeds(d.selected).length) return action('「작전 바꾸기」로 대책을 바꿔 세 곳 모두 나아지게 해 봐.','[data-action="strategy-edit"]');
-      if (showingResult) return needRight(d)
-        ? options('이 작전으로 먼저 해결하려 한 문제를 골라.','[data-action="strategy-reason"]')
-        : options('결과 막대를 읽어 봐.','[data-action="strategy-need"]'); // the question itself sits above the bars
-      return d.selected.length
-        ? action('고른 대책을 시험해 봐.','[data-action="strategy-run"]')
-        : options('동전을 쓸 대책을 골라.','[data-action="strategy"]');
-    }
+    case 'p09': return nextMove(d);
     case 'p10': {
       if (d.phase==='report') return action('앞에서 모은 증거를 살펴보고 설계를 시작해.','[data-action="final-start"]');
       const result = finalCheck(d);
@@ -194,37 +184,31 @@ export function nextCue(id, d, context) {
 // None of them names the answer. A function takes what the try showed (a count, a role, the draft).
 // Wrong tries, in three steps. The first step answers the pick itself (which box, which card, which choice);
 // the next two step up by count: a clue to compare, then half of it worked together. None of them names the answer.
-const placeNames = { water: '물 상태', habitat: '서식처', forest: '숲 상태' };
 export const retryNotes = {
   p02: (back, inLiving) => [inLiving && inLiving < back.length
       ? `생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 돌아왔어. 놓았던 상자의 기준과 다시 견줘 봐.`
       : `${inLiving ? '생물' : '비생물'} 상자에 둔 카드 ${back.length}장이 돌아왔어. 그 상자의 기준과 다시 견줘 봐.`,
     '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
   p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 먹는 모습이 적힌 카드부터 자리를 찾아 주자. 그다음에 죽은 것에 붙어 자라는 카드를 찾아봐.'],
-  p04: (role, pick) => [({
-      producer: { plants: '풀은 늘었어? 모형 그림에서 풀이 어떻게 됐는지 봐.', leaves: '쌓인 낙엽 막대는 처음과 같아. 달라진 두 막대를 찾아봐.' },
-      consumer: { food: '먹이가 줄었는지 볼 동물이 남아 있어? 풀이 어떻게 됐는지 봐.', leaves: '쌓인 낙엽 막대는 처음과 같아. 길어진 막대를 찾아봐.' },
-      decomposer: { food: '풀과 동물 막대는 처음과 같아. 달라진 막대를 찾아봐.', plants: '풀 막대는 처음과 같아. 바닥에 무엇이 늘었는지 봐.' },
-    }[role] || {})[pick] || '모형 그림에서 처음과 달라진 곳을 찾아봐.', '짙은 세로선(처음)보다 길어지거나 짧아진 막대는 어느 것이야?',
-    { producer: '풀이 사라진 뒤 동물이 어떻게 됐는지 봐. 동물은 무엇을 먹고 살지?', consumer: '동물이 사라진 뒤 풀이 어떻게 됐는지 봐. 풀을 먹던 것은 누구였지?', decomposer: '풀과 동물은 그대로야. 바닥에 무엇이 늘었는지 봐.' }[role]],
   // reversed: the two do eat each other, the other way round; otherwise they are not linked at all.
   p05: reversed => [reversed ? '반대 방향이야. 둘 가운데 누가 누구를 먹는지 떠올려 봐.' : '이 둘은 먹고 먹히는 사이가 아니야. 먹히는 생물부터 다시 골라 봐.',
     '먹이 수첩을 열어 방금 고른 두 생물의 기록을 견줘 봐. 누가 누구를 먹는다고 적혀 있어?'],
-  p06: pick => [{ always: '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 먹이 길을 봐.', kept: '두 번 모두 A와 B에서 같은 생물을 뺐어. 뺀 생물에 × 표시가 두 그물 모두에 있지? 뱀까지 가는 선을 따라가 봐.' }[pick] || 'A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.',
-    'B에서 메뚜기를 빼도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', 'A에서도 풀부터 뱀까지 선을 따라가 봐. B와 달리 어디에서 막혀?'],
-  // 2026-12-11: a wrong reading of the two panels points back to the panels, never at the answer.
-  p04read: () => ['짙은 세로선(처음)에서 가장 멀리 간 막대를 찾아봐.', '세 막대 끝을 처음 선과 하나씩 견줘 봐.', '막대마다 처음 선과 끝 사이가 얼마나 벌어졌는지 견줘 봐. 어느 쪽이 가장 멀어?'],
+  p06: pick => [{ always: '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 먹이 길을 봐.', kept: 'A와 B에서 똑같이 개구리가 사라졌어. B의 뱀까지 가는 화살표를 따라가 봐.' }[pick] || 'A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.',
+    'B에서는 개구리가 없어도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', 'A에서도 풀부터 뱀까지 선을 따라가 봐. B와 달리 어디에서 막혀?'],
+  // 2026-12-24: the pick is a thing in the forest (0 풀, 1 동물, 2 낙엽). The role that was pulled out is not the change it caused.
+  p04read: (role, pick) => [
+    (role === 'producer' && pick === 0) || (role === 'consumer' && pick === 1)
+      ? `${['풀은', '동물은'][pick]} 아까 뺀 거야. 그래서 무엇이 달라졌는지 찾아봐.`
+      : `${['풀은', '동물은', '낙엽은'][pick]} 처음과 같아. 「처음」 사진을 꾹 눌러 견줘 봐.`,
+    '「처음」 사진을 꾹 눌렀다가 떼어 봐. 그때 달라지는 것이 있어?',
+    { producer: '동물은 무엇을 먹고 살지? 지금 숲에 그 먹이가 있어?', consumer: '풀을 먹던 동물이 없어졌어. 그럼 풀은 어떻게 될까?', decomposer: '떨어진 낙엽을 분해하던 것이 없어졌어. 숲 바닥을 봐.' }[role]],
   p06effect: who => who === 'frog'
     ? ['B에서 메뚜기와 개구리 사이의 화살표를 찾아봐. 몇 개야?', '개구리는 무엇을 먹어? 그 먹이가 줄면 어떻게 될까?', '메뚜기에서 개구리까지 화살표를 손가락으로 짚어 봐. 사이에 다른 생물이 있어?']
     : ['뱀이 메뚜기를 먹어? B에서 메뚜기부터 뱀까지 화살표를 따라가 봐.', '메뚜기와 뱀 사이에 어떤 생물이 있는지 찾아봐.', '메뚜기에서 뱀까지 화살표를 손가락으로 짚어 봐. 중간에 어떤 생물을 지나?'],
-  p06read: () => ['두 판 아래 「뱀까지 남은 먹이 길」 칸을 다시 읽어 봐.', '판마다 풀부터 뱀까지 화살표를 따라가 봐. 어디에서 끊겨?', '칸마다 ✓와 × 가운데 무엇이 적혔는지 하나씩 소리 내어 읽어 봐.'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
   p07: (wrong, keys) => [`${wrong.length}칸이 달라. 왼쪽 단서 글과 칸을 하나씩 견줘 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
   p08: pick => [{ automatic: '모든 물가가 저절로 똑같이 회복될까? 두 물가의 「변화 후」를 견줘 봐.', clear: '대책 없이 지낸 물가의 「변화 후」를 다시 봐. 물 색이 어땠어?' }[pick] || '두 대책 카드를 다시 눌러 배수구 아래의 물을 견줘 봐.',
     '대책 없이 지낸 물가의 「변화 후」에서 물 색과 쓰레기는 어떻게 됐어?', '두 물가의 「변화 후」를 다시 쓸어 봐. 무엇이 달랐고, 그 차이는 어떤 행동에서 생겼을까?'],
-  p09: (ids, pick) => [pick === 'none' ? '세 막대가 정말 모두 점선을 넘었어? 막대 끝을 점선과 하나씩 견줘 봐.' : `「${placeNames[pick]}」 막대 끝은 점선을 넘었어. 다른 막대를 봐.`,
-      '막대 끝과 점선 사이를 손가락으로 짚어 봐. 점선 왼쪽에서 멈춘 막대가 있어?',
-      '고른 대책 카드가 돌보는 곳을 떠올려 봐. 아무 대책도 돌보지 않은 곳의 막대는 어디까지 왔어?'],
 };
 // Said back after a right answer: the evidence the student just saw.
 export const proofNotes = {

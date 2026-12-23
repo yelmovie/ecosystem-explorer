@@ -1,5 +1,5 @@
 import { normalizeMapHits } from './map-encounter-progress.js';
-import { activities, foodEdges, organisms, strategies, finalElements, practiceActions, stagePredictions, specimens, roleCards } from './data.js';
+import { activities, foodEdges, chainEdges, organisms, strategies, finalElements, practiceActions, stagePredictions, specimens, roleCards } from './data.js';
 import { restoreAchievement } from './achievement.js';
 export const SAVE_KEY = 'life-web-map:mvp:v1';
 export function initialState() {
@@ -10,7 +10,7 @@ export function initialState() {
     p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {}, transfer: '' },
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
     p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {}, effects: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
-    p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], ran: false, reason: '', history: [], need: '' },
+    p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], back: [], ran: false, reason: '', history: [], need: '' },
     p10: { phase: 'report', elements: [], edges: [], selected: '', strategies: [], initialized: false, shock: false, tested: false, trials: [], practice: '', doneOn: '' }
   } };
 }
@@ -24,7 +24,7 @@ function cleanTree(value, depth = 0) {
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).slice(0, 40).filter(([k]) => /^[a-z0-9_>:-]{1,60}$/i.test(k) && !['__proto__', 'constructor', 'prototype'].includes(k)).map(([k, v]) => [k, cleanTree(v, depth + 1)]));
   return null;
 }
-export function restoreState(raw) {
+export function restoreState(raw, record = false) {
   const base = initialState();
   if (!raw || raw.version !== 1) return base;
  base.mapRepairs=Array.isArray(raw.mapRepairs)?[...new Set(raw.mapRepairs.filter(n=>Number.isInteger(n)&&n>=0&&n<5))]:[];
@@ -93,8 +93,8 @@ export function restoreState(raw) {
   base.drafts.p09.history=base.drafts.p09.history.slice(-3).filter(x=>{try{const ids=JSON.parse(x);return Array.isArray(ids)&&ids.length<=3&&ids.every(id=>strategies.some(s=>s.id===id));}catch{return false;}});
   if(!['water','habitat','forest','none'].includes(base.drafts.p09.need))base.drafts.p09.need='';
   if(base.drafts.p03.transfer!=='decomposer')base.drafts.p03.transfer='';
-  base.drafts.p07.row = Math.max(0, Math.min(1, Math.floor(base.drafts.p07.row)));
   base.drafts.p07.solved=[...new Set(base.drafts.p07.solved.filter(x=>['0','1'].includes(x)))];
+  base.drafts.p07.row=base.drafts.p07.solved.includes('0')?1:0; // the second case opens when the first is solved
   base.drafts.p07.picks=Object.fromEntries(Object.entries(base.drafts.p07.picks).filter(([k,v])=>['action','change','impact'].includes(k)&&[0,1].includes(v)));
   base.drafts.p08.position = Math.max(0, Math.min(100, base.drafts.p08.position));
   base.drafts.p08.seen=[...new Set(base.drafts.p08.seen.filter(x=>['neglect:before','neglect:after','protect:before','protect:after'].includes(x)))];
@@ -106,14 +106,22 @@ export function restoreState(raw) {
   for(const draft of [base.drafts.p05,base.drafts.p10]){draft.edges=[...new Set(draft.edges)];if(!organisms.some(o=>o.id===draft.selected))draft.selected='';}
   base.drafts.p10.elements = [...new Set(base.drafts.p10.elements.filter(e => finalElements.some(x => x.id === e)))];
   for (const arr of [base.drafts.p09.selected, base.drafts.p10.strategies]) {
-    const valid = [...new Set(arr.filter(id => strategies.some(s => s.id === id)))].slice(0, 3);
+    const valid = [...new Set(arr.filter(id => strategies.some(s => s.id === id)))];
     arr.splice(0, arr.length, ...valid);
   }
+  // 2026-12-24: who came back to the river (p09), in an order the food chain allows. A river finished before this field
+  // existed opens as finished; an older unfinished one keeps the places it had chosen and calls the living things next.
+  {const p09=base.drafts.p09,seen=p09.back;p09.back=[];for(const id of base.completed.includes('p09')?backIds:seen)comeBack(p09,id);}
+  // A half-done draft must never open on a screen without a next step (a damaged save); records are left as they were written.
+  if(!record){const{p04,p06,p09}=base.drafts,open=id=>!base.completed.includes(id);
+    if(open('p04')&&p04.step<2)p04.restored=false;
+    if(open('p06')&&p06.tested.length<2)p06.answer='';
+    if(open('p09')){if(!placeReady(p09))p09.back=[];if(!p09.selected.includes(p09.reason))p09.reason='';}}
   for (const id of base.completed) {
     const saved = raw.evidence?.[id];
     // Legacy records retain their last saved evidence, without inventing past answers.
     base.evidence[id] = saved && typeof saved === 'object'
-      ? restoreState({ version: 1, drafts: { [id]: saved } }).drafts[id]
+      ? restoreState({ version: 1, drafts: { [id]: saved } }, true).drafts[id]
       : JSON.parse(JSON.stringify(base.drafts[id]));
   }
   return base;
@@ -124,18 +132,19 @@ export function accessible(state, id) {
 }
 export function evidenceCount(state) { return ['p02', 'p04', 'p06', 'p08', 'p09'].filter(id => state.completed.includes(id)).length; }
 export function chapterDone(state, i) { return state.completed.includes(activities[i * 2 + 1].id); }
-export function strategyCost(ids) { return strategies.filter(s => ids.includes(s.id)).reduce((n, s) => n + s.cost, 0); }
-export function recovery(ids) {
-  const values = [25, 25, 25];
-  for (const s of strategies.filter(s => ids.includes(s.id))) s.effect.forEach((v, i) => values[i] = Math.min(100, values[i] + v));
-  return values;
+// P09 (2026-12-24): the river is ready when the cause is stopped, the litter is gone and there is a home; then each
+// living thing can return only after its food. The mushroom lives on the dead stumps, so it may come at any time.
+export const eats = Object.fromEntries(chainEdges.map(e => e.split('>').reverse()));
+export const backIds = ['plants', ...Object.keys(eats), 'mushroom'];
+export const placeReady = d => ['source', 'clean', 'trees'].every(id => d.selected.includes(id));
+export const allBack = d => backIds.every(id => d.back.includes(id));
+export const canReturn = (id, back) => backIds.includes(id) && (!eats[id] || back.includes(eats[id]));
+export function comeBack(d, id) {
+  if (d.back.includes(id) || !canReturn(id, d.back)) return false;
+  d.back.push(id);
+  if (allBack(d)) d.ran = true;
+  return true;
 }
-// P09: the result bars a student has to read. A bar under the care line (50, metrics.js careLine) still needs care.
-// 2026-12-22: was 40, so a plan without 서식처 보호 showed a short 서식처 bar (40) that the model called 「개선 중」.
-const careKeys = ['water', 'habitat', 'forest'];
-export function careNeeds(ids) { const values = recovery(ids); return careKeys.filter((_, i) => values[i] < 50); }
-// The student's reading of the bars is right when it names a place that still needs care, or 'none' when no place does.
-export function needRight(d) { const needs = careNeeds(d.selected); return needs.length ? needs.includes(d.need) : d.need === 'none'; }
 export function reachable(edges, selected = organisms.map(o => o.id), removed = '') {
   const live = new Set(selected.filter(id => id !== removed));
   const reached = new Set(live.has('plants') ? ['plants'] : []);
@@ -155,7 +164,7 @@ export function finalCheck(draft) {
     { name: '환경 요소', ok: ['light', 'water', 'soil'].every(x => draft.elements.includes(x)), hint: '「1 요소」를 눌러. 그림에 놓은 환경 요소를 카드의 특징과 비교해 봐.' },
     { name: '생물의 역할', ok: ['plants', 'fungi'].every(x => draft.elements.includes(x)), hint: '「1 요소」를 눌러. 지금 모형의 생물들이 어떤 역할을 하는지 비교해 봐.' },
     { name: '먹이 길', ok: ['frog', 'sparrow', 'snake'].every(x => reached.has(x)), hint: draft.shock ? '「2 먹이 길」을 눌러. 끊긴 선과 남은 선을 비교하고 먹이 수첩에서 다른 길의 단서를 찾아봐.' : '「2 먹이 길」을 눌러. 화살표를 따라가며 어디에서 길이 끊기는지 찾아봐.' },
-    { name: '보전 대책', ok: draft.strategies.includes('source') && draft.strategies.includes('habitat') && strategyCost(draft.strategies) <= 6, hint: '「3 보전 대책」을 눌러. 시간의 습지에서 물가가 나아졌던 두 가지를 떠올려 봐. 새로 들어오는 오염을 막는 카드와 생물이 사는 곳을 지키는 카드가 있어?' },
+    { name: '보전 대책', ok: draft.strategies.includes('source') && draft.strategies.includes('habitat'), hint: '「3 보전 대책」을 눌러. 시간의 습지에서 물가가 나아졌던 두 가지를 떠올려 봐. 새로 들어오는 오염을 막는 카드와 생물이 사는 곳을 지키는 카드가 있어?' },
   ];
   return { checks, success: checks.every(c => c.ok), reached: [...reached] };
 }

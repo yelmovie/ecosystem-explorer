@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { observations, seawaterFeedback, causes, foodEdges, organisms, pathPredictions } from '../src/data.js';
+import { observations, seawaterFeedback, causes, foodEdges, organisms } from '../src/data.js';
 import { initialState, restoreState } from '../src/engine.js';
 import { nextCue } from '../src/learning.js';
-import { readyToRecord, reads } from '../src/progress.js';
+import { readyToRecord, reads, p06Step } from '../src/progress.js';
 import { compareView, causeView } from '../src/experiences.js';
 
 const ui = { btn: (label, action, value) => `<b data-action="${action}" data-value="${value}">${label}</b>`, choice: (label, action, value) => `<b data-action="${action}" data-value="${value}">${label}</b>`,
-  icon: () => '', tag: () => '', webGraph: () => '', completedFooter: () => '' };
+  icon: () => '', tag: () => '', completedFooter: () => '' };
 
 test('a wrong "it does not move" answer points back to what was observed', () => {
   const mushroom = observations.find(o => o.id === 'mushroom');
@@ -17,41 +17,50 @@ test('a wrong "it does not move" answer points back to what was observed', () =>
   assert.match(seawaterFeedback.retry, /바닷물 자체/, 'the seawater transfer question stays');
 });
 
-test('each first removal in P06 waits for a prediction under unchanged conditions', () => {
-  const d = initialState().drafts.p06;
-  assert.match(nextCue('p06', d), /조건은 그대로.*메뚜기만.*예상/);
-  let html = compareView(d, ui);
-  for (const [id] of pathPredictions) assert.ok(html.includes(`data-action="compare-predict" data-value="grasshopper:${id}"`));
-  d.predict.grasshopper = 'A';
-  assert.match(nextCue('p06', d), /메뚜기를 빼고/);
-  html = compareView(d, ui);
-  assert.ok(html.includes('내 예상') && !html.includes('data-action="compare-predict"'), 'the prediction stays visible until the trial');
-  d.removed = 'grasshopper'; d.tested = ['grasshopper'];
-  // 2026-12-11: the student reads which model kept a path before the next prediction is asked.
-  assert.match(nextCue('p06', d), /양분 달리기/);
-  html = compareView(d, ui);
-  assert.ok(html.includes('data-action="p06-run" data-value="grasshopper"') && !html.includes('data-action="compare-predict"') && !html.includes('예상대로'), 'no verdict before the reading');
-  reads.add('p06:grasshopper');
-  // 2026-12-22: with the run read, a direct effect (개구리) and an indirect one (뱀) are compared before the next removal.
-  assert.match(nextCue('p06', d), /개구리와 뱀/);
-  html = compareView(d, ui);
-  for (const v of ['frog:direct', 'frog:indirect', 'snake:direct', 'snake:indirect']) assert.ok(html.includes(`data-action="compare-effect" data-value="${v}"`), v);
-  assert.ok(!html.includes('data-action="compare-predict"') && !html.includes('영향 비교'), 'one question at a time');
-  d.effects.frog = 'direct';
-  html = compareView(d, ui);
-  assert.ok(!html.includes('data-value="frog:direct"') && html.includes('data-value="snake:indirect"'), 'a compared organism shows its result, the other still asks');
-  d.effects.snake = 'indirect';
-  assert.match(nextCue('p06', d), /개구리만.*예상/);
-  html = compareView(d, ui);
-  assert.ok(html.includes('data-value="frog:A"') && html.includes('영향 비교') && !html.includes('data-action="compare-effect"'), 'the two effects stay side by side while the next step is asked');
-  d.predict.frog = 'both'; d.tested.push('frog'); d.removed = 'frog';
-  // 2026-12-22: the second removal is not read again; the reason comes right after it.
-  assert.ok(compareView(d, ui).includes('data-action="compare-answer"'));
-  d.answer = 'paths';
-  assert.ok(!compareView(d, ui).includes('data-action="compare-predict"'));
+test('P06 goes intro → predict → remove → orb → effects → predict → remove → orb → why, one question at a time', () => {
+  const d = initialState().drafts.p06, asks = html => [...new Set(html.match(/data-action="([\w-]+)"/g) || [])].map(m => m.split('"')[1]);
   reads.clear();
-  assert.equal(readyToRecord('p06', d), true, 'a prediction that differs from the result does not block progress');
-  assert.ok(pathPredictions.every(([, text]) => /수 있어/.test(text)), 'predictions speak of possibility');
+  try {
+    assert.equal(p06Step(d), 'intro'); assert.deepEqual(asks(compareView(d, ui)), ['orb-move']);
+    assert.ok(!compareView(d, ui).includes('data-value="B:'), 'only the orb of A moves at first');
+    reads.add('p06:intro');
+    assert.match(nextCue('p06', d), /메뚜기가 사라지면/); assert.deepEqual(asks(compareView(d, ui)), ['compare-predict']);
+    for (const v of ['grasshopper:A', 'grasshopper:both']) assert.ok(compareView(d, ui).includes(`data-value="${v}"`));
+    d.predict.grasshopper = 'A';
+    assert.match(nextCue('p06', d), /메뚜기를 눌러/); assert.deepEqual(asks(compareView(d, ui)), ['compare-remove']);
+    d.removed = 'grasshopper'; d.tested = ['grasshopper'];
+    let html = compareView(d, ui);
+    assert.equal(p06Step(d), 'orb'); assert.deepEqual(asks(html), ['orb-move']); assert.ok(!/예상대로|배고파/.test(html), 'no verdict before the orb has been carried');
+    reads.add('p06:grasshopper');
+    html = compareView(d, ui);
+    assert.equal(p06Step(d), 'effects'); assert.deepEqual(asks(html), ['compare-effect']);
+    for (const v of ['frog:direct', 'frog:indirect', 'snake:direct', 'snake:indirect']) assert.ok(html.includes(`data-value="${v}"`), v);
+    assert.equal(html.match(/배고파/g).length, 2, 'only 개구리 and 뱀 of A go hungry; B still has a way');
+    d.effects.frog = 'direct';
+    html = compareView(d, ui);
+    assert.ok(!html.includes('data-value="frog:direct"') && html.includes('직접 영향') && html.includes('data-value="snake:indirect"'));
+    d.effects.snake = 'indirect';
+    html = compareView(d, ui);
+    assert.match(nextCue('p06', d), /개구리가 사라지면/); assert.ok(html.includes('예상대로') && html.includes('data-value="frog:A"') && !html.includes('orb-bubble'), 'everyone is back for the second question');
+    d.predict.frog = 'both'; assert.equal(p06Step(d), 'remove');
+    d.tested.push('frog'); d.removed = 'frog'; assert.equal(p06Step(d), 'orb');
+    reads.add('p06:frog'); assert.equal(p06Step(d), 'why'); assert.deepEqual(asks(compareView(d, ui)), ['compare-answer']); assert.ok(compareView(d, ui).includes('예상과 달랐어'));
+    d.answer = 'paths'; assert.equal(p06Step(d), 'done'); assert.deepEqual(asks(compareView(d, ui)), []);
+    assert.equal(readyToRecord('p06', d), true, 'a prediction that differs from the result does not block progress');
+  } finally { reads.clear(); }
+});
+
+test('the orb follows the arrows only: A is cut, B finds another way for either organism', async () => {
+  const { orbMove, orbState, orbEnded, orbNext, orbReset } = await import('../src/orb.js');
+  orbState('x'); // a fresh start
+  assert.deepEqual(['snake', 'grasshopper', 'frog', 'plants', 'snake', 'frog'].map(to => orbMove('', 'A', to)), ['no', 'moved', 'moved', 'no', 'done', 'over']);
+  assert.equal(orbMove('grasshopper', 'A', 'frog'), 'stuck'); assert.equal(orbEnded('grasshopper', 'A'), true); assert.equal(orbEnded('grasshopper', 'B'), false);
+  assert.deepEqual(['grasshopper', 'caterpillar', 'sparrow', 'snake'].map(to => orbMove('grasshopper', 'B', to)), ['gone', 'moved', 'moved', 'done']);
+  assert.deepEqual(['grasshopper', 'frog'].map(to => orbMove('frog', 'A', to)), ['moved', 'stuck']);
+  assert.deepEqual(['grasshopper', 'frog', 'sparrow', 'snake'].map(to => orbMove('frog', 'B', to)), ['moved', 'gone', 'moved', 'done']);
+  // auto-play ends each web by itself
+  for (const removed of ['grasshopper', 'frog']) { orbState('x'); let n = 0; for (let next; (next = orbNext(removed)) && n < 12; n++) orbMove(removed, ...next.split(':')); assert.ok(n < 12 && orbEnded(removed, 'A') && orbEnded(removed, 'B')); }
+  orbReset(); assert.equal(orbEnded('frog', 'A'), false);
 });
 
 test('predictions and the +1 choice survive a reload and reject unknown values', () => {
@@ -63,9 +72,9 @@ test('predictions and the +1 choice survive a reload and reject unknown values',
   s.drafts.p07.impact = 'x';
   assert.equal(restoreState(s).drafts.p07.impact, '');
   const old = restoreState({ version: 1, completed: ['p06'], drafts: { p06: { tested: ['grasshopper', 'frog'], answer: 'paths' } } });
-  // 2026-12-11: a finished save reopens on the reason, not on a new reading (readings are not saved).
+  // A finished save reopens finished: it is asked nothing again.
   const done = { ...old.drafts.p06, removed: 'frog' };
-  assert.ok(!compareView(done, ui).includes('data-action="compare-read"') && compareView(done, ui).includes('data-action="compare-answer"'));
+  assert.ok(!compareView(done, ui).includes('data-action='));
   assert.deepEqual(old.drafts.p06.predict, {}, 'a save from before predictions still opens');
   assert.equal(readyToRecord('p06', old.drafts.p06), true);
   // 2026-12-22: the effects step is new. A finished save has none, stays finished and is not asked; unknown values are dropped.

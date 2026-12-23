@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, finalCheck } from '../src/engine.js';
 import { foodEdges, organisms } from '../src/data.js';
+import { reads } from '../src/progress.js';
 import { playbackStep, playbackDelay } from '../src/playback.js';
+import { orbMove, orbReset } from '../src/orb.js';
 
 test('playback never classifies, connects a food web, or solves a causal question',()=>{
   const state=initialState(),before=structuredClone(state);
@@ -23,11 +25,17 @@ test('experiment playback requires a prediction and stops at reflection',()=>{
   d.step=2;assert.equal(playbackStep('p04',d,2).kind,'pause');
   d.restored=true;assert.equal(playbackStep('p04',d,3).kind,'pause');assert.equal(d.answer,'');
 });
-test('comparison playback visits both removal conditions without answering',()=>{
-  const d=initialState().drafts.p06;
-  const steps=Array.from({length:5},(_,i)=>playbackStep('p06',d,i));
-  assert.deepEqual(steps.slice(0,4).map(s=>[s.action,s.value]),[['compare-remove','grasshopper'],['compare-remove',''],['compare-remove','frog'],['compare-remove','']]);
-  assert.equal(steps[4].kind,'pause');assert.equal(d.answer,'');
+test('comparison playback carries the orb and takes the asked organism out, and leaves every answer to the class',()=>{
+  const d=initialState().drafts.p06;reads.clear();
+  try{
+    assert.deepEqual([playbackStep('p06',d).action,playbackStep('p06',d).value],['orb-move','A:grasshopper']);
+    orbReset();for(const id of ['grasshopper','frog','snake'])orbMove('','A',id);
+    assert.match(playbackStep('p06',d).message,/예상을 먼저/,'the first orb arrived: the prediction comes next');
+    reads.add('p06:intro');assert.equal(playbackStep('p06',d).kind,'pause','the prediction is the class\'s');
+    d.predict.grasshopper='A';assert.deepEqual([playbackStep('p06',d).action,playbackStep('p06',d).value],['compare-remove','grasshopper']);
+    d.removed='grasshopper';d.tested=['grasshopper'];assert.equal(playbackStep('p06',d).action,'orb-move');
+    reads.add('p06:grasshopper');assert.equal(playbackStep('p06',d).kind,'pause');assert.equal(d.answer,'');
+  }finally{reads.clear();}
 });
 test('time playback covers endpoints of both policies and leaves the explanation blank',()=>{
   const d=initialState().drafts.p08,steps=Array.from({length:13},(_,i)=>playbackStep('p08',d,i));
@@ -36,11 +44,11 @@ test('time playback covers endpoints of both policies and leaves the explanation
   assert.equal(steps.filter(s=>s.action==='time-jump'&&s.value==='100').length,2);
   assert.equal(steps.at(-1).kind,'pause');assert.equal(d.answer,'');
 });
-test('restoration playback runs only a learner-selected plan',()=>{
+test('river playback heals the places but leaves the food order and the reason to the class',()=>{
   const d=initialState().drafts.p09;
-  assert.equal(playbackStep('p09',d,0).kind,'pause');d.selected=['clean'];
-  assert.equal(playbackStep('p09',d,0).action,'strategy-run');d.ran=true;
-  assert.equal(playbackStep('p09',d,1).kind,'pause');assert.equal(d.reason,'');
+  assert.equal(playbackStep('p09',d,0).action,'restore');assert.equal(playbackStep('p09',d,0).value,'go:source');
+  d.selected=['source','clean','trees'];assert.equal(playbackStep('p09',d,0).kind,'pause');
+  d.back=['plants','grasshopper','frog','snake','mushroom'];assert.equal(playbackStep('p09',d,1).kind,'pause');assert.equal(d.reason,'');
 });
 test('final playback tests a learner design and never adds answers or claims completion',()=>{
   const d=initialState().drafts.p10;d.phase='design';

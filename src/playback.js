@@ -1,5 +1,8 @@
 import { observations } from './data.js';
 import { finalCheck } from './engine.js';
+import { p06Step, p06Next } from './progress.js';
+import { orbNext } from './orb.js';
+import { nextMove } from './restore-day.js';
 
 // Plans contain only observation and experiment controls, never answer actions.
 const pause=message=>({kind:'pause',message});
@@ -18,11 +21,13 @@ export function playbackStep(id,d,cursor=0){
     case'p04':
       if(!d.ran)return pause('예상을 먼저 골라 줘');
       if(d.step<2)return action('experiment-advance',d.step+1,'시간 변화 관찰 중');
-      if(!d.restored)return pause('결과를 살펴보고 복원해 봐');
+      if(!d.restored)return pause('달라진 것을 고를 차례');
       return pause('관찰 기록을 고를 차례');
-    case'p06':{
-      const conditions=['grasshopper','','frog',''];
-      return cursor<conditions.length?action('compare-remove',conditions[cursor],cursor%2?'기준 상태로 복원':'같은 생물 제거 중'):pause('영향을 견주고 까닭을 고를 차례');
+    case'p06':{ // carries the orb and takes the organism out; the predictions and the reasons stay the student's
+      const step=p06Step(d);
+      if(step==='remove')return action('compare-remove',p06Next(d),'같은 생물 보내는 중');
+      const next=step==='intro'?orbNext('',['A']):step==='orb'?orbNext(d.removed):'';
+      return next?action('orb-move',next,'양분 구슬 옮기는 중'):pause(step==='predict'||step==='intro'?'예상을 먼저 골라 줘':'영향을 견주고 까닭을 고를 차례');
     }
     case'p08':{
       const positions=[0,25,50,75,100];
@@ -30,9 +35,10 @@ export function playbackStep(id,d,cursor=0){
       const step=cursor%6,policy=cursor<6?'neglect':'protect';
       return step===0?action('time-policy',policy,'관찰 조건 바꾸는 중'):action('time-jump',positions[step-1],'물가의 전후 관찰 중');
     }
-    case'p09':
-      if(!d.selected.length)return pause('대책을 먼저 골라 줘');
-      return !d.ran?action('strategy-run','','내 작전 실행 중'):pause('선택한 이유를 고를 차례');
+    case'p09':{
+      const next=nextMove(d);
+      return next.play?action('restore',next.play,'물가를 돌보는 중'):pause(next.pause);
+    }
     case'p10':
       if(d.phase!=='design')return pause('설계 화면에서 시험해');
       if(!d.elements.length)return pause('생태계를 먼저 설계해');

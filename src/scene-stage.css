@@ -114,7 +114,6 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .stage-transport{b
 
 /* Scrolling layout (small or short screens): the bar sticks under the nav instead of floating in it. */
 html body #app.activity-flow .stage-page .mission-guide{position:sticky;top:68px;left:auto;right:auto;height:auto;min-height:52px;margin:4px 8px 10px}
-html body #app.activity-flow .stage-page .work-area .small-web .web-node>b{padding-inline:2px}
 /* In the scrolling layout the guide grows instead of cutting the instruction at two lines. */
 html body #app.activity-flow .stage-page .mission-guide .next-cue{display:block;-webkit-line-clamp:unset;overflow:visible}
 /* Phones and very short screens: the small comparison webs keep 16px names so the creatures do not collide. */
@@ -155,16 +154,14 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .compare-howto .ic
 html body #app:is(.activity-shell,.activity-flow) .stage-page .compare-howto span{float:right;font-weight:850;color:#2f6b45}
 
 /* P06 · tap the creature itself to take it out of the food web. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .web-node.tappable{cursor:pointer;z-index:3}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .web-node.tappable:not(.removed)>span{border-radius:50%;box-shadow:0 0 0 3px #e7826a99,0 0 0 8px #e7826a26}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .web-node.tappable:not(.removed):hover>span{box-shadow:0 0 0 3px #d9583c,0 0 0 9px #d9583c33}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .web-node.tappable.removed{opacity:.55}
 @media(prefers-reduced-motion:reduce){html body #app .stage-page :is(.observe-lens,.hotspot)::before,html body #app .stage-page .observe-lens{animation:none}}
 
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-controls{padding:12px 14px}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .stage-teacher>span{padding:4px 10px;border-radius:999px;background:var(--scene-paper);font-weight:800}
-/* Objects keep a soft pool of light under them so they stay readable on busy scenery. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.drag-card,.role-token,.web-node)>span:first-child,html body #app:is(.activity-shell,.activity-flow) .stage-page .hotspot .observation-target{border-radius:50%;background:radial-gradient(circle at 50% 56%,#fffbedf0 0 50%,#fffbed99 60%,#fffbed00 72%)!important;padding:6px}
+/* 2026-12-24 (예리): the soft pool of light under each object faded into the scenery. A solid disc with a thick white edge and a
+   dark green ring keeps every organism, card and mark apart from the picture behind it. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.drag-card,.role-token,.web-node)>span:first-child,html body #app:is(.activity-shell,.activity-flow) .stage-page .hotspot .observation-target{border-radius:50%;background:#fffdf1!important;box-shadow:0 0 0 4px #fff,0 0 0 7px #17493a,0 11px 14px #0b241980;padding:6px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.drag-card,.role-token,.web-node):is(.selected,.drop-ready)>span:first-child{background:#fff6cf!important;box-shadow:0 0 0 5px #ffd75e,0 0 0 9px #17493a,0 0 24px 10px #fff3b0}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .web-layout .web-node .specimen-art{width:clamp(56px,6.2vw,88px);height:clamp(56px,6.2vw,88px)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .role-token .specimen-art{width:clamp(60px,6vw,84px);height:clamp(60px,6vw,84px)}
 
@@ -179,15 +176,6 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .role-token{positi
 html body #app:is(.activity-shell,.activity-flow) .stage-page .stamp-mark{position:absolute;right:6px;top:4px;padding:2px 10px;border:2px solid #b3442e;border-radius:8px;color:#b3442e;font-style:normal;font-weight:900;font-size:14px;background:#fff7eacc;transform:rotate(-10deg);animation:stamp-in .28s cubic-bezier(.2,1.6,.4,1)}
 @keyframes stamp-in{from{transform:rotate(-10deg) scale(1.8);opacity:0}}
 
-/* P09 · resource coins are dragged onto the plan cards. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .coin-tray{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-self:center;padding:6px 16px;border-radius:999px;background:var(--scene-paper);border:1px solid #fff;box-shadow:0 4px 0 #6d654c22,0 10px 24px #16302322}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .coin-tray>b{font-size:16px;color:var(--scene-ink)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .coin-tray small{color:#6a6a52}
-.point-coin,.drag-ghost.coin-ghost{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5c2,#f2c14e 55%,#c48f1f);border:2px solid #fff3c7;box-shadow:0 4px 0 #9b6e14,0 8px 14px #10261c40;color:#5a3e07;font-weight:900;font-size:19px;cursor:grab;touch-action:none;user-select:none}
-.point-coin.spent{opacity:.25;filter:grayscale(1);cursor:default;box-shadow:none}
-.drag-ghost.coin-ghost{padding:0;transform:translate(-50%,-50%) scale(1.12)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-card.drop-ready{transform:translateY(-3px);box-shadow:0 0 0 4px #f2c14e,0 12px 26px #10261c33!important}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-card.selected .cost{border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff5c2,#f2c14e 55%,#c48f1f);color:#5a3e07;box-shadow:0 3px 0 #9b6e14}
 
 /* ── Design system pass (yelsam-design, illustrated-game warm exception): tokens + popups ── */
 :root{
@@ -276,17 +264,12 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .element.next-targ
 /* 키보드 초점은 다음 대상 표시와 다른 파란 실선으로 보인다. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .element:focus-visible{outline:3px solid #245cb4;outline-offset:4px;border-radius:20px}
 
-/* ── Painted props (GPT image) replace the CSS-drawn magnifier, coins, basket and stamps ── */
+/* ── Painted props (GPT image) replace the CSS-drawn magnifier, basket and stamps ── */
 .observe-lens span,.lens-ghost span{border:0;border-radius:0;background:url('../assets/learning-v3/prop-magnifier.webp') center/contain no-repeat;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;filter:drop-shadow(0 10px 10px #10261c55)}
 .observe-lens span::after,.lens-ghost span::after{display:none}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-lens{width:clamp(130px,14vw,180px);aspect-ratio:512/418}
 /* The pointer sits on the lens opening (measured hole centre 28.5% / 35.5%), so you see what you drop on. */
 .drag-ghost.lens-ghost{width:clamp(130px,14vw,180px);aspect-ratio:512/418;transform:translate(-28.5%,-35.5%)}
-.point-coin,.drag-ghost.coin-ghost{width:54px;height:54px;background:url('../assets/learning-v3/prop-coin.webp') center/contain no-repeat;border:0;box-shadow:none;filter:drop-shadow(0 5px 5px #10261c55);font-size:0;position:relative}
-.point-coin::after,.drag-ghost.coin-ghost::after{content:"2";position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#173f33;color:#fff;font-size:13px;font-weight:900;border:2px solid #fff}
-.point-coin.spent{opacity:.22}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-card.selected .cost{background:url('../assets/learning-v3/prop-coin.webp') center/contain no-repeat;box-shadow:none;width:52px;height:52px;color:transparent}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-card.selected .cost :is(svg,small){opacity:0}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .pull-bin{width:150px;height:132px;padding:0;border:0;border-radius:0;background:url('../assets/learning-v3/prop-basket.webp') center bottom/contain no-repeat;box-shadow:none;display:block;filter:drop-shadow(0 8px 10px #10261c55)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .pull-bin>span{position:absolute;left:50%;top:6px;transform:translateX(-50%)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .pull-bin .specimen-art{width:58px;height:58px}
@@ -334,10 +317,6 @@ html body #modal.concept-full.concept-film-ok .concept-caption{position:absolute
 html body .map-screen .map-marker.locked b{color:#535c4f}
 html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.cause-slot small,.role-token small,.time-scene-captions>span){color:#4a5a52}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene-captions>:is(b,span){padding:0 10px;border-radius:999px;background:#fffdf4eb;box-shadow:0 2px 0 #6d654c22}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .metrics>div>span{color:#435a3b}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .metrics b{color:#3f5838}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-content>small{color:#4b5c40}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-card:not(.selected) .cost{color:#47603d}
 html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.report-record p,.ending-report p){color:#475a41}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .ending-report{padding:12px 18px;border-radius:18px;background:#fffdf4eb;box-shadow:0 2px 0 #6d654c22}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .certificate>.eyebrow{color:#5a6747}

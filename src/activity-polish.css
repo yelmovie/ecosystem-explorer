@@ -30,56 +30,23 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-
 html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-pair .specimen-art:first-child:not(#_){margin-right:-10px;transform:translateY(-6px)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being small:not(#_){display:inline-flex;gap:6px;align-items:baseline;white-space:nowrap}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being small i:not(#_){font-style:normal;font-weight:700;font-size:.82em;color:#5c6f4d}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-sun .specimen-art:not(#_){width:64px;height:64px}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being.removed:not(#_){opacity:calc(1 - .78*var(--k,1));filter:grayscale(var(--k,1))}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being.hungry .specimen-art:not(#_){filter:grayscale(calc(.75*var(--k,1))) brightness(calc(1 - .12*var(--k,1))) drop-shadow(0 7px 3px #3a4e2a28);transform:scale(calc(1 - .2*var(--k,1))) translateY(calc(8px*var(--k,1)))}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being.thriving .specimen-art:not(#_){transform:scale(calc(1 + .28*var(--k,1)));transform-origin:50% 100%;filter:saturate(calc(1 + .25*var(--k,1))) drop-shadow(0 7px 3px #3a4e2a28)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-extra:not(#_){position:absolute;z-index:1;pointer-events:none;opacity:var(--k,1);transform:scale(calc(.45 + .55*var(--k,1)));transform-origin:50% 100%;transition:opacity .9s ease,transform .9s ease}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-extra .specimen-art:not(#_){width:clamp(64px,8cqw,112px);height:clamp(64px,8cqw,112px);filter:drop-shadow(0 6px 3px #3a4e2a30)}
-.tank-scene .grass-more.g1{left:27%;bottom:26%}.tank-scene .grass-more.g2{left:4%;bottom:30%}.tank-scene .grass-more.g3{left:40%;bottom:38%}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .leaf-pile:not(#_){left:auto;bottom:auto}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .leaf-pile .specimen-art:not(#_){width:clamp(124px,16cqw,208px);height:clamp(78px,10cqw,130px);object-fit:contain}
-.tank-scene .leaf-pile.l1{left:24%!important;bottom:4%!important}.tank-scene .leaf-pile.l2{left:66%!important;bottom:5%!important}.tank-scene .leaf-pile.l3{left:5%!important;bottom:30%!important}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-ask:not(#_){margin:0 0 8px;font-size:var(--body-size);line-height:1.4;color:#17382d}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-prediction:not(#_){margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff7dc;font-size:var(--support-size);line-height:1.4}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-prediction small:not(#_),html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-compare small:not(#_),html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-earlier small:not(#_){display:inline-block;margin-right:8px;padding:1px 9px;border-radius:999px;background:#17382d;color:#fff;font-size:14px;font-weight:800;white-space:nowrap}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-compare:not(#_){display:grid;gap:8px;margin:0 0 8px}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-compare p:not(#_),html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-earlier:not(#_){margin:0;padding:8px 12px;border-radius:12px;background:#fffdf4;font-size:var(--support-size);line-height:1.45}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-compare>b:not(#_){padding:8px 12px;border-radius:12px;font-size:var(--body-size);line-height:1.4}
-.experiment-compare>b.match{background:#e4f1d8;color:#1f4a35}.experiment-compare>b.differ{background:#fff1c9;color:#5a3d0a}
 
 /* 5. P05 / P06: the living things read larger; the P06 prediction sits on its own panel. */
 html body #app.activity-shell .stage-page [data-stage="p05"] .web-node:not(#_){width:clamp(88px,13cqw,136px)}
 html body #app.activity-shell .stage-page [data-stage="p05"] .web-node .specimen-art:not(#_){width:clamp(60px,9cqw,96px);height:clamp(56px,8.4cqw,90px)}
-html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node:not(#_){width:clamp(64px,21cqw,96px)}
-html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node .specimen-art:not(#_){width:clamp(44px,14cqw,66px);height:clamp(40px,13cqw,60px)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .compare-reflection .reflection:not(#_){padding:12px;border-radius:16px;background:#fffdf4;box-shadow:0 6px 18px #16302326}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .compare-prediction:not(#_){padding:8px 12px;border-radius:12px;background:#fff7dc;color:#2b2410;font-size:var(--support-size)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .compare-prediction b:not(#_){display:inline-block;margin-right:8px;padding:1px 9px;border-radius:999px;background:#17382d;color:#fff;font-size:14px}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .compare-prediction .prediction-verdict:not(#_){display:block;margin-top:6px;font-weight:800;color:#1f4a35}
 
 /* 6. P07: a placed card is marked as placed, not as right; the +1 note opens in the page flow. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-token-tray .cause-token.selected:not(#_){opacity:.5;box-shadow:inset 0 0 0 2px #7fa98f}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-findings .cause-plus>div:not(#_){position:static;width:auto;max-height:none;box-shadow:none;margin-top:8px}
 
 /* 7. P09: the result reads as pictures and bars on the left, two questions on the right. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .strategy-applied:not(#_){min-height:0}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-board:not(#_){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-piece:not(#_){display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:14px;background:#fffdf4;text-align:center;opacity:.5;filter:grayscale(.85)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-piece.applied:not(#_){opacity:1;filter:none;box-shadow:inset 0 0 0 2px #7fa98f}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-piece .specimen-art:not(#_){width:clamp(48px,6cqw,76px);height:clamp(48px,6cqw,76px)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-piece b:not(#_){font-size:16px;line-height:1.25;word-break:keep-all}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-piece :is(p,small):not(#_){display:none}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-status:not(#_){font-size:14px;font-weight:800;color:#1f4a35}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-question h3:not(#_){margin:0 0 8px;font-size:var(--body-size);line-height:1.35;color:#17382d}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-read:not(#_){margin:0;padding:8px 12px;border-radius:12px;background:#e4f1d8;color:#1f4a35;font-weight:800;font-size:var(--support-size);line-height:1.45}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-answer:not(#_){display:flex;align-items:center;gap:8px;margin:0;padding:8px 14px;border-radius:14px;background:#fff3c4;border:2px solid #e3b84a;color:#17382d;font-weight:800}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-answer .icon{width:20px;height:20px;flex-basis:20px}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-reflection:not(#_){justify-content:safe center}
 
 /* 8. P10: short element names stay on one line. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element b:not(#_){white-space:nowrap}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-explanation:not(#_){margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fffdf4;color:#22352b;font-size:var(--support-size);line-height:1.5}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-controls .text-button:not(#_){align-self:flex-start;min-height:48px;padding:8px 16px;border-radius:12px;background:#fffdf4;box-shadow:0 3px 0 #1a352826;text-decoration:none;font-weight:800;color:#17382d}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-findings .cause-plus>summary:not(#_){display:inline-flex;align-items:center;min-height:48px;padding:6px 16px;border-radius:12px;background:#fffdf4;box-shadow:0 3px 0 #1a352826;font-weight:800;color:#17382d}
 html body #app.activity-shell .stage-page .observation-layout.is-inspecting.note-left:not(#_){grid-template-columns:minmax(280px,min(34vw,420px)) minmax(0,1fr)}
@@ -92,7 +59,6 @@ html body #app.activity-shell .stage-page [data-stage="p02"] .placed-cards .drag
 html body #app:is(.activity-shell,.activity-flow) .stage-page .observation-layout.is-inspecting>.observation-note:not(#_){background:#fffdf4f5}
 /* A long note wraps inside the guide line instead of reaching the corner buttons. */
 html body #app .stage-page .mission-guide.has-note:not(#_){max-width:min(calc(100% - 368px),920px)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .strategy-outcome .restoration-status:not(#_){position:static;order:3;padding:0;background:none}
 /* P03 +1 (2026-12-02): the new-place question sits under the three boxes, like the P02 seawater one. */
 html body #app.activity-shell .stage-page [data-stage="p03"]:has(>.role-tray:empty):has(>.role-transfer):not(#_){grid-template-rows:minmax(0,1fr) auto auto}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .role-transfer:not(#_){display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:#fffdf4f2}
@@ -121,16 +87,9 @@ html body #app.activity-shell .stage-page [data-stage="p02"]:not(:has(>.specimen
 html body #app.activity-shell .stage-page [data-stage="p03"] .role-tray .role-token .specimen-art:not(#_){width:clamp(84px,10cqw,132px);height:clamp(84px,10cqw,132px)}
 html body #app.activity-shell .stage-page [data-stage="p05"] .web-node:not(#_){width:clamp(104px,14.5cqw,176px)}
 html body #app.activity-shell .stage-page [data-stage="p05"] .web-node .specimen-art:not(#_){width:clamp(76px,10.6cqw,132px);height:clamp(70px,9.8cqw,122px)}
-html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node:not(#_){width:clamp(70px,23cqw,104px)}
-html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node .specimen-art:not(#_){width:clamp(50px,17cqw,76px);height:clamp(46px,15.6cqw,70px)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .hotspot .observation-target>.specimen-art:not(#_){width:clamp(64px,7cqw,88px);height:clamp(64px,7cqw,88px)}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-policy-art:not(#_){width:64px;height:64px;flex-basis:64px}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-policy-art .specimen-art:not(#_){width:60px;height:60px}
-@media(min-width:1000px) and (min-height:640px){
-  html body #app.activity-shell .stage-page .work-area[data-stage="p09"]>.strategy-grid .strategy-card:not(#_){grid-template-columns:132px minmax(0,1fr) 64px}
-  html body #app.activity-shell .stage-page .work-area[data-stage="p09"]>.strategy-grid .strategy-card .strategy-art:not(#_){width:132px;height:124px}
-  html body #app.activity-shell .stage-page .work-area[data-stage="p09"]>.strategy-grid .strategy-card .strategy-art>.specimen-art:not(#_){width:124px;height:116px}
-}
 /* P07: each card shows what its words mean. All six cards carry a picture of the same size, so none stands out. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-token-tray>.cause-token:not(#_){flex-direction:column;gap:6px;padding:8px;overflow:hidden}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-token .cause-art{flex:1 1 0;min-height:0;width:100%;object-fit:cover;border-radius:12px;pointer-events:none}
@@ -197,8 +156,6 @@ html body #app.activity-shell .stage-page :is([data-stage="p02"] .placed-cards,[
 @keyframes drop-spot{50%{transform:translate(-50%,-50%) scale(1.06);opacity:.75}}
 /* p05: 초원 위 생물 그림을 더 크게. p06: 두 판의 생물도 판 크기에 맞게. */
 html body #app.activity-shell .stage-page [data-stage="p05"] .web-node .specimen-art:not(#_):not(#__){width:clamp(88px,min(12cqw,19cqh),156px);height:clamp(82px,min(11.2cqw,17.6cqh),146px)}
-html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node:not(#_):not(#__){width:clamp(70px,25cqw,112px)}
-html body #app.activity-shell .stage-page [data-stage="p06"] .small-web .web-node .specimen-art:not(#_):not(#__){width:clamp(56px,22.5cqw,92px);height:clamp(52px,20.6cqw,84px)}
 }
 @media (prefers-reduced-motion:reduce){html body #app .stage-page .role-note{animation:none!important}}
 html.reduced-motion body #app .stage-page .role-note{animation:none!important}
@@ -220,71 +177,21 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p03"]
 
 /* 2026-12-21 tablet play fixes (TABLET-PLAY-150). */
 /* p06: tall panels on a tablet use the upright web, so no two animals overlap. Wide, short panels keep the wide one. */
-html body #app .small-web .web-lines.tall{display:none}
-html body #app.activity-shell .stage-page .small-web .web-lines.wide:not(#_):not(#__){display:none}
-html body #app.activity-shell .stage-page .small-web .web-lines.tall:not(#_):not(#__){display:block}
-html body #app.activity-shell .stage-page .small-web .web-node:not(#_):not(#__){left:var(--tx)!important;top:var(--ty)!important}
 /* p08: three finishing buttons in the narrow right column wrapped onto each other; the main one gets its own row. */
 html body #app.activity-shell .stage-page .time-reflection .completion-actions:not(#_):not(#__){flex-wrap:wrap;justify-content:flex-end}
 html body #app.activity-shell .stage-page .time-reflection .completion-actions .button:not(#_):not(#__){flex:0 0 auto}
 html body #app.activity-shell .stage-page .time-reflection .completion-actions .button.primary:not(#_):not(#__){flex:1 1 100%}
 /* p09: the result card had no inner margin, so the bar names touched its edge. */
-html body #app.activity-shell .stage-page .strategy-evaluation:not(#_):not(#__){padding:20px 24px}
 /* p10: how to join two animals, above the food notebook that now stays open in the empty column. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .connection-how:not(#_):not(#__){margin:10px 0 4px;font-size:var(--support-size);line-height:1.4;word-break:keep-all}
 
 /* 2026-12-22 round 2: bars the student presses to read the graph (p04 most-moved bar, p09 bars short of the care line). */
-.metrics.metrics-read{gap:8px}
-.metrics .metric-read{display:grid;grid-template-columns:minmax(72px,auto) minmax(32px,1fr) 40px;gap:8px;align-items:center;width:100%;min-height:48px;margin:0;padding:6px 10px;
-  border:2px solid #c9d8b8;border-radius:12px;background:#fffdf3;color:inherit;font:inherit;text-align:left;cursor:pointer;box-shadow:0 2px 0 #c9d8b8;touch-action:manipulation}
-.metrics .metric-read:active{transform:translateY(2px);box-shadow:none}
-.metrics .metric-read b{color:#a07a2b;text-align:center}
-.metrics .meter{position:relative}
-.metrics .care-line{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px dashed #b0562f;pointer-events:none}
-.strategy-line-note{margin:4px 0 10px;font-size:var(--support-size,15px);color:#8a4a2a}
-.strategy-question .strategy-none{min-height:48px}
 
-/* 2026-12-22 round 2: P06 nutrient run (arcade). The cat runs as nutrient; platforms are the organisms of the model. */
+/* The button that opens a mini game from the work area. */
 .run-call p{margin:0 0 10px}.run-call .nr-start{min-height:56px;font-size:1.1em;padding:0 26px}
-.nutrient-run-layer{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:12px;background:#10241ccc;backdrop-filter:blur(3px)}
-.nr-panel{width:min(1000px,100%);max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;padding:12px 14px;border-radius:22px;background:#fffbea;box-shadow:0 18px 50px #0007}
-.nr-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.nr-title{font-size:1.15em;color:#24513f}
-.nr-bag{min-width:84px;padding:6px 12px;border-radius:999px;background:#f2c94c;color:#4a3606;font-weight:800;text-align:center}
-.nr-course{position:relative;aspect-ratio:16/7.4;max-height:58vh;width:100%;margin:0 auto;border-radius:16px;overflow:hidden;touch-action:none;user-select:none;
-  background:linear-gradient(#0000 55%,#3d2a1a33),url("../assets/learning-v2/forest-floor-lab-v3.webp") center/cover}
-.nr-plat{position:absolute;translate:-50% -50%;display:grid;justify-items:center;width:min(13%,19vh);padding:4px 4px 2px;border-radius:18px;background:#fffdf3e6;box-shadow:0 6px 0 #6b8f47,0 8px 14px #0004}
-.nr-plat img{width:70%;height:auto;aspect-ratio:1}.nr-plat small{font-weight:700;font-size:clamp(12px,1.6vw,16px);color:#2e4a2a;white-space:nowrap}
-.nr-plat.gone{background:#0000;box-shadow:none;outline:3px dashed #c0392bcc;outline-offset:-3px}.nr-plat.gone img{filter:grayscale(1);opacity:.25}.nr-plat.gone small{color:#fff;background:#c0392b;border-radius:8px;padding:0 6px}
-.nr-arrow{position:absolute;top:50%;translate:-50% -50%;width:0;height:0;border:12px solid #0000;border-left:18px solid #fff9;filter:drop-shadow(0 1px 2px #0006)}
-.nr-runner{position:absolute;width:min(9%,13vh);aspect-ratio:64/72;translate:-50% -88%;transition:none;pointer-events:none;z-index:2}
-.nr-runner i{display:block;width:100%;height:100%;background:url("../assets/web/doto-walk-v4.webp") 0 0/400% 300% no-repeat;animation:nr-walk .5s steps(4) infinite}
-.nr-runner.gulp{animation:nr-gulp .3s ease-out}.nr-runner.fell{transition:top .6s ease-in,opacity .6s;opacity:.25;top:110%!important}.nr-runner.fell i,.nr-runner.won i{animation:none}
-.nr-runner.won{animation:nr-hop .5s ease-in-out 3}
-@keyframes nr-walk{to{background-position-x:133.33%}}@keyframes nr-gulp{50%{scale:1.25}}@keyframes nr-hop{50%{translate:-50% -120%}}
-.nr-say{min-height:2.6em;margin:0;font-size:1.05em;font-weight:700;color:#24513f;text-align:center}
-.nr-controls{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;gap:10px}
-.nr-lane{display:grid;place-items:center;width:96px;height:88px;border:0;border-radius:22px;background:#2f6f57;color:#fff;font-size:28px;font-weight:800;box-shadow:0 5px 0 #1d4a39;touch-action:none}
-.nr-lane span{font-size:14px}.nr-lane[aria-pressed="true"]{background:#f2a541;box-shadow:0 5px 0 #b06d12}.nr-lane:active{translate:0 4px;box-shadow:none}
-.nr-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.nr-actions .button{min-height:52px}
-.reduced-motion .nr-runner i,.reduced-motion .nr-runner.won{animation:none}
-@media (max-height:500px){.nr-course{max-height:52vh}.nr-say{min-height:1.4em;font-size:.95em}.nr-lane{height:64px;width:80px}.nr-controls{grid-template-columns:80px 1fr 80px}}
-/* 2026-12-22 round 2 loop 2: sort and cause runs share the run screen. */
 .sort-run-call{display:flex;align-items:center;gap:14px;justify-content:space-between;margin:0 0 10px;padding:10px 14px;border-radius:16px;background:#fffbea;box-shadow:0 2px 8px #0002}
 .sort-run-call p{margin:0}.cause-banner .nr-start{margin-top:8px;min-height:52px}
-.nr-gate{background:#e9f6e4;box-shadow:0 6px 0 #4f8a3c,0 8px 14px #0004}.nr-gate.nonliving{background:#eef1f5;box-shadow:0 6px 0 #6d7e91,0 8px 14px #0004}
-.nr-gate-sign{display:grid;place-items:center;aspect-ratio:1;width:70%;font-size:clamp(18px,2.6vw,28px);font-weight:900;color:#2e4a2a}
-.nr-gate.nonliving .nr-gate-sign{color:#3d4a5a}.nr-gate small{display:none}
-.nr-card small{white-space:normal;text-align:center;line-height:1.2;font-size:clamp(11px,1.35vw,14px)}
-.nr-note{position:absolute;left:50%;top:6px;translate:-50% 0;z-index:3;margin:0;max-width:80%;padding:6px 12px;border-radius:12px;background:#fffdf3ee;font-weight:700;color:#3b2a12;font-size:clamp(13px,1.6vw,16px);text-align:center}
-.nr-tag{color:#b0562f}
-.nr-carry{position:absolute;left:50%;top:-38%;translate:-50% 0;width:70%;aspect-ratio:1;padding:3px;border-radius:12px;background:#fffdf3;box-shadow:0 3px 8px #0005}
-.nr-carry img{width:100%;height:100%;object-fit:contain}
-/* loop 2 fit: the clue sits above the path, gates and cards fit a phone held sideways (915×412). */
-.nr-panel{display:flex;flex-direction:column}.nr-course{flex:0 1 auto}
-.nr-note{position:static;translate:none;max-width:none;align-self:center;padding:4px 12px}
 .nr-start{white-space:nowrap}
-.nr-gate{width:min(15%,22vh)}.nr-gate-sign{font-size:clamp(14px,1.9vw,26px);white-space:nowrap}
-@media (max-height:500px){.nr-course{max-height:46vh}.nr-plat{width:min(13%,15vh)}.nr-gate{width:min(15%,18vh)}.nr-card small{font-size:10px;line-height:1.1}.nr-note{font-size:12px;padding:2px 10px}.nr-head{font-size:.9em}}
 
 /* 2026-12-22: P05 arrow example. It sits in the label row until the first arrow is drawn; where the row is too short it takes a second row whole. */
 html body #app .stage-page .workspace-label:has(.arrow-example):not(#_){flex-wrap:wrap;align-items:center;border-radius:22px;max-width:100%}
@@ -295,20 +202,108 @@ html body #app .stage-page .arrow-example svg:not(#_){width:44px;height:14px;fle
 /* Both ways to link (dragging, two taps) are named beside the undo button. */
 html body #app .stage-page .web-toolbar .link-ways:not(#_){padding:6px 12px;border-radius:12px;background:#fffdf4de;color:#2b2410;font-size:var(--support-size);line-height:1.3;word-break:keep-all}
 
-/* 2026-12-22: P06 direct and indirect effects, one row per organism. A compared row turns green and keeps its result. */
-html body #app .stage-page .effect-compare>p:not(#_),html body #app .stage-page .compare-reflection .run-call>p:not(#_){margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff7dc;color:#2b2410;line-height:1.4;word-break:keep-all}
-html body #app .stage-page .effect-compare>p small:not(#_){display:block;margin-top:2px;font-size:var(--support-size);color:#3d4a3f}
-html body #app .stage-page .effect-row:not(#_){margin-top:8px;padding:8px 10px;border-radius:14px;background:#fffdf4}
-html body #app .stage-page .effect-row.done:not(#_){background:#e6f1dc}
-html body #app .stage-page .effect-row>p:not(#_){display:flex;align-items:center;gap:8px;margin:0;font-size:var(--support-size);line-height:1.35;word-break:keep-all}
-html body #app .stage-page .effect-row .specimen-art:not(#_){width:44px;height:40px;object-fit:contain;flex:none}
-html body #app .stage-page .effect-row em:not(#_){font-style:normal;font-weight:800;color:#1f4a35;margin:0 6px 0 2px}
-html body #app .stage-page .effect-row .icon:not(#_){width:18px;height:18px;vertical-align:-3px;color:#1f4a35}
-html body #app .stage-page .effect-picks:not(#_){display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
-html body #app .stage-page .effect-picks .choice:not(#_){margin:0;width:100%;min-height:48px}
-/* One row left: the guide frame goes just outside the two buttons (inside, it only showed in the gap between them). */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .effect-picks.next-target.next-group:not(:focus-visible):not(#_){outline-offset:5px;border-radius:14px}
 /* 2026-12-22: upright tablets put the guide line on its own row, so a note keeps the whole row (it was squeezed to a third). */
 @media(max-width:900px){html body #app .stage-page .mission-guide.has-note:not(#_){max-width:none}}
 /* A note that takes two rows starts its second row after 모아's picture (the picture covered the first letter). */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .mission-guide.has-note .next-cue>span:not(#_){display:block;padding-left:2.25em;text-indent:-2.25em}
+
+/* ── 2026-12-24 (예리) P01: marks that stand out from the picture, and a magnifier that stays where it is put ── */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .observe-lens:not(#_):not(#__){
+  width:clamp(170px,19vw,264px);aspect-ratio:512/418;translate:-28.5% -35.5%;left:20%;top:42%;z-index:6;animation:none;cursor:grab;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)}
+html body #app .observe-lens span{animation:lens-bob 2.4s ease-in-out infinite;transform-origin:28.5% 35.5%}
+html body #app .observation-layout.is-inspecting .observe-lens span,html.reduced-motion body #app .observe-lens span{animation:none}
+.drag-ghost.lens-ghost.lens-ghost{width:clamp(170px,19vw,264px);filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot:not(#_):not(#__){width:clamp(112px,12vw,164px);min-height:0;padding:0;gap:6px;user-select:none;-webkit-user-select:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot .observation-target:not(#_):not(#__){
+  display:grid;place-items:center;width:clamp(88px,8.6vw,124px);aspect-ratio:1;margin:0 auto;padding:0;border-radius:50%;background:#fffdf1!important;border:5px solid #fff;box-shadow:0 0 0 4px #17493a,0 10px 18px #0b2419a6;opacity:1;filter:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot .observation-target>.specimen-art:not(#_):not(#__){width:auto;height:86%;max-width:94%;aspect-ratio:1;filter:drop-shadow(0 3px 2px #10261c40)}
+/* Not looked at yet: a white disc with a big magnifier sign. The thing itself shows only under the glass. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot:not(.found):not(.drop-ready):not([aria-pressed="true"]) .observation-target:not(#_):not(#__){
+  width:clamp(72px,6.6vw,96px);background:#fff!important;border-color:#ffe48f;animation:mark-call 1.8s ease-in-out infinite}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot:not(.found):not(.drop-ready):not([aria-pressed="true"]) .observation-target>.specimen-art:not(#_):not(#__){opacity:0}
+@keyframes mark-call{50%{box-shadow:0 0 0 4px #17493a,0 0 0 13px #ffe48f8c,0 10px 18px #0b2419a6}}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot .observation-pin:not(#_):not(#__){top:calc(clamp(72px,6.6vw,96px)/2);width:56px;height:56px;border:0;background:none;color:#17493a}
+html body #app .stage-page .observe-scene .hotspot .observation-pin .icon:not(#_):not(#__){width:44px;height:44px;stroke-width:2.6}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot:not(#_):not(#__){outline:none;box-shadow:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot b:not(#_):not(#__){opacity:1;margin-top:16px;font-size:clamp(18px,1.5vw,22px);padding:3px 14px;border:2px solid #17493a;background:#fffdf1;color:#12372b;box-shadow:0 3px 0 #0b241966}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot:not(.found):not([aria-pressed="true"]):not(.drop-ready) b:not(#_):not(#__){display:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .hotspot:is(.drop-ready,[aria-pressed="true"]) .observation-target:not(#_):not(#__){border-color:#ffd75e;box-shadow:0 0 0 5px #17493a,0 0 26px 8px #fff3b0,0 10px 18px #0b2419a6;transform:none}
+html body #app .stage-page .observe-scene .hotspot.found>.icon:not(#_):not(#__){position:absolute;left:auto;top:-4px;right:8px;width:36px;height:36px;padding:6px;border-radius:50%;background:#1f7a4d;color:#fff;border:3px solid #fff;box-shadow:0 2px 6px #0b241980;stroke-width:3.4}
+html.reduced-motion body #app .stage-page .observe-scene .hotspot .observation-target:not(#_):not(#__):not(#___){animation:none}
+@media(prefers-reduced-motion:reduce){html body #app .stage-page .observe-scene .hotspot .observation-target:not(#_):not(#__):not(#___),html body #app .observe-lens span{animation:none}}
+/* Portrait tablets: the scene takes the full width with room between the marks; the note opens under it. */
+@media(orientation:portrait){
+  html body #app.activity-flow .stage-page .observation-layout:not(#_):not(#__){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
+  html body #app.activity-flow .stage-page .observe-scene:not(#_):not(#__){height:42vh;min-height:300px}
+  html body #app.activity-flow .stage-page .observation-layout.is-inspecting .observe-scene:not(#_):not(#__){height:34vh}
+  html body #app.activity-flow .stage-page .observation-note .observation-look img:not(#_):not(#__){aspect-ratio:auto;height:20vh;max-height:none}
+}
+html body #app .stage-page .is-inspecting>.observation-note:not(#_){position:relative}
+html body #app .stage-page .observation-note .note-close:not(#_):not(#__){position:absolute;z-index:2;right:10px;top:10px;width:48px;height:48px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;border:3px solid #17493a;background:#fffdf1;color:#17493a;font-size:20px;font-weight:900;box-shadow:0 3px 0 #0b241966}
+
+/* 2026-12-24 (예리) P04: no bars. The forest picture itself changes, and what changed is tapped in the forest. */
+html body #app.activity-shell .stage-page .experiment-layout:not(#_):not(#__){grid-template-columns:minmax(290px,.72fr) minmax(0,2fr)}
+/* upright: the forest takes the whole width, the question comes under it */
+@media(max-width:900px) and (orientation:portrait){html body #app.activity-flow .stage-page .experiment-layout:not(#_):not(#__){grid-template-columns:minmax(0,1fr);gap:12px}
+  html body #app.activity-flow .stage-page .experiment-tank:not(#_):not(#__){order:-1;display:block}
+  html body #app.activity-flow .stage-page .tank-scene:not(#_):not(#__){height:auto;aspect-ratio:16/9}}
+@media(max-width:1000px) and (orientation:landscape){html body #app.activity-flow .stage-page .experiment-layout:not(#_):not(#__){grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr)}
+  html body #app.activity-flow .stage-page .tank-scene:not(#_):not(#__){height:auto;aspect-ratio:16/9}}
+html body #app.activity-shell .stage-page .experiment-tank:not(#_):not(#__){grid-template-rows:minmax(0,1fr) auto}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene:not(#_):not(#__){--sticker:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 7px 5px #10261c80);align-items:flex-end;padding:120px 12px 26px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene:has(.first-photo:active):not(#_):not(#__){--k:0!important}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .forest-after:not(#_):not(#__){opacity:var(--k);animation:forest-in .85s linear}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene:has(.first-photo:active) .forest-after:not(#_):not(#__){animation:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being .specimen-art:not(#_):not(#__){width:clamp(84px,10.5cqw,140px);height:clamp(84px,10.5cqw,140px);filter:var(--sticker)}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-pair .specimen-art:not(#_):not(#__){width:clamp(66px,8.2cqw,112px);height:clamp(66px,8.2cqw,112px)}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being small:not(#_):not(#__){border:3px solid #17493a;border-radius:999px;background:#fffdf1;font-weight:850;padding:3px 14px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being.removed:not(#_):not(#__){opacity:calc(1 - .72*var(--k))}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being.hungry>.tank-pair:not(#_):not(#__){filter:grayscale(calc(.75*var(--k)));transform:scale(calc(1 - .2*var(--k)));transform-origin:50% 100%;animation:tank-weak 1.6s ease-in-out infinite}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-being.more>.specimen-art:not(#_):not(#__){transform:scale(calc(1 + .55*var(--k)));transform-origin:50% 90%}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-thought:not(#_):not(#__){position:absolute;right:50%;bottom:calc(100% - 22px);display:grid;place-items:center;width:82px;height:66px;border-radius:50%;background:#fff;border:3px solid #17493a;opacity:var(--k);z-index:2}
+.tank-thought::before,.tank-thought::after{content:"";position:absolute;border-radius:50%;background:#fff;border:3px solid #17493a}
+.tank-thought::before{width:14px;height:14px;right:2px;bottom:-12px}.tank-thought::after{width:8px;height:8px;right:-8px;bottom:-22px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-thought .specimen-art:not(#_):not(#__){width:48px;height:48px;filter:none;opacity:.55}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-spot:not(#_):not(#__){cursor:pointer;touch-action:manipulation;background:none!important;border:0;box-shadow:none;padding:0;min-height:88px;color:inherit}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-spot small:not(#_):not(#__){background:#ffd75e;box-shadow:0 4px 0 #0b241966;animation:mark-call 2.2s ease-in-out infinite}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .tank-spot:active:not(#_):not(#__){transform:scale(.95)}
+/* a day and a night pass over the forest in each step */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-night:not(#_){position:absolute;inset:0;z-index:3;background:#0c1c46;opacity:0;pointer-events:none;animation:tank-night .85s ease-in-out}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-sky:not(#_){position:absolute;z-index:4;left:0;top:10%;width:100%;pointer-events:none;animation:tank-sky .85s linear}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-sky .specimen-art:not(#_){width:84px;height:84px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .first-photo:not(#_):not(#__){position:absolute;z-index:5;left:14px;top:14px;width:clamp(128px,17cqw,210px);aspect-ratio:16/9;padding:0;overflow:hidden;border:5px solid #fff;border-radius:12px;box-shadow:0 0 0 3px #17493a,0 8px 16px #10261c80;rotate:-3deg;background:#fff;touch-action:none;-webkit-touch-callout:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .first-photo .experiment-backdrop:not(#_){z-index:0}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .first-photo b:not(#_){position:absolute;z-index:1;left:0;right:0;bottom:0;padding:2px 0;background:#17493a;color:#fff;font-size:18px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain:not(#_){display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;padding:12px 8px;border-radius:18px;background:#fffdf4}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain>span:not(#_){position:relative;display:grid;justify-items:center;gap:4px;flex:1;min-width:0}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain .specimen-art:not(#_){width:76px;height:76px}html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain .tank-pair:not(#_){display:flex}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain .tank-pair .specimen-art:not(#_){width:58px;height:58px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain small:not(#_){font-size:18px;font-weight:850;line-height:1.3;text-align:center;word-break:keep-all}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain>b:not(#_){font-size:36px;color:#c2571a}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain .gone>:first-child:not(#_){opacity:.35;filter:grayscale(1)}
+.experiment-chain .gone::before{content:"×";position:absolute;z-index:1;top:4px;font-size:60px;line-height:1;font-weight:900;color:#c03a1f}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-result:not(#_){margin:0 0 8px;font-size:var(--support-size);line-height:1.45;word-break:keep-all}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-verdict:not(#_){margin:0 0 8px;padding:8px 12px;border-radius:12px;background:#fff1c9;font-size:var(--support-size);line-height:1.4;word-break:keep-all}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-verdict.match:not(#_){background:#e4f1d8}html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-verdict b:not(#_){display:block}
+@keyframes forest-in{from{opacity:var(--k0)}}
+@keyframes tank-night{50%{opacity:.62}}
+@keyframes tank-sky{from{transform:translate(-10%,40%)}50%{transform:translate(45%,-20%)}to{transform:translate(100%,40%)}}
+@keyframes tank-weak{50%{rotate:2deg}}
+.reduced-motion .tank-scene *{animation:none!important}
+
+/* 2026-12-24 (예리) P10: the parts are solid ringed discs like every other card, and as large as their cell allows. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element:not(#_):not(#__){position:relative;padding:6px 2px;overflow:visible}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element>span:not(#_):not(#__){position:relative;display:grid;place-items:center;width:min(100% - 14px,110px,max(44px,(100dvh - 330px)/5));aspect-ratio:1;margin:0 auto 6px;border-radius:50%;background:#fffdf1;
+  box-shadow:0 0 0 3px #fff,0 0 0 6px #17493a,0 8px 12px #0b241959}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element .specimen-art:not(#_):not(#__){width:82%;height:82%;object-fit:contain;filter:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element.selected>span:not(#_):not(#__){background:#fff3c4;box-shadow:0 0 0 4px #ffcf45,0 0 0 7px #17493a,0 0 16px 6px #ffe48f}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element.selected>b:not(#_):not(#__){grid-column:1/-1;text-align:center}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element i:not(#_):not(#__){display:none}
+html body #app .stage-page .element-grid .element.selected>span:not(#_)::after{content:"✓";position:absolute;top:-4px;right:-6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#17493a;color:#fff;font-size:15px;font-weight:900}
+/* The four care cards: the same ringed pictures, sharing the empty height of their panel. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices:not(#_):not(#__){display:grid;gap:10px}
+html body #app.activity-shell .stage-page .policy-choices:not(#_):not(#__){flex:1;min-height:0;grid-auto-rows:minmax(48px,1fr)}
+html body #app.activity-flow .stage-page .policy-choices:not(#_):not(#__){grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices .choice:not(#_):not(#__){height:auto;min-height:72px;padding:8px 12px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices .choice-label:not(#_):not(#__){display:flex;align-items:center;gap:16px;font-weight:700}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices .specimen-art:not(#_):not(#__){flex:none;width:clamp(48px,11dvh,92px);height:auto;aspect-ratio:1;padding:5px;border-radius:50%;background:#fffdf1;object-fit:contain;filter:none;box-shadow:0 0 0 3px #17493a,0 5px 8px #0b241940}

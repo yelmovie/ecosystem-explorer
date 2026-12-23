@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, restoreState, accessible, evidenceCount, chapterDone, strategyCost, recovery, reachable, finalCheck } from '../src/engine.js';
+import { initialState, restoreState, accessible, evidenceCount, chapterDone, reachable, finalCheck } from '../src/engine.js';
 import { activities, foodEdges, chainEdges, finalElements } from '../src/data.js';
 
 test('normal progression requires the previous activity; admin unlock never completes work', () => {
@@ -69,8 +69,8 @@ test('unknown versions and malicious, oversized, malformed save data fall back s
   const restored=restoreState(JSON.parse('{"version":1,"unlocked":"true","completed":["p01","p01","p99",null],"drafts":{"p04":{"removed":"other","step":99},"p05":{"edges":["plants>snake","plants>grasshopper"]},"p07":{"row":999,"picks":{"__proto__":{"polluted":true}}},"p09":{"selected":["source","clean","habitat","trees","source","unknown"]},"p10":{"elements":["water","water","missing"],"phase":"error"}}}'));
   assert.equal(restored.unlocked,false);
   assert.deepEqual(restored.completed,['p01']);assert.equal(restored.drafts.p04.step,2);assert.equal(restored.drafts.p04.removed,'decomposer');
-  assert.equal(restored.drafts.p07.row,1);assert.equal({}.polluted,undefined);
-  assert.deepEqual(restored.drafts.p05.edges,['plants>grasshopper']);assert.ok(strategyCost(restored.drafts.p09.selected)<=6);
+  assert.equal(restored.drafts.p07.row,0);assert.equal({}.polluted,undefined);
+  assert.deepEqual(restored.drafts.p05.edges,['plants>grasshopper']);assert.deepEqual(restored.drafts.p09.selected,['source','clean','habitat','trees']);
   assert.deepEqual(restored.drafts.p10.elements,['water']);assert.equal(restored.drafts.p10.phase,'report');
 });
 test('food-web paths differ after the same shock, without claiming population forecasts', () => {
@@ -89,11 +89,15 @@ test('corrupt activity identifiers cannot render invalid evidence or inflate exp
   assert.deepEqual(safe.drafts.p01.found,['sun']);assert.deepEqual(safe.drafts.p07.solved,['0']);
   assert.deepEqual(safe.drafts.p07.picks,{change:0});assert.deepEqual(safe.drafts.p08.seen,['protect:after']);
 });
-test('different plans produce distinct outcomes and have bounded costs', () => {
-  const water=['source','habitat','clean'],forest=['source','habitat','trees'];
-  assert.equal(strategyCost(water),6);assert.equal(strategyCost(forest),6);
-  assert.ok(recovery(water)[0]>recovery(forest)[0]);assert.ok(recovery(forest)[2]>recovery(water)[2]);
-  assert.equal(strategyCost(['source','source']),2);
+test('a damaged half-done save always opens on a screen with a next step; finished ones and records stay as written', () => {
+  const open=(drafts,more={})=>restoreState({version:1,drafts,...more}).drafts;
+  assert.equal(open({p07:{row:0,solved:['0']}}).p07.row,1);assert.equal(open({p07:{row:1,solved:['1']}}).p07.row,0);assert.equal(open({p07:{row:1,solved:[]}}).p07.row,0);
+  assert.equal(open({p04:{ran:true,restored:true,step:1}}).p04.restored,false);assert.equal(open({p04:{ran:true,restored:true,step:2}}).p04.restored,true);
+  assert.equal(open({p06:{removed:'frog',answer:'paths',tested:['frog']}}).p06.answer,'');
+  const p09={selected:['source'],back:['plants','grasshopper','frog','snake','mushroom'],reason:'trees'};
+  assert.deepEqual([open({p09}).p09.back,open({p09}).p09.reason],[[],'']);
+  const old=restoreState({version:1,completed:['p06'],evidence:{p06:{removed:'frog',answer:'paths'}},drafts:{p06:{removed:'frog',answer:'paths'}}});
+  assert.equal(old.drafts.p06.answer,'paths');assert.equal(old.evidence.p06.answer,'paths');
 });
 function design() { return {elements:finalElements.map(e=>e.id).filter(e=>e!=='caterpillar'),edges:['plants>grasshopper','grasshopper>frog','grasshopper>sparrow','frog>snake','sparrow>snake'],strategies:['source','habitat','trees'],shock:false}; }
 test('final mission rejects empty and cosmetic-only designs, missing roles and missing policies', () => {
@@ -104,7 +108,7 @@ test('final mission rejects empty and cosmetic-only designs, missing roles and m
   }
   assert.equal(finalCheck({...d,edges:[]}).success,false);
   assert.equal(finalCheck({...d,strategies:['clean','trees']}).success,false);
-  assert.equal(finalCheck({...d,strategies:['source','habitat','clean','trees']}).success,false);
+  assert.equal(finalCheck({...d,strategies:['source','habitat','clean','trees']}).success,true,'2026-12-24: care is not counted in points, more of it is never wrong');
 });
 test('successful initial design must be revised to survive grasshopper loss', () => {
   const d=design();assert.equal(finalCheck(d).success,true);

@@ -4,10 +4,10 @@ import { bounced } from './interactions.js';
 import { roleCards } from './data.js';
 import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
 import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport, talkWithResident } from './app-pages.js';
-import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, levelNames, loadScreen,
- loadStyle, markNextTargets, misses, modal, mountNarrationControl, narration, needRight, noteDone, noteHint, noteMiss, notice, nudge, observations, openExtra, organisms, pendingRestoration,
+import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, levelNames, loadScreen,
+ loadStyle, markNextTargets, misses, modal, mountNarrationControl, narration, noteDone, noteHint, noteMiss, notice, nudge, observations, openExtra, organisms, pendingRestoration,
  playSound, practiceActions, recordStore, render, replaying, resting, restoreState, roleTransfer, roles, save, saveCertificatePng, scheduleExperiment, seawaterFeedback, sound, specimens,
- stagePredictions, startReplay, stopPlayback, strategyCost, tag, think, toast, updatePlaybackControls, voiceByText } from './app.js';
+ stagePredictions, startReplay, stopPlayback, tag, think, toast, updatePlaybackControls, voiceByText } from './app.js';
 export function dotDate(t=new Date()){return `${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()}.`;}
 export function markComplete(id) {
   if(UI.state.completed.includes(id)){
@@ -94,9 +94,7 @@ export function runFinal(d) {
   else{noteMiss('p10');toast('수정할 곳을 발견했어. 점검 기록을 읽어 봐.',true);}
 }
 export function toggleStrategy(ids,id) {
-  const i=ids.indexOf(id);if(i>=0){ids.splice(i,1);return true;}
-  if(strategyCost(ids)+2>6){toast('자원은 6포인트야. 다른 대책을 먼저 거두고 골라 줘.',true);return false;}
-  ids.push(id);return true;
+  const i=ids.indexOf(id);if(i>=0)ids.splice(i,1);else ids.push(id);
 }
 export function recordTime(d) {
   const end=d.position<=5?'before':d.position>=95?'after':'';
@@ -136,6 +134,29 @@ export function placeCause(d,item,group){
 // Listeners registered once by app.js, where they stood before the move.
 let lastTap={t:-1e9,x:0,y:0},bounce=null;
 export const isBounce=e=>e===bounce;
+// Drawing the page again stops the voice, so a line waits until the page is drawn and the sound cue is over.
+const sayOrb=id=>setTimeout(()=>{if(UI.state.voice&&UI.route==='p06')narration.play(id);},350);
+// P06: the nutrient orb goes to the next organism (by tap or by drag). True when the screen changed.
+export function moveOrb(d,value){
+  const {orbMove,orbEnded,orbLines,p06Step,reads}=UI.activityScreen,[web,to]=value.split(':'),step=p06Step(d),removed=step==='intro'?'':d.removed;
+  if(!(step==='orb'||(step==='intro'&&web==='A')))return false;
+  const got=orbMove(removed,web,to);
+  if(got==='over')return false;
+  if(got==='no'){toast('화살표가 없는 곳이야. 화살표를 따라가 봐.',true);return false;}
+  if(got==='gone'){toast('거기는 비었어. 다른 화살표를 찾아봐.',true);return true;}
+  playSound(got==='moved'?'connect':got==='done'?'discover':'error');
+  if(got==='stuck'){toast(orbLines.stuck);sayOrb('orb-p06-stuck');}
+  if(got==='done'){toast(removed?orbLines.way:orbLines.fed);sayOrb(removed?'orb-p06-way':'orb-p06-fed');}
+  // The finished board stays until its line is over (at least a moment), so the arrival or the gap is seen before the next question.
+  if(removed?orbEnded(removed,'A')&&orbEnded(removed,'B'):got==='done'){
+    const latest=performance.now()+9000,next=()=>{
+      if(UI.state.drafts.p06!==d)return;
+      if(UI.route==='p06'&&String(narration.state.id).startsWith('orb-p06')&&narration.state.status==='playing'&&performance.now()<latest){setTimeout(next,200);return;}
+      reads.add('p06:'+(removed||'intro'));if(UI.route==='p06'){clearGuideNote();render();}};
+    setTimeout(next,UI.state.reduced?900:2600);
+  }
+  return true;
+}
 export function installActions() {
 // Capture: this sees each click first, so the action buttons and the dialog's outside-tap close agree on a bounce.
 // Every tap restarts the wait, so a run of quick taps on one spot counts once.
@@ -246,7 +267,6 @@ document.addEventListener('click',e=>{
     openModal(`<div class="modal-heading"><h2>먹이 수첩</h2>${btn(icon('close'),'close','','icon-button','aria-label="수첩 닫기"')}</div><div class="food-guide-list">${organisms.map(o=>`<article>\
 ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${UI.activityScreen.foodEvidence[o.id]}</p></div></article>`).join('')}</div>`);return;
   }
-  if(action==='strategy-edit'){UI.strategyReflect=false;render();return;}
   if(action==='design-tab'){UI.designTab=value;playSound('pick');render();return;}
   if(action==='mute'){const on=UI.state.muted;setSound({music:on,sfx:on,voice:on});render();return;}
   if(action==='setting-music'||action==='setting-sfx'||action==='setting-voice'){const key=action.slice(8);setSound({[key]:!UI.state[key]});render();settings(action);return;}
@@ -277,6 +297,7 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     UI.replayKeep={id:value,drafts:JSON.parse(JSON.stringify(UI.state.drafts[value]))};startReplay(UI.state,value);
     UI.state.drafts[value]=initialState().drafts[value];for(const key of Object.keys(misses))if(key.startsWith(value+':'))delete misses[key];
     for(const key of UI.activityScreen?.reads||[])if(key.startsWith(value+':'))UI.activityScreen.reads.delete(key);
+    UI.activityScreen?.orbReset();
     UI.hintOpen=false;UI.hintLevel=0;UI.selectedSpecimen='';UI.selectedRole='';save();render();window.scrollTo(0,0);
     toast('다시 도전! 이번에는 도움을 덜 받고 해 볼까? 카드와 지도는 그대로야.');return;
   }
@@ -300,63 +321,46 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'experiment-skip':if(!d.ran||d.step>=2)return;d.step=2;break;
     case'experiment-restore':if(d.step===2&&!d.restored){d.restored=true;UI.playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;
     case'experiment-read':{const[target,pick]=value.split(':'),role=roles.find(r=>r.id===target);if(d.step<2||target!==d.removed||(d.restored&&d.answer===role.prediction))return;
-      const moved=role.metrics.map(v=>Math.abs(v-65));
-      if(Number(pick)!==moved.indexOf(Math.max(...moved))){nudge('p04:read',UI.activityScreen.retryNotes.p04read());break;}
-      // 2026-12-22: reading the bar is the observation; it records the result the model showed (the old explanation pick).
+      if(Number(pick)!==role.place){nudge('p04:read',UI.activityScreen.retryNotes.p04read(target,Number(pick)));break;}
+      // Tapping what changed in the forest is the observation; it records the result the model showed (the old explanation pick).
       delete misses['p04:read'];playSound('discover');d.answer=role.prediction;
       if(!d.restored){d.restored=true;UI.playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;}
     case'edge':connect(d,value);break;
     case'undo-edge':d.edges.pop();d.selected='';UI.chainedSource='';break;
     case'compare-predict':{playSound('pick');const[target,guess]=value.split(':');if(!['grasshopper','frog'].includes(target)||d.tested.includes(target))return;d.predict[target]=guess;break;}
     case'cause-impact':if(d.solved.length<2)return;playSound('pick');d.impact=d.impact===value?'':value;break;
-    case'compare-remove':if(d.removed===value)return;
-      // 2026-12-22: the first removal is run and its effects compared before anything else is taken out or put back
-      // (a second quick tap on the same organism put it back and skipped the run).
-      if(!UI.simulatedPlayback){const {p06Unread,p06Effects}=UI.activityScreen;
-        if(p06Unread(d)){toast('먼저 양분 달리기로 두 먹이 길을 달려 봐.',true);return;}
-        if(p06Effects(d)){toast('먼저 개구리와 뱀이 받는 영향을 견줘 봐.',true);return;}}
-      // A first removal waits for the student's prediction (the teacher auto-play demonstrates without one).
-      if(value&&!d.tested.includes(value)&&!d.predict[value]&&!UI.simulatedPlayback){const first=['grasshopper','frog'].find(id=>!d.tested.includes(id));
-        toast(value===first?'빼기 전에 아래에서 예상을 먼저 골라 봐.':'메뚜기부터 빼서 확인한 뒤에 예상해 보자.',true);return;}
-      d.removed=value;if(value&&!d.tested.includes(value))d.tested.push(value);playSound('experiment');break;
-    // 2026-12-22 arcade runs for [4과14-01] and [4과14-03]. Each landed step writes the same draft fields the drag boards
-    // write (groups/transfer, picks/solved), so saves and records keep their shape and the boards stay usable.
-    case'p02-run':{if(UI.route!=='p02'||document.querySelector('.nutrient-run-layer'))return;const {sortRun,mountLaneRun}=UI.activityScreen,spec=sortRun(d.groups,d.transfer);if(!spec.courses.length)return;
-      mountLaneRun(spec,{reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
-        onStep:(i,c)=>{const s=specimens.find(x=>x.id===c.item);if(s)d.groups[s.id]=s.type;else d.transfer='nonliving';delete misses['p02:sea'];save();},
-        onDone:()=>{narration.stop?.();autoRecord();save();render();}});
+    // The organism that is asked about leaves both webs; the steps before it (prediction, orb, effects) come first.
+    case'compare-remove':{const {p06Step,p06Next}=UI.activityScreen;if(p06Step(d)!=='remove'||value!==p06Next(d))return;
+      d.removed=value;d.tested.push(value);playSound('experiment');sayOrb('orb-p06-again');break;}
+    case'orb-move':if(!moveOrb(d,value))return;break;
+    // 2026-12-24 [4과14-01] the time wheel. Each thing sent to its side writes the same draft fields the drag board writes
+    // (groups/transfer), so saves and records keep their shape and the board stays usable.
+    case'p02-wheel':{if(UI.route!=='p02'||document.querySelector('.mini-layer')||!UI.activityScreen.wheelItems(d.groups,d.transfer).length)return;
+      UI.activityScreen.mountTimeWheel({groups:{...d.groups},transfer:d.transfer,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
+        onStep:id=>{const s=specimens.find(x=>x.id===id);if(s)d.groups[s.id]=s.type;else d.transfer='nonliving';delete misses['p02:sea'];save();},
+        onDone:()=>{narration.stop?.();UI.selectedSpecimen='';checkSort(d);autoRecord();save();render();}});
       return;}
-    case'p07-run':{if(UI.route!=='p07'||d.solved.includes(String(d.row))||document.querySelector('.nutrient-run-layer'))return;const {causeRun,mountLaneRun}=UI.activityScreen,row=d.row;
-      mountLaneRun(causeRun(row),{reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
-        onDone:r=>{narration.stop?.();if(r[0]&&d.row===row){d.picks={action:0,change:0,impact:0};d.recheck=[];checkCause(d);}autoRecord();save();render();}});
+    // 2026-12-24: the torch search writes the same picks/solved the card board writes, so saves keep their shape.
+    case'p07-torch':{if(UI.route!=='p07'||d.solved.includes(String(d.row))||document.querySelector('.mini-layer'))return;const row=d.row;
+      UI.activityScreen.mountTorch({row,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
+        onDone:()=>{narration.stop?.();if(d.row===row){d.picks={action:0,change:0,impact:0};d.recheck=[];checkCause(d);}autoRecord();save();render();}});
       return;}
-    case'p06-run':{if(!UI.activityScreen.p06Unread(d)||value!==d.removed||document.querySelector('.nutrient-run-layer'))return;
-      const target=d.removed;
-      UI.activityScreen.mountNutrientRun({removed:target,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
-        onDone:r=>{narration.stop?.();if(r.B&&!r.A&&UI.state.drafts.p06.removed===target){UI.activityScreen.reads.add('p06:'+target);delete misses['p06:read'];playSound('discover');save();render();}}});
-      return;}
-    case'compare-read':{const[target,pick]=value.split(':');if(target!==d.removed)return;
-      if(pick==='B'){UI.activityScreen.reads.add('p06:'+target);delete misses['p06:read'];playSound('discover');}else nudge('p06:read',UI.activityScreen.retryNotes.p06read());break;}
     case'compare-effect':{const[who,pick]=value.split(':'),{p06Effects,effectAnswers,retryNotes}=UI.activityScreen;if(!p06Effects(d)||!Object.hasOwn(effectAnswers,who))return;
       if(effectAnswers[who]===pick){(d.effects||={})[who]=pick;delete misses['p06:effect'];playSound('discover');}else nudge('p06:effect',retryNotes.p06effect(who));break;}
     case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',UI.activityScreen.retryNotes.p06(value));}break;
     case'time-policy':d.policy=value;d.position=0;recordTime(d);UI.timeSweep=true;playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;
     case'time-answer':if(value==='evidence'){d.answer=value;if(!UI.state.completed.includes('p08'))toast(UI.activityScreen.proofNotes.p08);}else{d.answer='';nudge('p08:why',UI.activityScreen.retryNotes.p08(value));}break;
-    case'strategy':if(toggleStrategy(d.selected,value)){d.ran=false;d.reason='';d.need='';playSound('connect');}break;
-    case'strategy-run':if(d.selected.length){d.ran=true;UI.strategyReflect=true;d.need='';d.reason='';delete misses['p09:need'];const record=JSON.stringify(d.selected);if(d.history.at(-1)!==record)d.history.push(record);d.history=d.history.slice(-3);playSound('experiment');}break;
-    case'strategy-need':{if(!d.ran)return;d.need=value;
-      if(needRight(d)){delete misses['p09:need'];playSound('discover');}else{d.need='';nudge('p09:need',UI.activityScreen.retryNotes.p09(d.selected,value));}break;}
-    case'strategy-reason':if(!needRight(d))return;d.reason=value;playSound('pick');break;
+    case'restore':UI.restoreDay?.act(value);return; // the river changes in place (restore-day.js)
     case'role-transfer':if(!placeRoleTransfer(d,value))return;break;
     case'final-start':d.phase='design';UI.designTab='elements';
       // The food web was already built in P05; bring it in so the final mission focuses on new ideas.
       if(!d.edges.length&&UI.activityScreen.importFoodWeb(UI.state))toast('5단계에서 이은 먹이그물을 가져왔어! 이제 생물이 살아갈 조건을 더해 봐.');break;
-    case'final-import':if(!UI.activityScreen.importFoodWeb(UI.state))return;toast('네 먹이그물을 가져왔어! 요소 카드를 눌러 모형에 필요한 조건을 살펴봐.');playSound('connect');break;
+    case'final-import':if(!UI.activityScreen.importFoodWeb(UI.state))return;toast('먹이그물을 가져왔어! 요소 카드를 눌러 모형에 필요한 조건을 살펴봐.');playSound('connect');break;
     case'element':if(d.elements.includes(value)){d.elements=d.elements.filter(v=>v!==value);d.edges=d.edges.filter(e=>!e.split('>').includes(value));if(d.selected===value)d.selected='';}else{d.elements.push(value);playSound('connect');}d.tested=false;break;
     case'final-edge':connect(d,value,true);break;
     case'final-undo':d.edges.pop();d.selected='';UI.chainedSource='';d.tested=false;break;
-    case'final-strategy':if(toggleStrategy(d.strategies,value)){d.tested=false;playSound('connect');}break;
+    case'final-strategy':toggleStrategy(d.strategies,value);d.tested=false;playSound('connect');break;
     case'final-run':runFinal(d);break;
     case'final-shock':if(d.shock||!d.tested||!finalCheck(d).success)return;d.shock=true;d.tested=false;runFinal(d);break;
     case'final-finish':if(!d.tested||!d.shock||!finalCheck(d).success)return;if(!d.doneOn)d.doneOn=dotDate();markComplete('p10');d.phase='ending';autoRecord();save();render();showStory('finale');return;
@@ -374,8 +378,8 @@ document.addEventListener('input',e=>{
   if(e.target.id!=='time-range'||UI.route!=='p08'||!UI.activityScreen)return;
   if(!UI.simulatedPlayback){stopPlayback();updatePlaybackControls();}
   const d=UI.state.drafts.p08;d.position=Number(e.target.value);recordTime(d);save();
-  document.querySelector('.changed-scene').style.clipPath=`inset(0 ${100-d.position}% 0 0)`;
-  document.querySelector('.comparison-handle').style.setProperty('--handle-position',`${d.position}%`);
+  document.querySelector('.changed-scene').style.clipPath=`inset(0 0 0 ${100-d.position}%)`;
+  document.querySelector('.comparison-handle').style.setProperty('--handle-position',`${100-d.position}%`);
   document.querySelector('.time-observation span').textContent=`확인한 장면 ${d.seen.length}/4`;
   document.querySelectorAll('[data-action="time-jump"]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.value==='0'?d.position<=5:d.position>=95)));
   const reflection=document.querySelector('.time-reflection');

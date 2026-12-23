@@ -221,3 +221,14 @@ Codex 이미지 생성 도구로 생태 탐험가 모아(사람)와 고양이 �
 |---|---|---|---|
 | `web/resident-px-{bawu,songi,deuri,garam,hangyeol}.webp` | 탐험 지도의 주민 5명(`src/app-pages.js` `mapResidents`) | GPT 이미지 시트 1장(투명 배경)을 한 명씩 잘라 64×72 칸으로 줄임 | Codex 기본 이미지 도구(GPT 이미지). 사용자 소유 생성물. 원본·프롬프트 `_scratch/design-14-20261218/npc-sheet.png`, `npc-gen-sheet.sh` |
 | `audio/voices/resident-{1~5}-chat-{1~3}.mp3` | 지도 주민의 세 턴 대사 15줄 | ElevenLabs `eleven_v4`, 12-17 주민 목소리와 같은 5개 | ElevenLabs Creator 요금제(상업 이용 가능). 기록 `docs/VOICE-RESIDENTS-CHAT-20261218.json` |
+
+## 새 놀이 그림 (2026-12-24)
+
+달리기 세 곳과 p04·p09를 새 놀이로 바꾸며 넣은 그림. 글자는 넣지 않았다. 예전 달리기에만 쓰던 `learning-v3/prop-coin.webp`는 지웠다.
+
+| 새 파일 | 쓰는 곳 | 만든 방법 | 출처 · 라이선스 |
+|---|---|---|---|
+| `learning-v3/lab-no-{producer,consumer,decomposer}.webp` | p04에서 한 역할을 뺀 뒤의 숲 | GPT 이미지. 원래 숲 그림을 참고로 붙여 같은 구도로 | Codex 기본 이미지 도구(GPT 이미지). 사용자 소유 생성물 |
+| `web/restore-{bag,bottle,can,tray,wrapper,filter,bucket,fish}.webp` | p09 물가의 쓰레기 다섯 개, 배수구에 놓는 물건 세 개 | GPT 이미지 시트 1장을 칸별로 자름 | 위와 같음 |
+| `web/restore-heal-{water,spots,bank,hill}.webp` | p09에서 되살아나는 물·바닥·둑·언덕, p09 개념 영상 | 이 앱의 `river-protect`에서 달라진 부분만 오림 | 바탕 그림과 같음 |
+| `learning-v3/meadow-time.webp` | p02 시간 태엽의 들판 | 이 앱의 `habitat-valley`에서 해를 지움 | 바탕 그림과 같음 |

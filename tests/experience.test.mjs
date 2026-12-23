@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState,restoreState,recovery } from '../src/engine.js';
+import { initialState,restoreState } from '../src/engine.js';
 import { nextCue,concepts,hints } from '../src/learning.js';
 import { finalView } from '../src/experiences.js';
 import { reads } from '../src/progress.js';
@@ -11,12 +11,12 @@ test('old save records migrate to new comparison and strategy defaults',()=>{
 });
 test('restored experiment and strategy histories remain bounded and valid',()=>{
   const state=initialState();state.drafts.p06.tested=['frog','frog','grasshopper','snake'];state.drafts.p09.history=['bad','["missing"]','["source","habitat"]'];
-  const safe=restoreState(state);assert.deepEqual(safe.drafts.p06.tested,['frog','grasshopper']);assert.deepEqual(safe.drafts.p09.history,['["source","habitat"]']);assert.deepEqual(recovery(JSON.parse(safe.drafts.p09.history[0])),[60,70,30]);
+  const safe=restoreState(state);assert.deepEqual(safe.drafts.p06.tested,['frog','grasshopper']);assert.deepEqual(safe.drafts.p09.history,['["source","habitat"]']);
 });
 test('learning cues follow current experiment conditions and ask for both removal trials',()=>{
-  const d=initialState().drafts;assert.match(nextCue('p04',d.p04),/예상/);d.p04.prediction='leaves';d.p04.ran=true;assert.match(nextCue('p04',d.p04),/막대/);d.p04.step=2;assert.match(nextCue('p04',d.p04),/결과 막대/);
-  // 2026-12-22: only the first removal (메뚜기) is read on the two panels; the second goes straight on.
-  d.p06.removed='grasshopper';d.p06.tested=['grasshopper'];assert.match(nextCue('p06',d.p06),/양분 달리기/);reads.add('p06:grasshopper');assert.match(nextCue('p06',d.p06),/개구리와 뱀/);d.p06.effects={frog:'direct',snake:'indirect'};assert.match(nextCue('p06',d.p06),/개구리만/);d.p06.removed='frog';d.p06.tested.push('frog');assert.match(nextCue('p06',d.p06),/까닭/);reads.clear();
+  const d=initialState().drafts;assert.match(nextCue('p04',d.p04),/예상/);d.p04.prediction='leaves';d.p04.ran=true;assert.match(nextCue('p04',d.p04),/숲이 어떻게/);d.p04.step=2;assert.match(nextCue('p04',d.p04),/달라진 것을 눌러/);
+  d.p06.removed='grasshopper';d.p06.tested=['grasshopper'];assert.match(nextCue('p06',d.p06),/구슬/);reads.add('p06:grasshopper');assert.match(nextCue('p06',d.p06),/바로 왔을까/);d.p06.effects={frog:'direct',snake:'indirect'};assert.match(nextCue('p06',d.p06),/개구리가 사라지면/);
+  d.p06.removed='frog';d.p06.tested.push('frog');assert.match(nextCue('p06',d.p06),/구슬/);reads.add('p06:frog');assert.match(nextCue('p06',d.p06),/왜 괜찮/);reads.clear();
 });
 test('every activity has its own concept and three progressively revealed hints',()=>{
   for(const[id,c]of Object.entries(concepts)){assert.equal(c.lines.length,3);assert.equal(hints[id].length,3);assert.ok(c.title&&c.nodes.length>=3);}assert.equal(Object.keys(concepts).length,10);
@@ -29,12 +29,17 @@ test('restored final trial text cannot insert HTML into the design board',()=>{
   assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.doesNotMatch(html, /<img\b[^>]*\bonerror\s*=/i);
 });
-test('2026-12-22: P04 is read by pressing the bar that moved most, and each role has one such bar',async()=>{
+test('P04 is read in the forest: what changed is tapped, never the organism that was pulled out',async()=>{
   const { experimentView } = await import('../src/experiences.js');
   const { roles } = await import('../src/data.js');
-  for(const r of roles){const moved=r.metrics.map(v=>Math.abs(v-65));assert.equal(moved.filter(v=>v===Math.max(...moved)).length,1,r.id);}
-  const ui={btn:(l,a,v)=>`<b data-action="${a}" data-value="${v}">${l}</b>`,choice:(l,a,v)=>`<b data-action="${a}" data-value="${v}">${l}</b>`,icon:()=>'',tag:()=>'',metrics:(v,l,r)=>r?`<b data-action="${r.action}" data-value="${r.value(0)}"></b>`:'',completedFooter:()=>''};
-  const d=initialState().drafts.p04;d.prediction='food';d.ran=true;d.step=2;
-  let html=experimentView(d,ui);assert.ok(html.includes('data-action="experiment-read"')&&!html.includes('data-action="experiment-answer"'),'the bars are pressed, no explanation list');
-  d.answer=roles.find(r=>r.id===d.removed).prediction;d.restored=true;html=experimentView(d,ui);assert.ok(!html.includes('data-action="experiment-read"')&&html.includes('예상'));
+  const ui={btn:(l,a,v)=>`<b data-action="${a}" data-value="${v}">${l}</b>`,choice:(l,a,v)=>`<b data-action="${a}" data-value="${v}">${l}</b>`,completedFooter:()=>''};
+  assert.deepEqual(roles.map(r=>[r.prediction,r.place]),[['food',1],['plants',0],['leaves',2]]);
+  for(const r of roles){
+    const d=initialState().drafts.p04;Object.assign(d,{removed:r.id,prediction:'food',ran:true,step:2});
+    let html=experimentView(d,ui);
+    for(const i of [0,1,2])assert.ok(html.includes(`data-action="experiment-read" data-value="${r.id}:${i}"`));
+    assert.ok(html.includes(`lab-no-${r.id}.webp`)&&html.includes('first-photo')&&!html.includes(r.result),'the picture shows it, the words come after');
+    d.answer=r.prediction;d.restored=true;html=experimentView(d,ui);
+    assert.ok(!html.includes('data-action="experiment-read"')&&html.includes('experiment-chain')&&html.includes('내 예상'));
+  }
 });

@@ -282,19 +282,18 @@ async function main() {
     await click('time-answer', 'evidence');
     await next('p08', 'p09');
 
-    await click('strategy', 'clean'); await click('strategy', 'trees'); await click('strategy-run');
-    // Since 2026-12-01 the result is read (which place still needs care) before the plan is changed or explained.
-    await click('strategy-need', 'water');
-    assert.equal(await pick('strategy-edit').count(), 0, 'a wrong reading does not move on');
-    await click('strategy-need', 'none'); await click('strategy-edit');
-    await click('strategy', 'clean'); await click('strategy', 'source'); await click('strategy', 'habitat'); await click('strategy-run');
-    assert.equal((await saved()).drafts.p09.history.length, 2, 'different plans keep distinct comparison records');
+    // Since 2026-12-24 p09 heals the river: three places in any order, then the living things in food order.
+    const river = async (value, ms = 300) => { await click('restore', value); await page.waitForTimeout(ms); };
+    await river('go:source', 1200); await river('tool:filter'); await river('spot:pipe', 3400);
+    await river('go:clean', 1200); for (let i = 0; i < 5; i++) await river('litter:' + i); await page.waitForTimeout(3600);
+    await river('go:trees', 1200); for (const i of [0, 1, 2, 0, 1, 2]) await river('hole:' + i); await page.waitForTimeout(4000);
     await reloadReady();
-    await click('strategy-need', 'none');
-    assert.ok(await pick('strategy-reason', 'habitat').count(), 'executed plan restores its result screen');
-    await click('strategy-edit'); await click('strategy-run'); await click('strategy-need', 'none');
-    assert.equal((await saved()).drafts.p09.history.length, 2, 'rerunning the same plan does not duplicate history');
-    await click('strategy-reason', 'habitat');
+    await river('call:snake', 3000);
+    assert.deepEqual((await saved()).drafts.p09.back, [], 'an animal without its food does not stay');
+    for (const id of ['plants', 'grasshopper', 'frog', 'mushroom', 'snake']) await river('call:' + id, 900);
+    await page.waitForTimeout(2600); await click('restore', 'why:animals');
+    assert.ok(!(await saved()).completed.includes('p09'), 'a wrong reason is not recorded');
+    await click('restore', 'why:source');
     await next('p09', 'p10');
 
     await click('final-start'); await predict();

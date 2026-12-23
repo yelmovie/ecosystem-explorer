@@ -28,9 +28,9 @@ import { loadScreen, loadStyle, waitForScreen, mapAssetsReady } from './screen-l
 import { createRecordStore } from './storage.js';
 import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, playStep, stopAudio, mediaPriority, filmOpen, startMusic, setMusic } from './audio.js';
 import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions, stagePredictions } from './data.js';
-import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, strategyCost, finalCheck, needRight } from './engine.js';
+import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, finalCheck } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
-import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, placeRoleTransfer, placeTransfer, toggleStrategy } from './app-actions.js';
+import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, moveOrb, placeRoleTransfer, placeTransfer } from './app-actions.js';
 import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showStory, storySeen } from './app-modals.js';
 import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter, thankFromResident } from './app-pages.js';
 import { installActions, isBounce } from './app-actions.js';
@@ -92,9 +92,11 @@ function announceOpening() {
   };
   setTimeout(attempt, 450);
 }
-let strategyReflect=false;
+let restoreDay=null; // P09: the mounted river (restore-day.js)
 let feedbackEvent;
 let timeSweep=false,sweepFrame=0;
+// P01 magnifier, this visit only: the mark it was left on (id) or a free place in the scene ([x,y] as fractions).
+let lensAt=null,lensPoint=null,lensTime=0;
 let selectedSpecimen='', selectedRole='', hintLevel=0, hintOpen=false, designTab='elements', chainedSource='';
 let playback={running:false,speed:1,cursor:0,message:'',finished:false}, simulatedPlayback=false;
 let mapNote = '', route = '', mapView, mapWeb, mapQuest, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
@@ -168,16 +170,16 @@ export const UI = {
   get selectedRole() { return selectedRole; }, set selectedRole(v) { selectedRole = v; },
   get selectedSpecimen() { return selectedSpecimen; }, set selectedSpecimen(v) { selectedSpecimen = v; },
   get simulatedPlayback() { return simulatedPlayback; }, set simulatedPlayback(v) { simulatedPlayback = v; },
-  get state() { return state; }, set state(v) { state = v; },
-  get strategyReflect() { return strategyReflect; }, set strategyReflect(v) { strategyReflect = v; },
+  get state() { return state; }, set state(v) { if (v !== state) { activityScreen?.reads.clear(); activityScreen?.orbReset(); } state = v; }, // another record: what was only seen on screen (p06) starts over
+  get restoreDay() { return restoreDay; },
   get studentState() { return studentState; }, set studentState(v) { studentState = v; },
   get timeSweep() { return timeSweep; }, set timeSweep(v) { timeSweep = v; },
   get toastTimer() { return toastTimer; }, set toastTimer(v) { toastTimer = v; }
 };
-export { CREDIT, accessible, achievementHtml, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, configureAudio, esc, evidenceCount, finalCheck, finishReplay, foodEdges, go,
- icon, initialState, levelNames, loadScreen, loadStyle, markNextTargets, mediaPriority, filmOpen, misses, modal, mountNarrationControl, narration, needRight, noteDone, noteHint, noteMiss, notice, nudge,
+export { CREDIT, accessible, achievementHtml, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, esc, evidenceCount, finalCheck, finishReplay, foodEdges, go,
+ icon, initialState, levelNames, loadScreen, loadStyle, markNextTargets, mediaPriority, filmOpen, misses, modal, mountNarrationControl, narration, noteDone, noteHint, noteMiss, notice, nudge,
  observations, openExtra, organisms, pendingRestoration, playSound, practiceActions, predictions, recordStore, render, replaying, resting, restoreState, roleTransfer, roles, save, saveCertificatePng,
- scheduleExperiment, seawaterFeedback, sound, specimens, stagePredictions, startReplay, stopPlayback, strategies, strategyCost, tag, think, toast, updatePlaybackControls, voiceByText, voiceLines };
+ scheduleExperiment, seawaterFeedback, sound, specimens, stagePredictions, startReplay, stopPlayback, strategies, tag, think, toast, updatePlaybackControls, voiceByText, voiceLines };
 function noteMiss(id, step = 1) { if (simulatedPlayback) return; noteTry(state, id, step); save(); }
 function toast(text, error = false) { if(error){configureAudio(state);playSound('error');}
   text = String(text).replace(/\s+/g, ' ');
@@ -206,6 +208,11 @@ function loadRoute(isMap) {
     loadStyle('./concept-focus.css', document.getElementById('experience-style')),
     loadStyle('./stage-layout.css', document.getElementById('glass-style')),
     loadStyle('./activity-polish.css').catch(() => {}),
+    loadStyle('./mini-game.css').catch(() => {}),
+    loadStyle('./orb.css').catch(() => {}),
+    loadStyle('./restore-day.css').catch(() => {}),
+    loadStyle('./time-wheel.css').catch(() => {}),
+    loadStyle('./torch.css').catch(() => {}),
   ]).then(([module]) => module);
   const moduleReady = waitForScreen(Promise.resolve(code), signal).then(module => {
     if (isMap) { mapScreen = module; module.bindRewardSound(name => { configureAudio(state); playCardCue(name); }); module.bindAchievementOpen(() => showAchievement()); }
@@ -215,7 +222,7 @@ function loadRoute(isMap) {
         btn, choice, icon, tag, moa, esc, missionEntry, playback,
         get state() { return state; }, get route() { return route; },
         get studentState() { return studentState; }, get hintOpen() { return hintOpen; },
-        get designTab() { return designTab; }, get strategyReflect() { return strategyReflect; },
+        get designTab() { return designTab; },
         get selectedSpecimen() { return selectedSpecimen; }, set selectedSpecimen(value) { selectedSpecimen = value; },
         get selectedRole() { return selectedRole; }, set selectedRole(value) { selectedRole = value; },
       });
@@ -299,10 +306,20 @@ function render(focusHeading = false) {
     (same||fallback)?.focus({preventScroll:true});
   }
   if (!waiting && a) markNextTargets();
-  placeObservationPins();
+  placeObservationPins();mountRiver();
   updatePlaybackControls();scheduleExperiment();
   activityScreen?.playFeedback(feedbackEvent,state.reduced);feedbackEvent=undefined;
   if(timeSweep){timeSweep=false;sweepTime();}
+}
+// P09: the river changes in place, so a tap there saves and moves the guide line on without drawing the page again.
+function mountRiver(){
+  restoreDay?.dispose();restoreDay=null;
+  if(route!=='p09'||!activityScreen)return;
+  const draft=state.drafts.p09;
+  restoreDay=activityScreen.mountRestoreDay(app.querySelector('.rd'),{draft,toast,nudge,reduced:state.reduced,done:state.completed.includes('p09')&&!replaying(state,'p09'),
+    sound:kind=>{configureAudio(state);playSound(kind);},
+    changed(){save();const[done,all]=activityScreen.activityProgress('p09',draft),chip=app.querySelector('.step-chip');if(chip)chip.lastChild.textContent=`${done}/${all}`;markNextTargets();},
+    finish(){autoRecord();save();render();}});
 }
 // Choosing a policy lets time flow by itself: the photo wipes from before to after.
 function sweepTime(){
@@ -314,15 +331,31 @@ function sweepTime(){
   const step=now=>{const t=Math.min(1,(now-start)/length);set(Math.round(100*(1-Math.cos(Math.PI*t))/2));if(route!=='p08')return;if(t<1)sweepFrame=requestAnimationFrame(step);else{save();render();}};
   sweepFrame=requestAnimationFrame(step);
 }
+// 2026-12-24: the magnifier stays where the child left it (it used to jump back to the top left after every look).
+function placeLens(scene){
+  const lens=scene.querySelector('.observe-lens');if(!lens)return;
+  const d=state.drafts.p01,s=scene.getBoundingClientRect();
+  if(d.current)lensAt=d.current;
+  lensAt??=d.found.at(-1)||[.12,.62];
+  const pin=typeof lensAt==='string'&&scene.querySelector(`.hotspot[data-value="${lensAt}"]:not([hidden])`);
+  const t=pin&&(pin.querySelector('.observation-target')||pin).getBoundingClientRect();
+  if(typeof lensAt==='string'&&!pin){lens.hidden=true;lensPoint=null;return;}
+  lens.hidden=false;
+  const x=t?t.left+t.width/2-s.left:Math.max(40,Math.min(s.width-40,lensAt[0]*s.width)),y=t?t.top+t.height/2-s.top:Math.max(40,Math.min(s.height-40,lensAt[1]*s.height));
+  lens.style.left=`${x}px`;lens.style.top=`${y}px`;
+  const from=lensPoint;lensPoint=[s.left+x,s.top+y];
+  if(from&&Math.hypot(from[0]-lensPoint[0],from[1]-lensPoint[1])>6&&!state.reduced&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    lens.animate([{transform:`translate(${from[0]-lensPoint[0]}px,${from[1]-lensPoint[1]}px)`},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'});
+}
 // P01: each magnifier mark sits on the thing itself. The pond picture is the page background (cover, centred),
 // so a mark given as a fraction of the picture is worked out for the size the picture is drawn at now.
 function placeObservationPins(){
   const scene=app.querySelector('.observe-scene'),page=app.querySelector('.stage-page');if(!scene||!page)return;
   const m=page.getBoundingClientRect(),w=Math.max(m.width,m.height*16/9),h=w*9/16;
   const at=pin=>[m.left+m.width/2+(Number(pin.style.getPropertyValue('--px'))-.5)*w,m.top+m.height/2+(Number(pin.style.getPropertyValue('--py'))-.5)*h];
-  // On small screens the scene is a small window beside the note: the marks keep fixed places inside it.
-  if(app.classList.contains('activity-flow')){const spot={plant:[22,63],water:[58,68],sun:[60,22],mushroom:[84,57]};
-    scene.querySelectorAll('.hotspot').forEach(pin=>{const [x,y]=spot[pin.dataset.value]||[50,50];pin.hidden=false;pin.style.left=`${x}%`;pin.style.top=`${y}%`;});return;}
+  // On small screens the scene is a window of its own: the marks keep fixed places inside it.
+  if(app.classList.contains('activity-flow')){const spot={plant:[80,36],water:[50,70],sun:[42,20],mushroom:[84,78]};
+    scene.querySelectorAll('.hotspot').forEach(pin=>{const [x,y]=spot[pin.dataset.value]||[50,50];pin.hidden=false;pin.style.left=`${x}%`;pin.style.top=`${y}%`;});placeLens(scene);return;}
   // The note opens on the side away from the mark being looked at.
   const now=scene.querySelector('.hotspot[aria-pressed="true"]');
   scene.parentElement.classList.toggle('note-left',!!now&&(at(now)[0]-m.left)/m.width>.58);
@@ -333,6 +366,7 @@ function placeObservationPins(){
     pin.hidden=left<-8||left>s.width+8;
     pin.style.left=`${Math.max(64,Math.min(s.width-64,left))}px`;pin.style.top=`${top}px`;
   });
+  placeLens(scene);
 }
 function routeChanged() {
   clearTimeout(experimentTimer);experimentTimer=undefined;
@@ -344,7 +378,7 @@ function routeChanged() {
   if(next.startsWith('p')&&!accessible(state,next)){next='map';toast('앞 활동을 마치면 열려. 수업 시연은 설정에서 전체 해금할 수 있어.');history.replaceState(null,'','#map');}
   if(route&&route!==next&&!goingBack){historyRoutes.push(route);if(historyRoutes.length>40)historyRoutes.shift();}
   if(route!==next&&replayKeep?.id===route)leaveReplay();
-  if(route!==next){clearTimeout(guideTimer);guideNote=null;failure=undefined;screenRequest?.abort();screenRequest=undefined;extraRequest?.abort();hintOpen=false;hintLevel=0;selectedSpecimen='';selectedRole='';strategyReflect=next==='p09'&&state.drafts.p09.ran;}
+  if(route!==next){clearTimeout(guideTimer);guideNote=null;failure=undefined;screenRequest?.abort();screenRequest=undefined;extraRequest?.abort();hintOpen=false;hintLevel=0;selectedSpecimen='';selectedRole='';}
   goingBack=false;route=next;
   if(route!=='home'){state.last=route;save();}
   if(route==='map')mapChapter=nextChapter();
@@ -389,6 +423,7 @@ function scheduleExperiment(){
   experimentTimer=setTimeout(()=>{
     experimentTimer=undefined;
     if(!(playback.running||autoExperiment)||route!==expectedRoute||state.drafts[route]!==draft||document.hidden||modal.open||app.querySelector('.hint-bubble'))return;
+    if(route==='p09'&&restoreDay?.busy){scheduleExperiment();return;} // the river is still changing
     playback.cursor++;
     if(next.action==='experiment-advance'){draft.step=Math.min(2,Number(next.value));save();render();return;}
     if(next.action==='time-jump'){
@@ -430,6 +465,8 @@ installActions();
 const interactionHandlers = {app,
   applyDrop(kind,item,group){
     const d=state.drafts[route];if(!d)return;
+    if(kind==='orb'&&route==='p06'){if(moveOrb(d,group)){save();render();}return;}
+    if(kind==='rd'){restoreDay?.drop(item,group);return;}
     if(kind==='classify'&&route==='p02'&&item==='seawater'&&['living','nonliving'].includes(group)){if(!placeTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='role'&&route==='p03'&&item==='mold'&&roles.some(r=>r.id===group)){if(!placeRoleTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='classify'&&route==='p02'&&specimens.some(s=>s.id===item)&&['living','nonliving'].includes(group)){d.groups[item]=group;selectedSpecimen='';checkSort(d);}
@@ -437,8 +474,6 @@ const interactionHandlers = {app,
     else if(kind==='element'&&route==='p10'&&finalElements.some(e=>e.id===item)){if(!d.elements.includes(item))d.elements.push(item);d.tested=false;}
     else if(kind==='cause'&&route==='p07'){if(!placeCause(d,item,group))return;checkCause(d);}
     else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roleCards.some(c=>c.id===group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roleCards,d.roles);checkRoles(d);}
-    else if(kind==='coin'&&route==='p09'&&strategies.some(s=>s.id===group)&&!d.selected.includes(group)){if(!toggleStrategy(d.selected,group))return;d.ran=false;d.reason='';d.need='';}
-    else if(kind==='lens'&&route==='p01'&&observations.some(o=>o.id===group)){d.current=group;playSound('discover');autoRecord();save();render();return;}
     else if(kind==='pull'&&route==='p04'&&!d.ran&&roles.some(r=>r.id===item)){d.removed=item;d.restored=false;d.step=0;d.answer='';d.prediction='';}
     else return;
     if(kind!=='cause')playSound('connect');autoRecord();save();render();
@@ -447,9 +482,21 @@ const interactionHandlers = {app,
     const d=state.drafts[route];if(!d||!(route==='p05'||route==='p10'))return;
     d.selected=from;chainedSource='';connect(d,to,final);autoRecord();save();render();
   },
+  // The magnifier was put down (or tapped) at this point: look at the nearest mark in reach, else just leave it there.
+  onLens(x,y,moved){
+    const d=state.drafts.p01,scene=app.querySelector('.observe-scene');if(route!=='p01'||!scene||Date.now()-lensTime<350)return;
+    lensTime=Date.now();
+    const near=[...scene.querySelectorAll('.hotspot:not([hidden])')].map(pin=>{const r=(pin.querySelector('.observation-target')||pin).getBoundingClientRect();
+      return[Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y),pin.dataset.value];}).sort((a,b)=>a[0]-b[0])[0];
+    if(near&&near[0]<110){if(moved)lensPoint=[x,y];d.current=!moved&&d.current===near[1]?'':near[1];playSound(d.current?'discover':'pick');autoRecord();save();render();return;}
+    if(!moved)return;
+    lensPoint=null;if(d.current){d.current='';save();render();}
+    const open=app.querySelector('.observe-scene'),s=open.getBoundingClientRect();
+    lensAt=[(x-s.left)/s.width,(y-s.top)/s.height];lensPoint=null;placeLens(open);
+  },
   onScrub(x,scene){
     if(route!=='p08')return;const rect=scene.getBoundingClientRect(),input=document.querySelector('#time-range');
-    input.value=Math.round(Math.max(0,Math.min(100,(x-rect.left)/rect.width*100)));input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.value=Math.round(Math.max(0,Math.min(100,(rect.right-x)/rect.width*100)));input.dispatchEvent(new Event('input',{bubbles:true}));
   }
 };
 modal.addEventListener('close',()=>{narration.stop();modalVoiceCleanup();modalVoiceCleanup=()=>{};modalMediaCleanup();modalMediaCleanup=()=>{};hintOpen=false;

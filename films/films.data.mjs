@@ -201,30 +201,31 @@ export const films = {
     },
   },
   p09: {
-    conclusion: '작전을 바꾸고 결과를 비교해 더 나은 선택을 해', keyword: '결과를 비교', poses: ['think', 'point', 'thumb'],
+    conclusion: '먹이와 살 곳이 있어야 생물이 돌아와', keyword: '먹이와 살 곳', poses: ['point', 'think', 'cheer'],
     build(k, [, b, c]) {
-      // 2026-12-11: plan names are the game's cards (하천 청소, 오염원 줄이기·서식처 보호·나무 심기).
-      // Status words are the game's own (돌봄 필요 / 개선 중 / 좋아짐) for the same plans.
-      k.heading('작전 1 · 2포인트', 250, 330, 0.7, { size: 38 });
-      k.art('clean', 250, 520, 200, 1.1, { alt: '하천 청소' });
-      k.label('하천 청소', 250, 690, 1.6, { size: 32 });
-      k.label('물 상태<small>개선 중</small>', 560, 420, 2.4, { size: 34 });
-      k.label('서식처<small>돌봄 필요</small>', 560, 560, 2.8, { size: 34, sound: null });
-      k.label('숲 상태<small>돌봄 필요</small>', 560, 700, 3.2, { size: 34, sound: null });
-      k.label('한 대책으로는 어려워', 400, 850, 3.8, { accent: true, size: 36 });
-      // Beat 2: causes and habitat together, six points.
-      k.heading('작전 2 · 6포인트', 1060, 330, b + .2, { size: 38 });
-      k.art('source', 820, 500, 170, b + .6, { alt: '오염원 줄이기' });
-      k.art('tree', 1060, 500, 170, b + 1.0, { alt: '서식처 보호' });
-      k.art('sapling', 1300, 500, 170, b + 1.4, { alt: '나무 심기' });
-      k.label('오염원 줄이기', 820, 650, b + 1.9, { size: 28, sound: null });
-      k.label('서식처 보호', 1060, 650, b + 2.1, { size: 28, sound: null });
-      k.label('나무 심기', 1300, 650, b + 2.3, { size: 28 });
-      // Beat 3: the result of plan 2 next to plan 1.
-      k.label('물 상태<small>개선 중</small>', 820, 790, c + .2, { size: 30 });
-      k.label('서식처<small>좋아짐</small>', 1060, 790, c + .5, { size: 30, accent: true, sound: null });
-      k.label('숲 상태<small>좋아짐</small>', 1300, 790, c + .8, { size: 30, accent: true });
-      k.sfx('found', c + 1.0, .5);
+      // 2026-12-24: the stage's own order (물가 되살리기) on the stage's own river: stop the dirty water, then clear and plant,
+      // then the living things come back along the food path. No points, plans or bars.
+      const X = 640, Y = 590, W = 1060, at = (px, py) => [X - W / 2 + px * W / 100, Y - W * 9 / 32 + py * W * 9 / 1600], river = [];
+      const put = (sel, p) => river.push([sel, p]), art = (src, p, w, t, opt) => put(k.art(src, ...p, w, t, { z: 12, ...opt }), p);
+      const heal = (part, t, z, sound) => put(k.wipe(`restore-heal-${part}`, X, Y, W, t, { z, layer: true, sound }), [X, Y]);
+      put(k.photo('river-neglect', X, Y, W, 0.4, { label: '더러운 물이 흐르는 물가' }), [X, Y]);
+      art('restore-filter', at(19.4, 42.5), 122, 1.5, { alt: '거름망' });
+      heal('water', 2.2, 7);
+      k.until(b, () => k.label('더러운 물 막기', 500, 370, 1.9, { to: at(21, 38), size: 40, sound: null }));
+      // Beat 2: clear the litter, plant the bare hill.
+      heal('spots', b + .3, 6); heal('bank', b + .6, 6, null);
+      k.until(c, () => k.label('쓰레기 치우기', 360, 850, b + .8, { to: at(12, 66), size: 40, sound: null }));
+      [[69, 38], [79, 47], [87.5, 33]].forEach(([x, y], n) => art('sapling', at(x, y - 5), 112, b + 1.8 + n * .35, { alt: '어린나무' }));
+      heal('hill', b + 2.9, 8, null);
+      k.until(c, () => k.label('나무 심기', 920, 850, b + 2.1, { to: at(79, 56), size: 40, sound: null }));
+      // The whole river steps back to make room for the animals.
+      const S = .84, to = [560, 580];
+      river.forEach(([sel, [px, py]]) => k.move(sel, { scale: S, x: Math.round(to[0] + S * (px - X) - px), y: Math.round(to[1] + S * (py - Y) - py) }, c, .6));
+      // Beat 3: food first, then who eats it.
+      const P = { plants: [1130, 430], grasshopper: [1335, 530], frog: [1130, 650], snake: [1335, 770] }, ids = Object.keys(P);
+      ids.forEach((id, i) => k.art(id, ...P[id], 170, c + .6 + i * .65, { sound: 'drop' }));
+      ids.slice(1).forEach((id, i) => k.arrow(P[ids[i]], P[id], c + 1 + i * .65, { color: 'var(--forest)', width: 9, gap: 92, dur: .3, sound: null, z: 11 }));
+      k.sfx('found', c + 2.9, .5);
     },
   },
   p10: {

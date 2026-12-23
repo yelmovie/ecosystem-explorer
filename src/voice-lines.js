@@ -1,5 +1,7 @@
 import { residents } from './residents.js';
-import { runLines, sortLines, causeLines } from './nutrient-run.js';
+import { orbLines } from './orb.js';
+import { torchLines } from './torch.js';
+import { wheelLines } from './time-wheel.js';
 export const voiceLines = [
   {
     "id": "welcome",
@@ -10,13 +12,13 @@ export const voiceLines = [
   {
     "id": "guide-p01",
     "speaker": "모아",
-    "text": "물가에 도착했어. 네 지점을 조사하고, 눈으로 확인한 특징을 기록하자.",
+    "text": "물가에 도착했어. 곳곳을 조사하고, 눈으로 확인한 특징을 기록하자.",
     "src": "./assets/audio/voices/guide-p01-lv.mp3"
   },
   {
     "id": "hint-p01",
     "speaker": "도토",
-    "text": "풍경의 돋보기 네 곳을 눌러 특징을 관찰해.",
+    "text": "풍경의 돋보기를 눌러 특징을 관찰해.",
     "src": "./assets/audio/voices/hint-p01-lv.mp3"
   },
   {
@@ -70,13 +72,13 @@ export const voiceLines = [
   {
     "id": "guide-p06",
     "speaker": "모아",
-    "text": "같은 생물을 없애고 두 그물의 남은 먹이 경로를 비교해 보자.",
+    "text": "양분 구슬을 뱀까지 옮겨 봐. 한 생물이 사라지면 어떻게 될까?",
     "src": "./assets/audio/voices/guide-p06-lv.mp3"
   },
   {
     "id": "hint-p06",
     "speaker": "도토",
-    "text": "생물을 제거하고 A와 B에서 남은 선을 살펴봐.",
+    "text": "양분 구슬을 끌거나 다음 생물을 눌러 옮겨 봐. 화살표를 따라가면 돼.",
     "src": "./assets/audio/voices/hint-p06-lv.mp3"
   },
   {
@@ -106,13 +108,13 @@ export const voiceLines = [
   {
     "id": "guide-p09",
     "speaker": "모아",
-    "text": "모든 대책을 고를 수는 없어. 필요한 대책을 조합하고 결과를 확인해 봐.",
+    "text": "지금까지 배운 것으로 물가를 되살리자! 먼저 어디를 도와줄까?",
     "src": "./assets/audio/voices/guide-p09-lv.mp3"
   },
   {
     "id": "hint-p09",
     "speaker": "도토",
-    "text": "대책을 고르고 작전을 실행해. 6포인트 안에서 바꿀 수 있어.",
+    "text": "도와줄 곳을 하나 골라 봐. 물, 쓰레기, 언덕 어디든 좋아.",
     "src": "./assets/audio/voices/hint-p09-lv.mp3"
   },
   {
@@ -154,7 +156,7 @@ export const voiceLines = [
   {
     "id": "summary-5",
     "speaker": "모아",
-    "text": "한정된 자원으로 원인과 서식처를 함께 돌봐.",
+    "text": "원인을 막고 살 곳을 만들면 생물이 돌아와.",
     "src": "./assets/audio/voices/el-summary-5.mp3"
   },
   {
@@ -172,13 +174,13 @@ export const voiceLines = [
   {
     "id": "about",
     "speaker": "모아",
-    "text": "네가 생태 탐험가가 되어 숲의 이상 신호를 조사해. 각 장소의 두 활동을 마치면 다음 장소가 열려. 지도에서 장소를 골라 조사하기. 관찰·실험·연결의 증거 모으기. 새 생태계를 설계하고 고쳐 보기.",
+    "text": "생태 탐험가가 되어 숲의 이상 신호를 조사해. 각 장소의 두 활동을 마치면 다음 장소가 열려. 지도에서 장소를 골라 조사하기. 관찰·실험·연결의 증거 모으기. 새 생태계를 설계하고 고쳐 보기.",
     "src": "./assets/audio/voices/el-about.mp3"
   },
   {
     "id": "ending-scene",
     "speaker": "모아",
-    "text": "다시 이어진, 생명의 그물. 네가 찾은 증거와 고친 설계가 생물들의 먹이 길을 이어 줬어.",
+    "text": "다시 이어진, 생명의 그물. 찾아낸 증거와 고친 설계가 생물들의 먹이 길을 이어 줬어.",
     "src": "./assets/audio/voices/el-ending-scene.mp3"
   },
   {
@@ -340,19 +342,19 @@ export const voiceLines = [
   {
     "id": "concept-p09-1",
     "speaker": "모아",
-    "text": "한 대책으로 모든 문제를 해결하기는 어려워.",
+    "text": "더러운 물이 나오는 곳부터 막아.",
     "src": "./assets/audio/voices/el-concept-p09-1.mp3"
   },
   {
     "id": "concept-p09-2",
     "speaker": "모아",
-    "text": "오염 원인과 서식처를 함께 돌봐.",
+    "text": "쓰레기를 치우고 나무를 심으면 살 곳이 생겨.",
     "src": "./assets/audio/voices/el-concept-p09-2.mp3"
   },
   {
     "id": "concept-p09-3",
     "speaker": "모아",
-    "text": "작전을 바꾸고 결과를 비교해 더 나은 선택을 해.",
+    "text": "먹이와 살 곳이 있어야 생물이 돌아와.",
     "src": "./assets/audio/voices/el-concept-p09-3.mp3"
   },
   {
@@ -388,7 +390,7 @@ export const voiceLines = [
   {
     "id": "note-p04",
     "speaker": "모아",
-    "text": "다른 조건을 같게 두고 한 역할을 바꾸어 결과를 비교해. 같은 역할의 생물을 모두 빼 본 모형이야. 막대는 처음 상태와 비교한 변화의 방향을 나타내.",
+    "text": "다른 조건을 같게 두고 한 역할을 바꾸어 결과를 비교해. 같은 역할의 생물을 모두 빼 본 모형이야. 처음 숲 사진과 견주면 무엇이 달라졌는지 보여.",
     "src": "./assets/audio/voices/el-note-p04.mp3"
   },
   {
@@ -418,7 +420,7 @@ export const voiceLines = [
   {
     "id": "note-p09",
     "speaker": "모아",
-    "text": "새로 들어오는 오염을 줄이고, 생물이 사는 곳인 서식처도 함께 돌봐. 6포인트는 게임에서 정한 자원이야. 실제 보전에 드는 돈과 시간은 장소와 대책에 따라 달라.",
+    "text": "오염원을 막고, 생물이 사는 곳인 서식처를 되살리면 생물이 돌아올 수 있어. 동물은 먹이가 있어야 살아. 그래서 풀, 메뚜기, 개구리, 뱀 순서로 돌아왔어. 실제 물가는 되살아나는 데 여러 해가 걸려.",
     "src": "./assets/audio/voices/el-note-p09.mp3"
   },
   {
@@ -496,13 +498,13 @@ export const voiceLines = [
   {
     "id": "hint-p04-2",
     "speaker": "도토",
-    "text": "역할을 뺀 뒤 어떤 막대가 달라졌는지 살펴봐.",
+    "text": "역할을 뺀 뒤 숲이 어떻게 달라졌는지 살펴봐.",
     "src": "./assets/audio/voices/el-hint-p04-2.mp3"
   },
   {
     "id": "hint-p04-3",
     "speaker": "도토",
-    "text": "짙은 세로선(처음 상태)과 지금 막대를 비교해. 가장 멀리 간 막대를 눌러 봐.",
+    "text": "「처음」 사진을 꾹 눌러 지금 숲과 견줘 봐. 달라진 것을 숲에서 눌러.",
     "src": "./assets/audio/voices/el-hint-p04-3.mp3"
   },
   {
@@ -520,13 +522,13 @@ export const voiceLines = [
   {
     "id": "hint-p06-2",
     "speaker": "도토",
-    "text": "두 모형에서 같은 생물을 뺐을 때 어디까지 길이 이어지는지 봐.",
+    "text": "같은 생물이 사라진 A와 B에서 구슬이 어디까지 가는지 견줘 봐.",
     "src": "./assets/audio/voices/el-hint-p06-2.mp3"
   },
   {
     "id": "hint-p06-3",
     "speaker": "도토",
-    "text": "같은 제거 버튼을 눌러 놓고 A와 B에서 뱀까지 선을 따라가 봐. 끊긴 곳과 남은 곳을 비교해.",
+    "text": "빈자리를 만나면 다른 화살표를 찾아봐. A와 B 가운데 어디에 다른 길이 있어?",
     "src": "./assets/audio/voices/el-hint-p06-3.mp3"
   },
   {
@@ -556,20 +558,26 @@ export const voiceLines = [
   {
     "id": "hint-p09-2",
     "speaker": "도토",
-    "text": "대책 카드가 바꾸려는 것과 작전 결과의 막대를 비교해 봐.",
+    "text": "더러운 물은 어디에서 나올까? 나오는 곳을 막아야 다시 더러워지지 않아.",
     "src": "./assets/audio/voices/el-hint-p09-2.mp3"
   },
   {
     "id": "hint-p09-3",
     "speaker": "도토",
-    "text": "작전 바꾸기를 눌러 대책 하나만 바꿔 봐. 다시 실행하고 이전 작전과 같은 항목의 막대를 비교해.",
+    "text": "거름망은 배수구에, 쓰레기는 바구니에, 어린나무는 구멍에 놓아 봐.",
     "src": "./assets/audio/voices/el-hint-p09-3.mp3"
   },
   {
     "id": "hint-p09-4",
     "speaker": "도토",
-    "text": "막대 끝이 점선까지 갔는지 하나씩 봐. 못 미친 막대를 누르고, 없으면 아래 단추를 눌러.",
+    "text": "동물은 먹이가 있어야 살 수 있어. 먹이가 되는 것부터 불러 봐.",
     "src": "./assets/audio/voices/el-hint-p09-4.mp3"
+  },
+  {
+    "id": "hint-p09-5",
+    "speaker": "도토",
+    "text": "맨 처음에 한 일을 떠올려 봐. 무엇을 막고, 무엇을 심었지?",
+    "src": "./assets/audio/voices/el-hint-p09-5.mp3"
   },
   {
     "id": "hint-p10-2",
@@ -778,7 +786,7 @@ export const voiceLines = [
   {
     "id": "story-finale-3",
     "speaker": "모아",
-    "text": "네가 찾은 증거와 고친 설계가 생물들의 먹이 길을 이어 줬어.",
+    "text": "찾아낸 증거와 고친 설계가 생물들의 먹이 길을 이어 줬어.",
     "src": "./assets/audio/voices/story-finale-3.mp3"
   },
   {
@@ -787,8 +795,8 @@ export const voiceLines = [
     "text": "해냈어! 너랑 함께한 탐험, 정말 즐거웠어. 고마워, 탐험가!",
     "src": "./assets/audio/voices/story-finale-4.mp3"
   },
-  // P06 nutrient run (2026-12-22): 도토, the same voice as the hints. Words live in nutrient-run.js.
-  ...[['p06', runLines], ['p02', sortLines], ['p07', causeLines]].flatMap(([p, lines]) => Object.entries(lines).map(([key, text]) => ({ id: `run-${p}-${key}`, speaker: '도토', text, src: `./assets/audio/voices/el-run-${p}-${key}.mp3` }))),
+  // Mini games (2026-12-24): 도토, the same voice as the hints. The words live in each game's file.
+  ...[['orb-p06', orbLines], ['torch-p07', torchLines], ['wheel-p02', wheelLines]].flatMap(([g, lines]) => Object.entries(lines).map(([key, text]) => ({ id: `${g}-${key}`, speaker: '도토', text, src: `./assets/audio/voices/${g}-${key}.mp3` }))),
   // Residents: the words live in residents.js, so the bubble and the voice can never differ.
   ...residents.flatMap((r, i) => [['arrive', r.arrive], ['thanks', r.thanks], ...r.chat.map((text, k) => [`chat-${k + 1}`, text])].map(([kind, text]) => ({ id: `resident-${i + 1}-${kind}`, speaker: r.name, text, src: `./assets/audio/voices/resident-${i + 1}-${kind}.mp3` })))
 ];

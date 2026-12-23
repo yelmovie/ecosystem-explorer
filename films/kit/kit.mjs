@@ -40,12 +40,12 @@ export function createFilm(meta) {
       enter(`#${inner}`, t, how);
       return `#${inner}`;
     },
-    /** Reveal a second photo over the first, left to right, like turning a page in the notebook. */
-    wipe(src, x, y, w, t, { z = 6, label = '' } = {}) {
+    /** Reveal a second photo over the first, left to right, like turning a page in the notebook. layer: a cut-out part of the same photo. */
+    wipe(src, x, y, w, t, { z = 6, label = '', layer = false, sound = 'swap' } = {}) {
       const cid = id('wp'), inner = `${cid}-i`, h = Math.round(w * 9 / 16);
-      clip(cid, t, `<div id="${inner}" class="plate"><img src="assets/img/${src}.webp" alt="${esc(label)}"></div>`, `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;z-index:${z}`);
+      clip(cid, t, `<div id="${inner}" class="plate${layer ? ' layer' : ''}"><img src="assets/img/${src}.webp" alt="${esc(label)}"></div>`, `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px;z-index:${z}`);
       tw(`tl.fromTo('#${inner}',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.9,ease:'power2.inOut'},${r(t)});`);
-      api.sfx('swap', t, 0.45);
+      if (sound) api.sfx(sound, t, 0.45);
       return `#${inner}`;
     },
     /** Name tag on an object: leader line draws first, then the card. (x,y) = card centre, to = object point. */

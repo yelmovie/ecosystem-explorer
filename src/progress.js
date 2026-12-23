@@ -1,22 +1,32 @@
 import { specimens, roles, roleCards, foodEdges, organisms } from './data.js';
-import { strategyCost, needRight, careNeeds } from './engine.js';
+import { placeReady, allBack } from './engine.js';
 
 // Readiness is shared by automatic recording and explicit review. It never mutates a draft.
-// 2026-12-11 (Q4): p04 asks for two roles taken out and explained, p09 for a changed plan run again. Both read what
-// the save already keeps (p04 log: one entry per explained try; p09 history: the last plans run, order ignored).
+// 2026-12-11 (Q4): p04 asks for two roles taken out and explained. It reads what the save already keeps (p04 log: one
+// entry per explained try).
 export const rolesTried = d => new Set((d.log || []).map(x => String(x).split(':')[0])).size;
-export const plansTried = d => new Set((d.history || []).map(h => { try { return JSON.parse(h).slice().sort().join(); } catch { return h; } })).size;
 // shortcut: readings checked on screen (p06 「which model kept a path」) are not saved; after a reload the current
 // removal is read again. Keys look like 'p06:frog'. Upgrade to a saved field only if the save format may change.
 export const reads = new Set();
-// P06 asks for the reading of the current removal, unless the reason is already chosen (a finished or reopened save).
-// 2026-12-22: only the first removal (메뚜기) is read; the second showed the same B-only result and repeated the question.
-export const p06Unread = d => d.removed === 'grasshopper' && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
-// 2026-12-22: once the 메뚜기 run is read, two organisms are compared: 개구리 (one arrow from 메뚜기, a direct effect) and
-// 뱀 (two arrows away, an indirect one). Only right picks are saved. A save that already chose the reason is not asked.
+// P06: after each removal the nutrient orb is carried through both webs, unless the reason is already chosen (a finished or
+// reopened save).
+export const p06Unread = d => ['grasshopper', 'frog'].includes(d.removed) && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
+// Then two organisms are compared for 메뚜기: 개구리 (one arrow away, a direct effect) and 뱀 (two arrows, an indirect one).
+// Only right picks are saved. A save that already chose the reason is not asked.
 export const effectAnswers = { frog: 'direct', snake: 'indirect' };
 const effectsCompared = d => d.answer === 'paths' || Object.entries(effectAnswers).every(([k, v]) => d.effects?.[k] === v);
 export const p06Effects = d => d.tested.includes('grasshopper') && !p06Unread(d) && !effectsCompared(d);
+// Where the student is: intro (carry the orb once with everyone there) → predict → remove → orb → effects → predict → remove → orb → why → done
+export const p06Next = d => ['grasshopper', 'frog'].find(id => !d.tested.includes(id));
+export function p06Step(d) {
+  if (d.answer === 'paths') return 'done';
+  if (p06Unread(d)) return 'orb';
+  if (p06Effects(d)) return 'effects';
+  const next = p06Next(d);
+  if (!next) return 'why';
+  if (d.predict?.[next]) return 'remove';
+  return next === 'grasshopper' && !reads.has('p06:intro') ? 'intro' : 'predict';
+}
 export function readyToRecord(id, d) {
   if (!d) return false;
   switch (id) {
@@ -28,7 +38,7 @@ export function readyToRecord(id, d) {
     case 'p06': return ['grasshopper', 'frog'].every(id => d.tested.includes(id)) && d.answer === 'paths';
     case 'p07': return ['0', '1'].every(id => d.solved.includes(id));
     case 'p08': return ['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].every(id => d.seen.includes(id)) && d.answer === 'evidence';
-    case 'p09': return d.ran && needRight(d) && d.selected.includes(d.reason) && strategyCost(d.selected) <= 6 && plansTried(d) >= 2 && !careNeeds(d.selected).length;
+    case 'p09': return d.ran && placeReady(d) && allBack(d) && d.selected.includes(d.reason);
     default: return false;
   }
 }
@@ -47,7 +57,7 @@ export function activityProgress(id, d) {
     case 'p06': return n([d.tested.includes('grasshopper'), d.tested.includes('grasshopper') && effectsCompared(d), d.tested.includes('frog'), d.answer === 'paths']);
     case 'p07': return n(['0', '1'].map(row => d.solved.includes(row)));
     case 'p08': return n([...['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].map(k => d.seen.includes(k)), d.answer === 'evidence']);
-    case 'p09': { const t = plansTried(d); return n([d.selected.length > 0 || t >= 1, t >= 1, t >= 2, t >= 2 && d.ran && needRight(d), readyToRecord('p09', d)]); }
+    case 'p09': return n([...['source', 'clean', 'trees'].map(k => d.selected.includes(k)), allBack(d), readyToRecord('p09', d)]);
     case 'p10': return [['report', 'design', 'ending', 'certificate'].indexOf(d.phase) + 1, 4];
     default: return [0, 1];
   }

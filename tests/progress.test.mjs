@@ -15,14 +15,14 @@ test('automatic recording keeps the required learning evidence for every activit
   Object.assign(d.p06,{tested:['grasshopper','frog'],answer:'paths',removed:''});
   d.p07.solved=['0','1'];
   Object.assign(d.p08,{seen:['neglect:before','neglect:after','protect:before','protect:after'],answer:'evidence'});
-  Object.assign(d.p09,{selected:['source','habitat','trees'],ran:true,reason:'source',need:'none',history:['["clean"]','["source","habitat","trees"]']});
+  Object.assign(d.p09,{selected:['source','clean','trees','habitat'],back:['plants','grasshopper','frog','snake','mushroom'],ran:true,reason:'source'});
   for(const id of Object.keys(d).slice(0,9))assert.equal(readyToRecord(id,d[id]),true,id);
   d.p02.groups.water='living';assert.equal(readyToRecord('p02',d.p02),false);
   d.p03.roles.consumer='producer';assert.equal(readyToRecord('p03',d.p03),false);
   d.p04.restored=false;assert.equal(readyToRecord('p04',d.p04),false);
   d.p06.tested=['frog'];assert.equal(readyToRecord('p06',d.p06),false);
   d.p08.seen.pop();assert.equal(readyToRecord('p08',d.p08),false);
-  d.p09.reason='clean';assert.equal(readyToRecord('p09',d.p09),false);
+  d.p09.reason='';assert.equal(readyToRecord('p09',d.p09),false);
 });
 
 test('card progression chooses only unplaced cards without assigning answers', () => {
@@ -50,24 +50,6 @@ test('import reuses earned work while preserving environmental choices and inval
   assert.deepEqual(s.drafts.p10.strategies,['source']);assert.equal(finalCheck(s.drafts.p10).success,false);
   s.drafts.p10.edges.pop();assert.equal(s.drafts.p05.edges.length,8);
   assert.equal(readyToRecord('p05',restoreState(s).drafts.p05),true);
-});
-
-// 2026-12-01: P09 is recorded only after the result bars were read (which place still needs care).
-test('P09 asks for a reading of the result before the reason counts', async () => {
-  const { careNeeds, needRight, restoreState } = await import('../src/engine.js');
-  assert.deepEqual(careNeeds(['source','habitat']), ['forest']);
-  assert.deepEqual(careNeeds(['source','habitat','trees']), []);
-  assert.deepEqual(careNeeds(['clean']), ['habitat','forest']);
-  const d = { selected:['clean'], ran:true, reason:'clean', history:[], need:'' };
-  assert.equal(readyToRecord('p09', d), false, 'no reading yet');
-  d.need = 'water'; assert.equal(needRight(d), false); assert.equal(readyToRecord('p09', d), false);
-  d.need = 'forest'; assert.equal(readyToRecord('p09', d), false, '2026-12-11: one plan is not enough, it is changed and run again');
-  d.history = ['["clean"]', '["clean"]']; assert.equal(readyToRecord('p09', d), false, 'the same plan twice is one plan');
-  d.history = ['["source","trees"]', '["clean"]']; assert.equal(readyToRecord('p09', d), false, '2026-12-11: a right reading of a plan that still leaves care needs is not the end');
-  d.selected = ['source','habitat','trees']; d.reason = 'trees'; d.history = ['["clean"]', '["source","habitat","trees"]'];
-  assert.equal(readyToRecord('p09', d), false); d.need = 'none'; assert.equal(readyToRecord('p09', d), true, 'a changed plan that restores all three places, read right');
-  const saved = restoreState({ version:1, drafts:{ p09:{ selected:['clean'], ran:true, reason:'clean', need:'<x>' } } });
-  assert.equal(saved.drafts.p09.need, '', 'an unknown reading is dropped; an old save without one still opens');
 });
 
 test('the 「n/m」 chip counts the steps a draft has done and never goes past the end', async () => {

@@ -66,7 +66,7 @@ export function openPlayMission() {
     const nextLevel = result?.ok && state.level < missions.length - 1;
     const cue = linkFrom ? '이어 줄 생물을 눌러 봐.' :
       placing ? '설계 판에서 놓을 칸을 눌러 봐.' :
-      readyToTest ? '이제 네 설계를 시험해 봐.' :
+      readyToTest ? '이제 설계를 시험해 봐.' :
       canConnect ? '아래에서 두 생물을 눌러 연결해 봐.' :
       hasPlaced ? '설계 판에 도구를 더 놓아 봐.' : '놓을 도구를 골라 봐.';
     dialog.innerHTML = `<div class="pm-shell">

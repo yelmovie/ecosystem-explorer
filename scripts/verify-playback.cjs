@@ -10,7 +10,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
 (async()=>{
   await fs.mkdir(output,{recursive:true});
   const {initialState}=await import(pathToFileURL(path.join(root,'src/engine.js')));
-  const {organisms,foodEdges}=await import(pathToFileURL(path.join(root,'src/data.js')));
+  const {organisms,foodEdges,stagePredictions}=await import(pathToFileURL(path.join(root,'src/data.js')));
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-crash-reporter','--mute-audio','--disk-cache-dir='+path.join(output,'cache')]});
   const checks=[],errors=[];
   const check=message=>{checks.push(message);console.log(message);};
@@ -18,7 +18,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     const context=await browser.newContext({viewport:{width:1024,height:600},reducedMotion:'reduce'}),page=await context.newPage();
     page.on('pageerror',e=>errors.push(e.message));
     const pick=(a,v)=>page.locator('[data-action="'+a+'"]'+(v===undefined?'':'[data-value="'+v+'"]')).first();
-    const click=(a,v)=>pick(a,v).click();
+    const click=async(a,v)=>{await pick(a,v).click();await page.waitForTimeout(450);}; // a second tap on the same spot sooner than this counts as a bounce
     const stored=()=>page.evaluate(k=>localStorage.getItem(k),key);
     const status=()=>page.locator('.playback-status').textContent();
     const stopped=()=>page.waitForFunction(()=>document.querySelector('[data-action="playback-toggle"]')?.getAttribute('aria-pressed')==='false');
@@ -39,6 +39,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     // A student never sees auto-play.
     {
       const s=initialState();s.muted=true;s.completed=['p01','p02','p03','p04','p05','p06','p07'];
+      s.evidence=Object.fromEntries(s.completed.map(id=>[id,s.drafts[id]]));s.predictions={p08:stagePredictions.p08.options[0][0]}; // records open the stages; a picked prediction shows the board
       await page.goto(base+'/#home');await page.evaluate(({key,s})=>localStorage.setItem(key,JSON.stringify(s)),{key,s});
       for(const id of ['p01','p04','p08']){await page.goto(base+'/?student='+Date.now()+'#'+id);await page.locator('.work-area').waitFor();assert.equal(await pick('playback-toggle').count(),0);}
       check('students do not see auto-play');
@@ -49,15 +50,16 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     for(const id of ['p02','p03','p05','p07']){await preview(id);assert.equal(await pick('playback-toggle').count(),0);}
     check('classification, role assignment, food connections and causal answers stay manual');
     await preview('p04');await click('playback-toggle');await stoppedAt('예상을 먼저 골라 줘');
-    await click('playback-speed','2');await click('prediction','leaves');await stoppedAt('결과를 살펴보고 복원해 봐');
-    assert.equal(await page.locator('.experiment-layout').getAttribute('data-phase'),'restore','the changed state stays on screen until the learner restores it');
-    assert.ok(await page.locator('[data-action="experiment-answer"]').count()>0,'the learner reads the result and answers');
-    assert.equal(await page.locator('[data-action="experiment-answer"][aria-pressed="true"]').count(),0,'auto-play never picks the observation');
+    await click('playback-speed','2');await click('prediction','leaves');await stoppedAt('달라진 것을 고를 차례');
+    assert.equal(await page.locator('.experiment-layout').getAttribute('data-phase'),'restore','the changed state stays on screen until the learner reads it');
+    assert.ok(await page.locator('[data-action="experiment-read"]').count()>0,'the learner reads the result and answers');
+    assert.equal(await page.locator('[data-action="experiment-read"][aria-pressed="true"]').count(),0,'auto-play never picks the observation');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('experiment requires a learner prediction, advances, then waits for the learner to read the result');
-    await preview('p06');await click('playback-speed','2');await click('playback-toggle');await stoppedAt('까닭을 고를 차례');
+    await preview('p06');await click('playback-speed','2');await click('playback-toggle');await stoppedAt('예상을 먼저 골라 줘');
+    await click('compare-predict','grasshopper:A');await click('playback-toggle');await stoppedAt('영향을 견주고 까닭을 고를 차례');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
-    check('comparison automatically removes and restores both organisms without choosing a reason');
+    check('comparison carries the orb and removes the asked organism without predicting or choosing an effect');
     await preview('p08');await click('playback-speed','2');await click('playback-toggle');await stoppedAt('비교 결과를 고를 차례');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('time playback visits both policies and all four endpoints without answering');
@@ -74,9 +76,9 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     await click('playback-toggle');await click('hint');const duringHint=await range();await page.waitForTimeout(2000);assert.equal(await range(),duringHint);await click('hint-close');
     assert.equal(await pick('playback-toggle').getAttribute('aria-pressed'),'false');
     check('opening help stops playback and closing help does not resume it');
-    await preview('p09',s=>s.drafts.p09.selected=['source','habitat']);await click('playback-speed','2');await click('playback-toggle');await stoppedAt('선택한 이유를 고를 차례');
+    await preview('p09',s=>s.drafts.p09.selected=['clean','trees']);await click('playback-speed','2');await click('playback-toggle');await stoppedAt('누구를 부를지 고를 차례');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
-    check('restoration executes only the chosen plan and waits for the learner reason');
+    check('river playback heals the places and leaves the food order to the class');
     await preview('p10',s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']}));
     await click('playback-speed','2');await click('playback-toggle');await stoppedAt('시험 완료 · 결과를 확인해');
     assert.equal(await page.evaluate(()=>location.hash),'#p10');await untouched();

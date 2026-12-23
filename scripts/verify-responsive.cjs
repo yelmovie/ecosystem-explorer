@@ -126,7 +126,7 @@ async function main() {
     add('p05','connected',s=>s.drafts.p05.edges=[...foodEdges]);
     add('p06','removed',s=>Object.assign(s.drafts.p06,{removed:'grasshopper',tested:['grasshopper']}));
     add('p08','reflection',s=>s.drafts.p08.seen=['neglect:before','neglect:after','protect:before','protect:after']);
-    add('p09','result',s=>Object.assign(s.drafts.p09,{selected:['source','habitat','trees'],ran:true}));
+    for(const [name,back] of [['calls',[]],['question',['plants','grasshopper','frog','snake','mushroom']]])add('p09',name,s=>Object.assign(s.drafts.p09,{selected:['source','clean','trees','habitat'],back}));
     add('p10','design',s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']}));
     add('p10','diagnosis',s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:['plants','frog'],edges:[],strategies:[],tested:true}));
     for(const tab of ['connections','policies'])add('p10',tab,s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']}));

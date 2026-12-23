@@ -1,0 +1,84 @@
+/* P06 「양분 구슬」 (src/orb.js, 2026-12-24): two webs fill the screen, the orb is carried from disc to disc. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area[data-stage="p06"]:not(#_):not(#__){display:flex;flex-direction:column;gap:12px;min-height:0}
+.orb-boards{display:flex;gap:14px;flex:1;min-height:0;align-items:stretch}
+.orb-board{position:relative;display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;padding:10px 12px;border:4px solid #fff;border-radius:26px;box-shadow:0 0 0 3px #17493a,0 12px 26px #0b241959;
+  background:url('../assets/learning-v3/compare-board.webp') center/cover;container-type:size;--disc:20cqw}
+.orb-board[data-web="B"]{--disc:16cqw}
+.orb-board.resting{filter:grayscale(.75) brightness(.86)}
+.orb-board h3{position:relative;z-index:5;display:flex;align-self:stretch;align-items:center;gap:10px;margin:0;font-size:clamp(19px,1.7vw,26px);font-weight:900;color:#17382d;line-height:1.2}
+.orb-board h3>span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#17493a;color:#fff}
+.orb-board h3 em{margin-left:auto;padding:4px 14px;border-radius:999px;font-style:normal;font-size:.86em;color:#fff}.orb-board.now h3 em{animation:orb-pop .4s 1.1s backwards}
+.orb-board h3 em.cut{background:#b0361c}.orb-board h3 em.open{background:#1f7a4d}
+/* arrows and discs share one set of coordinates; the field keeps its shape inside the panel */
+.orb-field{position:absolute;left:50%;top:calc(50% + 18px);translate:-50% -50%;width:min(98cqw,calc((100cqh - 64px)*1.25));aspect-ratio:5/4;container-type:inline-size}
+.orb-field>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.orb-field>svg.flat{display:none}
+.orb-arrow path{fill:none;stroke:#2f7a52;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:3 3;animation:orb-flow 1.1s linear infinite}
+.orb-arrow .tip{fill:#2f7a52;stroke:none;animation:none}
+.orb-arrow .tip:not(#_){stroke:none;stroke-dasharray:none;animation:none}
+.orb-arrow.off path{stroke:#8b8f84;opacity:.55;animation:none;stroke-dasharray:1 3.4}.orb-arrow.off .tip{fill:#8b8f84}
+.orb-arrow.lit path{stroke:#f2a40f;stroke-width:2.6;stroke-dasharray:none;filter:drop-shadow(0 0 1.4px #fff3a8)}.orb-arrow.lit .tip{fill:#f2a40f}
+.orb-arrow.next path{stroke-width:2.4;stroke:#d97a0c}.orb-arrow.next .tip{fill:#d97a0c}
+html body #app .stage-page .orb-node:not(#_):not(#__){position:absolute;z-index:2;translate:-50% -50%;width:var(--disc);min-width:0;min-height:0;aspect-ratio:1;height:auto;padding:0;border:0;background:none;box-shadow:none;color:#17382d;display:block;overflow:visible}
+.orb-node>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:#fffdf1;box-shadow:0 0 0 4px #fff,0 0 0 7px #17493a,0 11px 14px #0b241966;transition:transform .15s}
+html body #app .stage-page .orb-node>span>.specimen-art:not(#_):not(#__){width:84%;height:84%;object-fit:contain}
+.orb-node>b{position:absolute;left:50%;top:calc(100% - 4px);translate:-50% 0;padding:1px 12px;border-radius:999px;background:#fffdf1;border:3px solid #17493a;font-size:clamp(16px,calc(var(--disc)*.2),24px);font-weight:850;white-space:nowrap;line-height:1.3}
+button.orb-node{cursor:pointer;touch-action:manipulation}button.orb-node:active>span{transform:scale(.93)}
+.orb-node.drop-ready>span{box-shadow:0 0 0 5px #ffd75e,0 0 0 9px #17493a,0 0 26px 12px #fff3b0}
+.orb-node.fed>span{background:#fff3c4;box-shadow:0 0 0 4px #ffcf45,0 0 0 7px #17493a,0 0 22px 8px #ffe48f}
+.orb-node.bite>span{animation:orb-bite .6s .45s}
+.orb-node.happy>span{animation:orb-bite .7s .5s 3}
+.orb-node.call>span{animation:orb-call 1.2s ease-in-out infinite}
+.orb-node.gone>span{background:#ffffff73;box-shadow:none;border:4px dashed #7d8276}
+html body #app .stage-page .orb-node.gone>span>.specimen-art:not(#_):not(#__){opacity:0}html body #app .stage-page .orb-node.gone.now>span>.specimen-art:not(#_):not(#__){animation:orb-leave .8s ease-in}
+.orb-node.gone>b{opacity:.55;text-decoration:line-through}
+html body #app .stage-page .orb-node.hungry>span>.specimen-art:not(#_):not(#__){filter:grayscale(.85) brightness(.92);transform:scale(.8)}
+html body #app .stage-page .orb-node.hungry.now>span>.specimen-art:not(#_):not(#__){animation:orb-weaken .6s var(--wait) backwards}.orb-node.now>:is(em,.orb-bubble){animation:orb-pop .4s var(--wait) backwards}
+.orb-bubble{position:absolute;z-index:3;right:52%;bottom:86%;display:grid;place-items:center;width:62%;aspect-ratio:1.15;border-radius:50%;background:#fff;border:3px solid #17493a}
+.orb-bubble::after{content:"";position:absolute;right:-2px;bottom:-9px;width:11px;height:11px;border-radius:50%;background:#fff;border:3px solid #17493a}
+html body #app .stage-page .orb-bubble .specimen-art:not(#_):not(#__){width:70%;height:70%;opacity:.5;object-fit:contain}
+.orb-node em{position:absolute;z-index:3;left:54%;bottom:88%;padding:1px 10px;border-radius:999px;background:#b0361c;color:#fff;font-style:normal;font-weight:850;font-size:clamp(15px,calc(var(--disc)*.18),21px);white-space:nowrap}
+.orb{position:absolute;z-index:4;left:calc(var(--x) + var(--disc)*.4);top:calc(var(--y) - var(--disc)*.5);translate:-50% -50%;width:max(46px,calc(var(--disc)*.5));aspect-ratio:1;border-radius:50%;cursor:grab;touch-action:none;
+  background:radial-gradient(circle at 34% 30%,#fffef2 0 12%,#ffe25e 34%,#f59f0a 78%);border:3px solid #fff;box-shadow:0 0 0 3px #9a5b06,0 0 26px 12px #ffe98bcc;animation:orb-hop .55s cubic-bezier(.3,.1,.3,1),orb-glow 1.3s .6s ease-in-out infinite}
+.orb::after{content:"";position:absolute;inset:20%;background:#fffbe0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.orb.home{left:var(--x);top:calc(var(--y) - var(--disc)*.74)}
+.orb.lost{left:var(--x);top:var(--y);filter:grayscale(.75);box-shadow:0 0 0 3px #6b6b60;animation:orb-drop .9s ease-in}
+.orb-ghost.drag-ghost{width:64px;height:64px;padding:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,#fffef2 0 12%,#ffe25e 34%,#f59f0a 78%);border:3px solid #fff;box-shadow:0 0 0 3px #9a5b06,0 0 34px 16px #ffe98b;animation:none}
+.orb-strip{flex:none;display:grid;gap:8px}
+.orb-strip .stage-note{justify-self:end}html body #app .stage-page .orb-strip .stage-note summary:not(#_){padding:6px 16px;border-radius:999px;background:#fffdf1e6;color:#17382d}
+html body #app .stage-page .orb-strip .stage-note p:not(#_){margin:6px 0 0;padding:8px 16px;border-radius:14px;background:#fffdf1;color:#17382d}
+.orb-ask{display:grid;justify-items:center;gap:10px;padding:12px 16px;border:3px solid #17493a;border-radius:24px;background:#fffdf1;box-shadow:0 5px 0 #0b241940}
+html body #app .stage-page .orb-ask .choices:not(#_){display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:0;width:100%}
+html body #app .stage-page .orb-ask .choice:not(#_){display:flex;align-items:center;justify-content:center;flex:0 1 auto;width:auto;white-space:nowrap;min-height:60px;padding:8px 24px;border:3px solid #17493a;border-radius:20px;background:#fff;font-size:clamp(18px,1.8vw,24px);font-weight:850;box-shadow:0 4px 0 #17493a}
+html body #app .stage-page .orb-ask .choice .choice-dot:not(#_){display:none}
+html body #app .stage-page .orb-guess .choice-label:not(#_){display:flex;align-items:center;gap:14px}
+.snake-pick{display:flex;gap:8px}.snake-pick>span{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#eef6dd;border:3px solid #17493a}
+.snake-pick i{position:absolute;left:-6px;top:-6px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#17493a;color:#fff;font-style:normal;font-size:17px}
+html body #app .stage-page .snake-pick .specimen-art:not(#_){width:58px;height:58px}
+.orb-verdict{margin:0;padding:6px 18px;border-radius:999px;font-weight:850;font-size:clamp(18px,1.7vw,23px)}.orb-verdict.match{background:#dff0cf;color:#1f4a35}.orb-verdict.differ{background:#ffe9a8;color:#5a3d0a}
+.effect-line{display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.4vw,20px);flex-wrap:nowrap}
+.effect-one{display:flex;align-items:center;gap:10px}
+.effect-one>span{display:grid;place-items:center;width:84px;height:84px;flex:none;border-radius:50%;background:#fff;border:3px solid #17493a}
+.effect-one.gone>span{border-style:dashed;opacity:.5;filter:grayscale(1)}.effect-one.done>span{background:#fff3c4}
+html body #app .stage-page .effect-one .specimen-art:not(#_){width:66px;height:66px}
+.effect-one>b{font-size:clamp(18px,1.7vw,24px)}.effect-one.done>b{padding:4px 14px;border-radius:999px;background:#17493a;color:#fff}
+.effect-arrow{font-size:40px;color:#d97a0c;line-height:1}
+/* phones and upright tablets: flatter fields; one above the other when upright */
+.activity-flow .orb-board{--disc:15cqw}.activity-flow .orb-board[data-web="B"]{--disc:12.5cqw}
+.activity-flow .orb-field{width:min(98cqw,calc((100cqh - 64px)*2));aspect-ratio:2}.activity-flow .orb-field>svg.wide{display:none}.activity-flow .orb-field>svg.flat{display:block}
+html body #app.activity-flow .stage-page .orb-board{min-height:280px}
+@media(max-width:900px) and (orientation:portrait){.orb-boards{flex-direction:column}.orb-board{flex:1 1 0}
+  html body #app.activity-flow .stage-page .orb-board{min-height:min(31vh,calc(50vw + 44px))}
+  html body #app .stage-page .orb-ask .choice:not(#_){white-space:normal}.effect-one{flex-direction:column}.effect-line{align-items:flex-start}.effect-arrow{margin-top:20px}}
+@keyframes orb-flow{to{stroke-dashoffset:-6}}
+@keyframes orb-hop{from{left:calc(var(--x0) + var(--disc)*.4);top:calc(var(--y0) - var(--disc)*.5)}50%{scale:1.35}}
+@keyframes orb-drop{from{left:var(--x0);top:calc(var(--y0) - var(--disc)*.5);filter:none}60%{left:var(--x);top:calc(var(--y) - 16cqw);filter:none}80%{top:calc(var(--y) + 3cqw)}}
+@keyframes orb-glow{50%{box-shadow:0 0 0 3px #9a5b06,0 0 40px 20px #ffe98b}}
+@keyframes orb-bite{30%{transform:scale(1.2) rotate(-5deg)}60%{transform:scale(.94) rotate(4deg)}}
+@keyframes orb-call{50%{transform:scale(1.1);box-shadow:0 0 0 5px #ffd75e,0 0 0 9px #17493a,0 0 26px 12px #fff3b0}}
+@keyframes orb-leave{from{opacity:1;transform:none}to{opacity:0;transform:translate(60%,-190%) rotate(40deg)}}
+@keyframes orb-weaken{from{filter:none;transform:none}}
+@keyframes orb-pop{from{opacity:0;scale:.3}}
+.reduced-motion :is(.orb-board,.orb-board *){animation:none!important}
+/* the strip itself is the frame of what is asked */
+html body #app .stage-page :is(.orb-boards,.orb-ask) .next-target:not(#_):not(#__):not(:focus-visible){outline:none;animation:none;box-shadow:none}
+.orb-ask:has(.next-target){border-color:#e39a12;box-shadow:0 0 0 4px #ffe08a,0 5px 0 4px #0b241940}
