@@ -213,7 +213,7 @@ ${out('num','cert-short')}<i>번</i></span><span class="cert-to-part cert-to-nam
 <p class="certificate-strategies cert-detail">모형의 보전 대책 · ${d.strategies.map(id=>strategies.find(s=>s.id===id)?.name).join(' · ')}${practice?`<br><span class="certificate-practice">내 실천 약속 · ${practice}</span>`:''}</p>\
 <div class="cert-foot"><p class="certificate-date cert-date"><i>완료한 날</i>${esc(d.doneOn||certificateDate())}</p><div class="cert-stamp" aria-hidden="true">${icon('leaf')}<span>생태 탐험<br>인증</span></div><p class="cert-giver"><i>수여자</i>생태 탐험가 모아</p></div>\
 <small class="certificate-credit">기획·제작: 옐샘 &amp; ⓒ 아이스크림미디어</small></div></div></div>\
-<div class="work-footer certificate-actions no-print">${btn('인쇄 / PDF','print','','button primary')}${btn('PNG 저장','cert-png','','button')}${btn('엔딩으로','final-phase','ending','text-button')}${btn('탐험 지도로','go','map','text-button')}</div>\
+<div class="work-footer certificate-actions no-print">${btn('인쇄 / PDF','print','','button primary')}${btn('PNG 저장','cert-png','','button')}${btn('닫기','final-phase','ending','button')}${btn('탐험 지도로','go','map','text-button')}</div>\
 <div class="cert-form no-print"><p class="cert-note">인쇄한 뒤 학교·반·번호·이름을 직접 적어요.</p></div>`;
     }
     const practiceButton=btn(d.practice?'실천 약속 살펴보기':'생활 속 실천 약속','practice-show','',d.practice?'button subtle':'button primary');

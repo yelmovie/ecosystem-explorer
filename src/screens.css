@@ -10,8 +10,9 @@
 .title-screen .title-buttons .button{min-width:0;min-height:48px;padding:8px 24px;border-radius:14px;font-size:var(--ds-text-small,18px);font-weight:850;letter-spacing:-.02em;white-space:nowrap}
 .title-screen .title-buttons .hero-start{min-width:min(230px,86vw);min-height:60px;font-size:clamp(20px,2.3vw,26px);background:#fbd36b;border:2px solid #fff1bf;color:#302813;box-shadow:0 6px 16px #0b2a2166}
 .title-screen .hero-start .icon:last-child{margin-left:6px}
-.title-screen .title-restart{background:#183c31ed;border-color:#fffbe87a;color:#fff9e9}
-@media (hover:hover) and (pointer:fine){.title-screen .title-buttons .hero-start:hover{background:#ffe093}.title-screen .title-restart:hover{background:#24513e}}
+/* The shared glass rule (glass-ui.css) paints this button nearly white, so its words are dark. */
+.title-screen .title-restart{color:#183c31}
+@media (hover:hover) and (pointer:fine){.title-screen .title-buttons .hero-start:hover{background:#ffe093}}
 .title-guide{position:absolute;right:clamp(4px,3vw,60px);bottom:0;display:flex;align-items:flex-end;pointer-events:none;z-index:1}
 .title-doto{position:absolute;left:-74px;bottom:18px;width:118px;height:auto;filter:drop-shadow(0 8px 8px #0b2a2160)}
 @media(max-width:620px){.title-screen .title-logo{width:92vw;top:clamp(74px,15svh,134px)}.title-guide{right:0;bottom:21svh}.title-doto{width:76px;left:-42px;bottom:0}}

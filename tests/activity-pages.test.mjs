@@ -23,6 +23,10 @@ test('the last mission draws its report, design, ending and certificate', () => 
   const page = (phase, more = []) => draw('p10', s => { s.completed = activities.map(a => a.id); Object.assign(s.drafts.p10, { phase, tested: true, shock: true, strategies: ['source', 'habitat', ...more] }); });
   for (const phase of ['report', 'design', 'ending', 'certificate']) assert.match(page(phase), new RegExp(`data-phase="${phase}"`));
   assert.match(page('ending'), /ending-scene/); assert.match(page('certificate'), /cert-paper/);
+  // The certificate prints and closes (12-24): 닫기 goes back to the ending, which opens the certificate again. Both sit outside the paper.
+  const [paper, actions] = page('certificate').split('certificate-actions no-print');
+  assert.match(actions, /data-action="print"/); assert.match(actions, /data-action="final-phase" data-value="ending">닫기</); assert.doesNotMatch(paper, /닫기/);
+  assert.match(page('ending'), /data-action="final-phase" data-value="certificate"/);
   // The line fits what was cared for: nothing is called left over when both the litter and the forest were looked after.
   assert.match(page('ending', ['clean', 'trees']), /오염 원인과 서식처를 돌봤어/); assert.match(page('ending', ['trees']), /나무를 심었어/); assert.match(page('ending', ['clean']), /쓰레기를 줄였어/);
 });
