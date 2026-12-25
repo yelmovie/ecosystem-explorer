@@ -120,12 +120,12 @@ function timeFinds(d) {
 // their meaning; the boundary is drawn at 100-position. Nothing pushed yet: the picture starts as 「변화 전」.
 export function timeView(d,ui) {
   const {btn,completedFooter}=ui,position=d.seen.length?d.position:0,reading=riverReading(d);
-  const policy=id=>btn(`<span class="time-policy-art">${id==='neglect'?ui.icon('clock'):specimenArt('sapling')}</span><span><b>${riverNames[id]}</b>${riverRead(d,id)?'<small>✓ 찾았어</small>':''}</span>`,'time-policy',id,
+  const policy=id=>btn(`<span class="time-policy-art">${id==='neglect'?'<img class="specimen-art" src="./assets/web/hourglass.webp" alt="" width="240" height="240" draggable="false">':specimenArt('sapling')}</span><span><b>${riverNames[id]}</b>${riverRead(d,id)?'<small>✓ 찾았어</small>':''}</span>`,'time-policy',id,
   `time-policy-card ${d.policy===id?'selected':''} ${riverRead(d,id)?'seen':''}`,`aria-pressed="${d.policy===id}"`);
   const pin=s=>`<span class="time-pin" style="--x:${s.x*100}%;top:${s.y*100}%">✓ ${s.text}</span>`;
   // The spots have no names on them: a finger finds them by place, the keyboard by order.
   const spots=reading?`<div class="time-spots" data-action="time-read">${riverChanges(d.policy).filter(s=>!riverFound(d.policy).includes(s)).map((s,i)=>`<button type="button" class="time-spot" data-action="time-read" data-value="${s.id}" style="left:${s.x*100}%;top:${s.y*100}%" aria-label="사진 속 자리 ${i+1}"></button>`).join('')}</div>`:'';
-  return `<div class="time-tools">${policy('neglect')}${policy('protect')}</div><section class="time-visual" aria-label="같은 물가의 전후 비교"><div class="time-scene-captions"><b>${reading?'':'변화 전'}</b>\
+  return `<div class="time-tools">${policy('neglect')}${policy('protect')}</div><section class="time-visual" aria-label="같은 물가의 전후 비교"><div class="time-scene-captions"><b>변화 전</b>\
 <b>변화 후</b></div><div class="time-scene scene${position>=95?' whole':''}"${reading?' data-reading':''}>${riverArt('before')}<div class="changed-scene ${d.policy}" style="clip-path:inset(0 0 0 ${100-position}%)">${riverArt(d.policy)}</div>\
 <div class="time-spots" aria-hidden="true">${riverFound(d.policy).map(pin).join('')}</div>${spots}\
 ${reading?`<button type="button" class="first-photo" aria-label="누르고 있으면 처음 물가가 보여">${riverArt('before')}<b>처음</b></button>`:`<div class="comparison-handle" style="--handle-position:${100-position}%" aria-hidden="true"><span>↔</span></div>`}</div><label class="sr-only" for="time-range">전후 비교</label><div class="time-scrub-controls">\

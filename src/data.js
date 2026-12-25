@@ -108,13 +108,16 @@ export const practiceActions = [
 // picture's width and height, r: share of its width. One change may cover several circles; any two changes are enough.
 export const riverSpots = {
   neglect: [
-    { id: 'water', text: '물이 더 흐려졌어', x: .47, y: .6, r: .1 }, { id: 'water', text: '물이 더 흐려졌어', x: .62, y: .84, r: .13 },
-    { id: 'water', text: '물이 더 흐려졌어', x: .84, y: .9, r: .09 }, { id: 'water', text: '물이 더 흐려졌어', x: .32, y: .62, r: .09 }, { id: 'water', text: '물이 더 흐려졌어', x: .42, y: .45, r: .06 },
+    { id: 'water', text: '물이 더 흐려졌어', x: .47, y: .62, r: .1 }, { id: 'water', text: '물이 더 흐려졌어', x: .62, y: .84, r: .13 },
+    { id: 'water', text: '물이 더 흐려졌어', x: .87, y: .92, r: .1 }, { id: 'water', text: '물이 더 흐려졌어', x: .32, y: .63, r: .08 }, { id: 'water', text: '물이 더 흐려졌어', x: .49, y: .47, r: .045 }, { id: 'water', text: '물이 더 흐려졌어', x: .6, y: .62, r: .07 },
     { id: 'litter', text: '쓰레기가 늘었어', x: .1, y: .61, r: .1 },
-    { id: 'reeds', text: '풀이 시들었어', x: .94, y: .75, r: .07 }, { id: 'reeds', text: '풀이 시들었어', x: .68, y: .46, r: .07 },
+    // Every tuft that turned brown: by the right rocks, on the right bank, before the stumps, on both sides of the drain, front left.
+    { id: 'reeds', text: '풀이 시들었어', x: .94, y: .74, r: .08 }, { id: 'reeds', text: '풀이 시들었어', x: .66, y: .45, r: .07 }, { id: 'reeds', text: '풀이 시들었어', x: .56, y: .42, r: .04 },
+    { id: 'reeds', text: '풀이 시들었어', x: .72, y: .56, r: .035 }, { id: 'reeds', text: '풀이 시들었어', x: .82, y: .61, r: .045 }, { id: 'reeds', text: '풀이 시들었어', x: .79, y: .5, r: .03 },
+    { id: 'reeds', text: '풀이 시들었어', x: .05, y: .34, r: .07 }, { id: 'reeds', text: '풀이 시들었어', x: .25, y: .36, r: .045 }, { id: 'reeds', text: '풀이 시들었어', x: .35, y: .46, r: .06 }, { id: 'reeds', text: '풀이 시들었어', x: .07, y: .84, r: .05 },
   ],
   protect: [
-    { id: 'water', text: '맑은 물이 흘러', x: .3, y: .62, r: .11 }, { id: 'water', text: '맑은 물이 흘러', x: .21, y: .53, r: .06 },
+    { id: 'water', text: '맑은 물이 흘러', x: .3, y: .62, r: .11 }, { id: 'water', text: '맑은 물이 흘러', x: .21, y: .53, r: .06 }, { id: 'water', text: '맑은 물이 흘러', x: .45, y: .63, r: .07 },
     { id: 'litter', text: '쓰레기가 사라졌어', x: .1, y: .6, r: .08 },
     { id: 'green', text: '풀과 나무가 자랐어', x: .8, y: .47, r: .13 }, { id: 'green', text: '풀과 나무가 자랐어', x: .66, y: .42, r: .08 },
     { id: 'green', text: '풀과 나무가 자랐어', x: .94, y: .55, r: .1 }, { id: 'green', text: '풀과 나무가 자랐어', x: .94, y: .8, r: .08 }, { id: 'green', text: '풀과 나무가 자랐어', x: .92, y: .2, r: .08 },
@@ -149,7 +152,7 @@ export const stagePredictions = {
     options: [['people', '사람이 흘려보낸 오염 물질 때문일 거야.'], ['fish', '물고기가 스스로 떠나서일 거야.'], ['weather', '날씨가 흐려서일 거야.']],
     result: '사람의 행동이 환경을 바꾸고, 그 영향이 생물에게 이어졌어.' },
   p08: { ask: '대책 없이 둔 물가는 시간이 지나면 어떻게 될까?', fit: 'worse',
-    options: [['worse', '더 흐려지고 쓰레기가 쌓일 거야.'], ['same', '지금과 그대로일 거야.'], ['better', '저절로 맑아질 거야.']],
+    options: [['worse', '물가가 더 나빠질 거야.'], ['same', '지금과 그대로일 거야.'], ['better', '저절로 맑아질 거야.']],
     result: '대책 없이 지낸 물가는 더 흐려졌어.' },
   p09: { ask: '더러워진 물가에 생물이 다시 돌아오게 하려면 어떻게 해야 할까?', fit: 'mix',
     options: [['mix', '물도 맑게 하고, 살 곳도 만들어야 해.'], ['water', '물만 맑게 하면 돼.']],

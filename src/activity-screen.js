@@ -28,13 +28,13 @@ export { specimenArt } from './visuals.js';
 const ro = word => { const text=word.replace(/[^가-힣]+$/,''), code=text.charCodeAt(text.length-1)-0xAC00, last=code%28; return !(code>=0)||last===0||last===8?'로':'으로'; };
 // 2026-12-25: the report says one thing this student did in each place, read from the save. '' when the save does not hold it.
 const removedRole={producer:'풀을 없앴더니 동물이 배고파졌어.',consumer:'메뚜기와 개구리를 없앴더니 풀이 무성해졌어.',decomposer:'버섯을 없앴더니 낙엽이 쌓였어.'};
-const watchedFirst={'neglect:before':'대책 없이 지낸 물가부터 봤어. 물이 흐려졌어.','protect:before':'돌봐 준 물가부터 봤어. 물이 맑아졌어.'};
+const watchedFirst={'neglect:after':'대책 없이 지낸 물가부터 봤어. 물이 흐려졌어.','protect:after':'돌봐 준 물가부터 봤어. 물이 맑아졌어.'};
 function myRecord(state,i){
   const d=id=>state.evidence[id]||state.drafts[id],name=(list,id)=>list.find(x=>x.id===id)?.name;
   if(i===0){const first=name(observations,d('p01').found?.[0]);return first?`「${first}」부터 살펴봤어.`:'';}
   if(i===1){const [role,guess]=String(d('p04').log?.[0]||'').split(':'),fit=roles.find(r=>r.id===role)?.prediction;return fit?`${removedRole[role]}${guess?guess===fit?' 예상이 맞았어!':' 예상과 달랐어.':''}`:'';}
   if(i===2){const [from,to]=String(d('p05').edges?.[0]||'').split('>').map(id=>name(organisms,id));return from&&to?`먹이 길을 「${from} → ${to}」부터 이었어.`:'';}
-  if(i===3)return watchedFirst[d('p08').seen?.[0]]||'';
+  if(i===3)return watchedFirst[d('p08').seen?.find(s=>s.endsWith(':after'))]||''; // the river pushed to the end first, not the card tapped first
   const first=name(strategies,d('p09').selected?.[0]);return first?`「${first}」부터 해서 물가를 되살렸어.`:'';
 }
 const stageTitles = {

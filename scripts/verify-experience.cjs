@@ -300,7 +300,8 @@ async function main() {
     await click('final-start');
     // The glass (2026-12-25): fill it, shake it, bring friends, shake it again, then hold it up with what people can do.
     const garden = async () => (await saved()).drafts.p10, view = name => page.locator(`.gg[data-view="${name}"]`).waitFor();
-    await click('garden', 'put:bag'); await page.waitForTimeout(1500);
+    await click('garden', await page.locator('.gg-cards .gg-card:not([hidden])').evaluateAll(els => els.map(e => e.dataset.value).find(v => !/light|water|soil/.test(v)))); // which rubbish is mixed in changes with every new game
+    await page.waitForTimeout(1500);
     assert.deepEqual((await garden()).elements, [], 'the glass spits rubbish out');
     await drag(pick('garden', 'put:light'), page.locator('.gg-stand'));
     for (const id of ['water', 'soil', 'plants', 'grasshopper', 'frog', 'snake']) await click('garden', 'put:' + id);

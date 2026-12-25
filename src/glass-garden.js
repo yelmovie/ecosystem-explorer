@@ -1,19 +1,27 @@
 // P10 「유리 속 생태계」 (2026-12-25, replaces the three design tabs and the test buttons). One glass dome, one thing to do
 // at a time: wake it with light, water and soil, put a food chain in, shake it (the grasshopper jumps out and the chain
 // empties), put more food paths in, shake it again (it holds), then prop it up with what people can do.
-// Saved: d.elements, d.edges (always the pairs in the glass), d.spots (where the child put them), d.trials, d.shock, d.strategies.
+// Saved: d.elements, d.edges (always the pairs in the glass), d.spots (where the child put them; light: the deal), d.trials, d.shock, d.strategies.
 import { foodEdges, organisms, stagePredictions } from './data.js';
 import { garden, gardenStep, hungry, leavesWithout, linkFood } from './engine.js';
 import { specimenArt } from './visuals.js';
 
 const living = [...garden.chain, ...garden.friends];
-const junk = [['bag', '비닐봉지'], ['can', '깡통']];
+const junk = [['bag', '비닐봉지'], ['can', '깡통'], ['bottle', '물병'], ['wrapper', '과자 봉지']];
 const names = { plants: '풀', fungi: '버섯', light: '햇빛', water: '물', soil: '흙', ...Object.fromEntries(junk) };
 const nameOf = id => names[id] || organisms.find(o => o.id === id).name;
 const has = (word, yes, no) => word + ((word.charCodeAt(word.length - 1) - 0xAC00) % 28 ? yes : no);
 const art = id => junk.some(([j]) => j === id) ? `<img src="./assets/web/restore-${id}.webp" alt="" decoding="async" draggable="false">` : specimenArt(id);
-// Cards in the order they lie in the tray: never the order of the answer.
-const trays = { world: ['bag', 'soil', 'light', 'can', 'water'], chain: ['frog', 'plants', 'snake', 'grasshopper'], friends: ['sparrow', 'caterpillar', 'fungi'] };
+// Cards in the order they lie in the tray: never the order of the answer. Every new game is dealt again: which two pieces of
+// rubbish are mixed in, and the order of all cards. The number of the deal is kept in d.spots.light (light has no place of its
+// own), so a half-done save opens on the same cards; a save without it keeps the first arrangement, deal 0.
+export function deal(n = 0) {
+  if (!n) return { world: ['bag', 'soil', 'light', 'can', 'water'], chain: ['frog', 'plants', 'snake', 'grasshopper'], friends: ['sparrow', 'caterpillar', 'fungi'], care: ['dump', 'source', 'habitat', 'logging'] };
+  let seed = Math.round(n) * 7919;
+  const mix = list => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { seed = seed * 48271 % 2147483647; const j = seed % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const chain = mix(garden.chain);
+  return { world: mix([...garden.world, ...mix(junk.map(([id]) => id)).slice(0, 2)]), chain: chain.join() === garden.chain.join() ? chain.reverse() : chain, friends: mix(garden.friends), care: mix(deeds.map(([id]) => id)) };
+}
 // Where a tapped card lands, in % of the picture. A dragged one stays where the child lets go.
 const home = { plants: [13, 60], grasshopper: [32, 48], caterpillar: [32, 79], frog: [57, 66], sparrow: [54, 36], snake: [84, 55], fungi: [10, 82] };
 const deeds = [
@@ -76,7 +84,7 @@ export function gardenView(finishButton) {
   const pic = (name, cls) => `<img class="gg-pic ${cls}" src="./assets/web/garden-${name}.webp" alt="" width="1200" height="800" draggable="false">`;
   const guess = stagePredictions.p10;
   return `<div class="gg" data-view="world"><div class="gg-side">\
-<div class="gg-tray gg-cards" role="group" aria-label="유리 속에 넣을 것">${Object.values(trays).flat().map(id => press(`put:${id}`, 'gg-card', `${art(id)}<b>${nameOf(id)}</b>`, `${nameOf(id)} 넣기`, `data-drag="gg" data-item="put:${id}"`)).join('')}</div>\
+<div class="gg-tray gg-cards" role="group" aria-label="유리 속에 넣을 것">${[...junk.map(([id]) => id), ...garden.world, ...living].map(id => press(`put:${id}`, 'gg-card', `${art(id)}<b>${nameOf(id)}</b>`, `${nameOf(id)} 넣기`, `data-drag="gg" data-item="put:${id}"`)).join('')}</div>\
 <div class="gg-tray gg-guess" role="group" aria-label="${guess.ask}">${guess.options.map(([key, text]) => press(`guess:${key}`, 'gg-card', `<span>${guessPics[key].map(art).join('')}</span><b>${text}</b>`, text)).join('')}</div>\
 <div class="gg-tray gg-care" role="group" aria-label="사람이 하는 일">${deeds.map(([id, name, picture]) => press(`care:${id}`, 'gg-card', `${picture}<b>${name}</b>`, name, `data-drag="gg" data-item="care:${id}"`)).join('')}</div>\
 ${press('shake', 'gg-shake', '<svg viewBox="0 0 120 48" aria-hidden="true"><path d="M30 8 12 24 30 40M90 8 108 24 90 40"/><circle cx="60" cy="24" r="15"/></svg><b>흔들기</b>', '유리를 좌우로 흔들기')}<div class="gg-end">${finishButton}</div></div>\
@@ -95,6 +103,10 @@ export function mountGarden(root, ctx) {
   if (S.draft !== d) Object.assign(S, { draft: d, guessed: false });
   S.quake = false;
   if (ctx.guessed) S.guessed = true;
+  if (!d.elements.length && !d.spots.light) d.spots.light = [1 + Math.floor(Math.random() * 99), 0];
+  const trays = deal(d.spots.light?.[0]);
+  for (const id of [...trays.world, ...trays.chain, ...trays.friends]) $('.gg-cards').append($(`.gg-card[data-value="put:${id}"]`));
+  for (const id of trays.care) $('.gg-care').append($(`[data-value="care:${id}"]`));
   const still = ctx.reduced || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dome = $('.gg-dome'), life = $('.gg-life'), swing = $('.gg-swing'), stage = $('.gg-stage');
   let busy = false, gone = [], murk = '';

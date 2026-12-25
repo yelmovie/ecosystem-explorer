@@ -142,5 +142,7 @@ test('p08: a tap finds the change under the finger and nothing where the two pic
     for (const [x, y] of [[.5, .1], [.3, .2], [.15, .92], [.12, .15]]) assert.equal(at(policy, x, y), undefined, `${policy} sky, trees and stones: ${x} ${y}`);
   }
   assert.equal(at('neglect', .85, .33), undefined, 'the bare hill was bare before');
+  // Grass that turned brown beside the drain, by the rocks and before the stumps (12-25: these said 「처음과 같아」).
+  for (const [x, y] of [[.05, .33], [.26, .35], [.34, .45], [.66, .42], [.72, .56], [.79, .5], [.82, .6], [.93, .7]]) assert.equal(at('neglect', x, y), 'reeds', `withered grass: ${x} ${y}`);
   assert.equal(at('protect', .55, .85), undefined, 'this water was already blue');
 });

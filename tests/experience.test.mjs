@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState,restoreState } from '../src/engine.js';
 import { nextCue,concepts,hints } from '../src/learning.js';
-import { gardenView, gardenHints } from '../src/glass-garden.js';
+import { gardenView, gardenHints, deal } from '../src/glass-garden.js';
 import { reads } from '../src/progress.js';
 
 test('old save records migrate to new comparison and strategy defaults',()=>{
@@ -26,6 +26,20 @@ test('the glass page has every piece once and no saved text in it',()=>{
   const html=gardenView('<b>finish</b>');
   for(const id of ['light','water','soil','plants','grasshopper','frog','snake','caterpillar','sparrow','fungi'])assert.equal(html.split(`class="gg-card" data-action="garden" data-value="put:${id}"`).length,2,id);
   assert.equal(html.split('data-edge="').length-1,8);assert.ok(html.includes('<b>finish</b>'));
+});
+test('p10 is dealt again for every new game, and a half-done save keeps its deal',()=>{
+  assert.deepEqual(deal(),deal(0));assert.deepEqual(deal().world,['bag','soil','light','can','water']); // a save from before the deals
+  const seen=new Set(),rubbish=new Set();
+  for(let n=1;n<100;n++){
+    const t=deal(n),dirt=t.world.filter(id=>!['light','water','soil'].includes(id));assert.deepEqual(t,deal(n));
+    assert.equal(t.world.length,5);assert.equal(new Set(dirt).size,2);dirt.forEach(id=>rubbish.add(id));
+    assert.deepEqual([...t.chain].sort(),['frog','grasshopper','plants','snake']);assert.notDeepEqual(t.chain,['plants','grasshopper','frog','snake'],'not the order of the answer');
+    assert.deepEqual([...t.friends].sort(),['caterpillar','fungi','sparrow']);assert.deepEqual([...t.care].sort(),['dump','habitat','logging','source']);seen.add(JSON.stringify(t));
+  }
+  assert.ok([.4,50.5].every(n=>Object.values(deal(n)).flat().every(Boolean)),'a damaged number still deals whole cards');
+  assert.equal(rubbish.size,4);assert.ok(seen.size>90,`${seen.size} different deals`);
+  const s=initialState();s.drafts.p10.spots.light=[37,0];s.drafts.p10.elements=['soil'];
+  assert.deepEqual(restoreState(s).drafts.p10.spots.light,[37,0]);
 });
 test('P04 is read in the forest: what changed is tapped, never the organism that was pulled out',async()=>{
   const { experimentView } = await import('../src/experiences.js');

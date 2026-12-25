@@ -17,7 +17,7 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .gg :is(.gg-card,.
 .gg-card>:is(img,.specimen-art){width:auto;max-width:92%;height:clamp(60px,10.5vh,104px);object-fit:contain;border-radius:14px;filter:drop-shadow(0 4px 3px #10261c40);pointer-events:none}
 .gg-card b,.gg-shake b{font-size:clamp(18px,1.75vw,24px);font-weight:900;line-height:1.25;word-break:keep-all}
 .gg-guess .gg-card span{display:flex;justify-content:center;height:clamp(52px,9vh,84px)}.gg-guess .gg-card .specimen-art{width:auto;height:100%;margin-inline:-6px}
-.gg-care .gg-card b{font-size:clamp(17px,1.55vw,21px)}
+.gg-care .gg-card b{font-size:clamp(18px,1.55vw,21px)}
 html body #app .stage-page .gg .gg-card.dragging:not(#_):not(#__){opacity:.4}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .gg .gg-shake:not(#_):not(#__){display:grid;justify-items:center;gap:0;width:100%;padding:12px;background:linear-gradient(#ffe48f,#ffc93f);touch-action:manipulation}
 .gg-shake svg{width:min(70%,170px)}.gg-shake path{fill:none;stroke:#17493a;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.gg-shake circle{fill:#bfe9ff;stroke:#17493a;stroke-width:5}
@@ -126,7 +126,7 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .gg button:focus-v
   .gg-stage{order:-1;aspect-ratio:1/.84;max-height:58dvh}
   .gg-side{padding:0 6px 10px}.gg-tray{display:flex;flex-wrap:wrap;justify-content:center}.gg-tray .gg-card{flex:0 1 calc(33.3% - 14px);max-width:190px}
   .gg-guess .gg-card{max-width:220px}.gg-care .gg-card{flex-basis:calc(25% - 14px)}
-  .gg-card>:is(img,.specimen-art){height:clamp(60px,11vh,150px)}.gg-guess .gg-card span{height:clamp(52px,8vh,110px)}.gg-card b,.gg-care .gg-card b{font-size:clamp(17px,2.9vw,26px)}.gg-shake b{font-size:clamp(22px,4vw,34px)}
+  .gg-card>:is(img,.specimen-art){height:clamp(60px,11vh,150px)}.gg-guess .gg-card span{height:clamp(52px,8vh,110px)}.gg-card b,.gg-care .gg-card b{font-size:clamp(18px,2.9vw,26px)}.gg-shake b{font-size:clamp(22px,4vw,34px)}
   html body #app:is(.activity-shell,.activity-flow) .stage-page .gg .gg-shake:not(#_):not(#__){width:min(320px,70%);margin-inline:auto}.gg-end{width:min(420px,90%);margin-inline:auto}
 }
 /* Phones on their side: the glass keeps the full height, the cards shrink beside it. */
@@ -134,9 +134,9 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .gg button:focus-v
   .gg{grid-template-columns:minmax(230px,34%) minmax(0,1fr);height:max(250px,calc(100dvh - 116px))}
   .gg-side{justify-content:start;padding:4px}.gg-tray{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}.gg-care{grid-template-columns:repeat(2,minmax(0,1fr))}.gg-guess{grid-template-columns:minmax(0,1fr)}
   .gg-card>:is(img,.specimen-art){height:44px}.gg-card{padding:6px 2px 4px;gap:0}.gg-guess .gg-card span{height:34px;width:96px}.gg-guess .gg-card{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:4px 6px}
-  .gg-card b{font-size:16px}.gg-care .gg-card b{font-size:15px}.gg-shake b{font-size:20px}.gg-side{gap:12px}
+  .gg-card b,.gg-care .gg-card b{font-size:18px}.gg-shake b{font-size:20px}.gg-side{gap:12px}
 }
-@media(max-width:520px){.gg-care .gg-card{flex-basis:calc(50% - 14px)}.gg-card b,.gg-care .gg-card b{font-size:16px}}
+@media(max-width:520px){.gg-care .gg-card{flex-basis:calc(50% - 14px)}.gg-card b,.gg-care .gg-card b{font-size:18px}}
 .gg-still,.gg-still *,html.reduced-motion .gg *,html.reduced-motion .gg *::after{transition:none!important}
 html.reduced-motion .gg *,html.reduced-motion .gg *::after{animation:none!important}
 @media(prefers-reduced-motion:reduce){.gg *,.gg *::after{animation:none!important;transition:none!important}}

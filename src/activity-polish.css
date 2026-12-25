@@ -293,7 +293,8 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene:not(.w
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene:has(.first-photo:active) :is(.changed-scene,.time-pin):not(#_){visibility:hidden}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene .first-photo:not(#_):not(#__){position:absolute;z-index:5;left:14px;top:14px;width:clamp(112px,20cqw,190px);aspect-ratio:16/9;min-height:0;padding:0;overflow:hidden;border:5px solid #fff;border-radius:12px;box-shadow:0 0 0 3px #17493a,0 8px 16px #10261c80;rotate:-3deg;background:#fff;touch-action:none;-webkit-touch-callout:none}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene[data-reading]+label+.time-scrub-controls:not(#_){visibility:hidden}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene-captions>b:empty{visibility:hidden}
+html body #app .stage-page .time-visual:has(>.time-scene.whole) .time-scene-captions>b:first-child{visibility:hidden} /* the whole picture is 「변화 후」 */
+html body #app .stage-page .time-reflection .stage-note>summary:not(#_){width:fit-content;padding:6px 16px;border-radius:999px;background:#fffdf1e6;color:#17382d}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-reflection>.activity-complete:not(#_){flex-wrap:nowrap}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-finds:not(#_){display:grid;gap:10px;min-height:0}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .time-finds>section:not(#_){padding:10px 12px;border-radius:18px;background:#fffdf4}
