@@ -428,6 +428,7 @@ async function main() {
     await touchPage.locator(selector('specimen-place', 'living')).tap();
     assert.equal((await savedOn(touchPage)).drafts.p02.groups.tree, 'living');
     assert.equal(await touchPage.locator(selector('specimen-pick', 'frog')).getAttribute('aria-pressed'), 'true');
+    await touchPage.waitForTimeout(320); // a second tap on the same spot within 300 ms is ignored on purpose
     await touchPage.locator(selector('specimen-place', 'living')).tap();
     assert.equal((await savedOn(touchPage)).drafts.p02.groups.frog, 'living', 'touch can place the auto-selected next card directly');
     await touch.close(); await touchBrowser.close(); touchBrowser = null;
