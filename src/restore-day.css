@@ -49,6 +49,7 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .rd :is(.rd-mark,.
 @keyframes rd-call{50%{box-shadow:0 0 0 4px #17493a,0 0 0 14px #ffe48fb0,0 10px 18px #0b2419a6}}
 .rd-pipe{left:19%;top:42.8%;width:6.2%;height:14.4%}
 html body #app .stage-page .rd .rd-pipe:not(#_):not(#__){border-radius:50%}
+.rd .rd-pipe.look:not(#_)::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:6px solid #ffd75e;box-shadow:0 0 0 3px #17493a,0 0 26px 8px #fff3b0;animation:rd-beat 1.3s ease-in-out infinite}
 .rd-pipe img{height:100%;object-fit:fill;opacity:0;transition:opacity .2s}.rd-pipe.fixed img{opacity:1;filter:drop-shadow(0 2px 2px #0008)}
 .rd[data-view="source"] .rd-pipe:not(.fixed)::after{content:"";position:absolute;inset:-8%;border-radius:50%;border:4px dashed #fff;box-shadow:0 0 0 3px #17493a,inset 0 0 0 3px #17493a;animation:rd-beat 1.3s ease-in-out infinite}
 .rd[data-view="source"]:not([data-tool=""]) .rd-pipe:not(.fixed)::after,.rd-pipe.drop-ready::after{border-style:solid!important;border-color:#ffd75e!important;box-shadow:0 0 0 3px #17493a,0 0 26px 8px #fff3b0!important}
@@ -82,15 +83,18 @@ html body #app .stage-page .rd .rd-pipe:not(#_):not(#__){border-radius:50%}
 .rd-org[data-org="plants"].here,.rd-org[data-org="mushroom"].here{animation-name:rd-sprout;transform-origin:50% 95%}
 @keyframes rd-sprout{0%{opacity:0;transform:scale(.1)}70%{transform:scale(1.14)}100%{opacity:1;transform:none}}
 @keyframes rd-breathe{50%{transform:scale(1.03,.97)}}
-.rd-org.visit{z-index:3;animation:rd-visit 2.9s ease-in-out both}.rd-org.visit>.specimen-art{animation:rd-look 2.9s linear both}
-@keyframes rd-visit{0%{opacity:0;transform:translate(170%,-20%)}16%{opacity:1}26%,72%{opacity:1;transform:none}100%{opacity:0;transform:translate(190%,-10%)}}
-@keyframes rd-look{0%,38%{transform:none}40%,54%{transform:scaleX(-1)}56%,70%{transform:none}72%,100%{transform:scaleX(-1)}}
-.rd-think{position:absolute;left:50%;bottom:88%;display:none;place-items:center;width:84%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 .28vw #17493a;translate:-50% 0}
+/* 2026-12-26: it stays with its thought until the child presses the thought, sees the food in it, and then it goes back. */
+.rd-org:is(.visit,.leave){z-index:3;opacity:1}.rd-org.visit{animation:rd-visit .8s ease-out both}.rd-org.visit>.specimen-art{animation:rd-look 3.4s linear infinite}
+.rd-org.leave{animation:rd-leave 2.4s ease-in both}
+@keyframes rd-visit{0%{opacity:0;transform:translate(170%,-20%)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rd-leave{0%,68%{opacity:1;transform:none}100%{opacity:0;transform:translate(190%,-10%)}}
+@keyframes rd-look{0%,28%{transform:none}30%,58%{transform:scaleX(-1)}60%,100%{transform:none}}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .rd .rd-think:not(#_):not(#__){position:absolute;left:50%;bottom:88%;display:grid;place-items:center;width:84%;min-width:52px;min-height:0;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .28vw #17493a;translate:-50% 0;opacity:1}
+html body #app .stage-page .rd .rd-org.visit .rd-think:not(#_):not(#__){pointer-events:auto;box-shadow:0 0 0 .28vw #17493a,0 0 0 .8vw #ffd75e;animation:rd-glow 1.3s ease-in-out infinite}
+@keyframes rd-glow{50%{box-shadow:0 0 0 .28vw #17493a,0 0 0 1.5vw #ffd75e}}
 .rd-think::before,.rd-think::after{content:"";position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 0 .22vw #17493a}
 .rd-think::before{width:22%;aspect-ratio:1;left:22%;bottom:-14%}.rd-think::after{width:12%;aspect-ratio:1;left:14%;bottom:-28%}
-.rd-org.visit .rd-think{display:grid;animation:rd-think .3s .7s both cubic-bezier(.2,.9,.3,1.4)}
-@keyframes rd-think{from{scale:0}}
-.rd-think .specimen-art{width:72%;height:auto;filter:brightness(0);opacity:.2}.rd-think b{position:absolute;font-size:3.4vw;font-weight:900;color:#c4481d;line-height:1}
+.rd-think .specimen-art{width:72%;height:auto;filter:brightness(0);opacity:.2}.rd-org.leave .specimen-art{filter:none;opacity:1}.rd-org.leave .rd-think b{display:none}.rd-think b{position:absolute;font-size:3.4vw;font-weight:900;color:#c4481d;line-height:1}
 .rd-arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .rd-arrows g{opacity:0;transition:opacity .5s .5s}.rd-arrows g.on{opacity:1}
 .rd-arrows path{fill:none;stroke:#17493a;stroke-width:1.15;stroke-linecap:round}.rd-arrows path+path{stroke:#ffd75e;stroke-width:.62;stroke-dasharray:1.7 1;animation:rd-food 1s linear infinite}
@@ -132,5 +136,5 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .rd button:focus-v
 @media(max-width:520px){.rd-tray{gap:10px}.rd-card b,.rd-answer b{font-size:16px}.rd-answer{padding:8px 4px}.rd-think b{font-size:7vw}.activity-flow .rd-disc{width:60px}.rd-mark b{font-size:15px;padding-inline:8px}}
 .rd-still,.rd-still *,html.reduced-motion .rd *,html.reduced-motion .rd *::after{transition:none!important}
 html.reduced-motion .rd *,html.reduced-motion .rd *::after{animation:none!important}
-html.reduced-motion .rd :is(.rd-org.visit,.rd-act.fish img:first-child,.rd-act.bucket img:last-child){opacity:1}
-@media(prefers-reduced-motion:reduce){.rd *,.rd *::after{animation:none!important;transition:none!important}.rd .rd-org.visit{opacity:1}}
+html.reduced-motion .rd :is(.rd-org.visit,.rd-org.leave,.rd-act.fish img:first-child,.rd-act.bucket img:last-child){opacity:1}
+@media(prefers-reduced-motion:reduce){.rd *,.rd *::after{animation:none!important;transition:none!important}.rd .rd-org:is(.visit,.leave){opacity:1}}

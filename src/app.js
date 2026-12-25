@@ -103,7 +103,7 @@ let mapScreen, mapAssets, activityScreen, activityView, interactions, failure;
 let screenRequest, extraRequest;
 const missionEntry = () => btn('생태 설계 미션', 'play-mission', '', 'play-mission-entry');
 let replayKeep = null; // { id, drafts }: the finished answers set aside by 「다시 도전」
-function leaveReplay() { if (!replayKeep) return; const { id, drafts } = replayKeep; replayKeep = null; state.drafts[id] = drafts; if (state.achievement?.[id]) delete state.achievement[id].run; save(); }
+function leaveReplay() { if (!replayKeep) return; const { id, drafts } = replayKeep; replayKeep = null; activityScreen?.forget(id); state.drafts[id] = drafts; if (state.achievement?.[id]) delete state.achievement[id].run; save(); }
 function save() {
   if (studentState) return;
   // While trying a finished activity again, the save keeps its finished answers until the new try is finished.
@@ -123,19 +123,24 @@ function showGuideNote() {
 }
 function clearGuideNote() { clearTimeout(guideTimer); if (!guideNote) return; guideNote = null; if (app.querySelector('.mission-guide.has-note')) markNextTargets(); }
 // Wrong tries step up: where to look again, then a clue to compare, then half of it worked together.
-function nudge(key, lines) { const n = misses[key] = (misses[key] || 0) + 1; noteMiss(key.split(':')[0], Math.min(n, lines.length)); toast(lines[Math.min(n, lines.length) - 1], true); think(n); return n; }
+function nudge(key, lines) { const n = misses[key] = (misses[key] || 0) + 1; noteMiss(key.split(':')[0], Math.min(n, lines.length)); toast(lines[Math.min(n, lines.length) - 1], true); if (['p01', 'p04', 'p06', 'p08'].includes(key.slice(0, 3))) think(n); return n; }
+// 2026-12-26: in the other activities the choices do not come back by time. They open when the clue has been looked at again:
+// p02 p03 p05 p07 here (progress.js, shutChoices), p09 and p10 in their own scenes. A finished activity is never shut.
+function shut(id, ...what) { if (!state.completed.includes(id) || replaying(state, id)) activityScreen.lookAgain(id, ...what); }
 // A8 (2026-12-05): after a wrong try the choices rest for a moment so the clue gets read; pressing fast at random no
 // longer finishes an activity. Nothing is taken away and the next try is not counted against the student.
 let thinkUntil = 0, thinkTimer;
-const resting = el => thinkUntil > Date.now() && !!el.closest('.work-area') && !el.closest('.work-footer,.npc-dialogue-voice,[data-action="concept"],[data-action="voice-guide"]');
+const thinking = el => thinkUntil > Date.now() && !el.closest('.work-footer,.npc-dialogue-voice,[data-action="concept"],[data-action="voice-guide"]');
+const resting = el => !!el.closest('.work-area') && (el.getAttribute('aria-disabled') === 'true' || thinking(el));
 function think(n) { if (simulatedPlayback) return; thinkUntil = Date.now() + (n > 1 ? 1800 : 1200); applyThink(); }
 function applyThink() {
   const area = app.querySelector('.work-area'), left = thinkUntil - Date.now();
   area?.classList.toggle('is-thinking', left > 0);
   area?.querySelectorAll('[data-think]').forEach(el => { el.removeAttribute('data-think'); el.removeAttribute('aria-disabled'); });
-  if (!area || left <= 0) return;
-  area.querySelectorAll('button[data-action]:not([disabled])').forEach(el => { if (resting(el)) { el.dataset.think = ''; el.setAttribute('aria-disabled', 'true'); } });
-  clearTimeout(thinkTimer); thinkTimer = setTimeout(applyThink, left + 20);
+  if (!area) return;
+  const shutNow = activityScreen?.shutChoices(route);
+  area.querySelectorAll('button[data-action]:not([disabled]),[data-drag]').forEach(el => { if (shutNow && el.matches(shutNow) || el.matches('button') && thinking(el)) { el.dataset.think = ''; el.setAttribute('aria-disabled', 'true'); } });
+  if (left > 0) { clearTimeout(thinkTimer); thinkTimer = setTimeout(applyThink, left + 20); }
 }
 // The achievement record (achievement.js): a wrong try and the help step it got. The teacher's auto-play is not the student.
 // E2 (2026-12-05): moved modules read and set these app.js variables through UI.
@@ -176,7 +181,7 @@ export const UI = {
 export { CREDIT, accessible, achievementHtml, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, esc, evidenceCount, finalCheck, finishReplay, foodEdges, go,
  icon, initialState, levelNames, loadScreen, loadStyle, markNextTargets, mediaPriority, filmOpen, misses, modal, mountNarrationControl, narration, noteDone, noteHint, noteMiss, notice, nudge,
  observations, openExtra, organisms, pendingRestoration, playSound, practiceActions, predictions, recordStore, render, replaying, resting, restoreState, roleTransfer, roles, save, saveCertificatePng,
- scheduleExperiment, seawaterFeedback, sound, specimens, stagePredictions, startReplay, stopPlayback, strategies, tag, think, toast, updatePlaybackControls, voiceByText, voiceLines };
+ scheduleExperiment, seawaterFeedback, shut, sound, specimens, stagePredictions, startReplay, stopPlayback, strategies, tag, toast, updatePlaybackControls, voiceByText, voiceLines };
 function noteMiss(id, step = 1) { if (simulatedPlayback) return; noteTry(state, id, step); save(); }
 function toast(text, error = false) { if(error){configureAudio(state);playSound('error');}
   text = String(text).replace(/\s+/g, ' ');
@@ -299,7 +304,7 @@ function render(focusHeading = false) {
     heading?.setAttribute('tabindex', '-1');heading?.focus({preventScroll:true});
   } else if(focusAction&&!modal.open) {
     const same=Array.from(app.querySelectorAll('[data-action]')).find(b=>!b.disabled&&b.dataset.action===focusAction&&b.dataset.value===focusValue);
-    const fallback=app.querySelector('.activity-complete [data-action="completion-next"], .hotspot:not(.found), .experiment-controls button:not(:disabled), [data-action="final-finish"]');
+    const fallback=app.querySelector('.activity-complete [data-action="completion-next"], .hotspot:not(.found), .experiment-controls button:not(:disabled), [data-action="cause-pick"], [data-action="role-transfer"], [data-action="final-finish"]');
     (same||fallback)?.focus({preventScroll:true});
   }
   if (!waiting && a) markNextTargets();
@@ -427,7 +432,7 @@ event.target.closest('button,[data-drag],.time-scene,input,summary')&&!event.tar
 function markNextTargets(){
   if(!state.drafts[route])return;
   const guidance=activityView.currentGuidance();
-  app.querySelectorAll('.next-target,.next-choice,.next-group').forEach(element=>{
+  app.querySelectorAll('.next-target,.next-choice,.next-group,[aria-describedby="next-cue"]').forEach(element=>{
     element.classList.remove('next-target','next-choice','next-group');
     element.removeAttribute('aria-describedby');
   });
@@ -447,6 +452,8 @@ function groupFrame(targets){
   return frame?.closest('.work-area')?frame:null;
 }
 installActions();
+// p03: a card that came back and is dragged away unread goes back to the tray, picked up, with its note open.
+function readCard(id){if(!activityScreen.looked('p03',id))return false;selectedRole=id;return true;}
 const interactionHandlers = {app,
   applyDrop(kind,item,group,point){
     const d=state.drafts[route];if(!d)return;
@@ -455,9 +462,9 @@ const interactionHandlers = {app,
     if(kind==='classify'&&route==='p02'&&item==='seawater'&&['living','nonliving'].includes(group)){if(!placeTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='role'&&route==='p03'&&item==='mold'&&roles.some(r=>r.id===group)){if(!placeRoleTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='classify'&&route==='p02'&&specimens.some(s=>s.id===item)&&['living','nonliving'].includes(group)){d.groups[item]=group;selectedSpecimen='';checkSort(d);}
-    else if(kind==='role'&&route==='p03'&&roleCards.some(c=>c.id===item)&&roles.some(r=>r.id===group)){d.roles[item]=group;selectedRole='';checkRoles(d);}
+    else if(kind==='role'&&route==='p03'&&roleCards.some(c=>c.id===item)&&roles.some(r=>r.id===group)){if(!readCard(item)){d.roles[item]=group;selectedRole='';checkRoles(d);}}
     else if(kind==='cause'&&route==='p07'){if(!placeCause(d,item,group))return;checkCause(d);}
-    else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roleCards.some(c=>c.id===group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roleCards,d.roles);checkRoles(d);}
+    else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roleCards.some(c=>c.id===group)){if(!readCard(group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roleCards,d.roles,'p03');checkRoles(d);}}
     else if(kind==='pull'&&route==='p04'&&!d.ran&&roles.some(r=>r.id===item)){d.removed=item;d.restored=false;d.step=0;d.answer='';d.prediction='';}
     else return;
     if(kind!=='cause')playSound('connect');autoRecord();save();render();

@@ -54,11 +54,11 @@ const dial = `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="tw-gear">$
 // Two bent arrows around the dial: the shape of the movement, shown until it has been turned once.
 const arrows = `<svg class="tw-turn" viewBox="0 0 260 260" aria-hidden="true">${[0, 180].map(a => `<g transform="rotate(${a} 130 130)"><path d="M216 60A111 111 0 0 1 226 185" fill="none" stroke="#17493a" stroke-width="19" stroke-linecap="round"/><path d="M197 186 244 208 250 158Z" fill="#17493a" stroke="#17493a" stroke-width="8" stroke-linejoin="round"/><path d="M216 60A111 111 0 0 1 226 185" fill="none" stroke="#ffd23e" stroke-width="11" stroke-linecap="round"/><path d="M197 186 244 208 250 158Z" fill="#ffd23e"/></g>`).join('')}</svg>`;
 
-export function mountTimeWheel({ groups, transfer, reduced = false, say = () => {}, sound = () => {}, onStep = () => {}, onDone = () => {} } = {}) {
+export function mountTimeWheel({ groups, transfer, reduced = false, say = () => {}, sound = () => {}, onSeen = () => {}, onStep = () => {}, onDone = () => {} } = {}) {
   const items = wheelItems(groups, transfer);
-  let i = -1, item, total = 0, k = 0, state = 'turn', raf = 0, steps = 0, grip = null, hold = null, busy = false;
+  let i = -1, item, total = 0, k = 0, state = 'turn', raf = 0, steps = 0, grip = null, hold = null, busy = false, missed = false, seen = false;
   const mini = openMini({ title: '시간 태엽', cls: 'time-wheel', prefix: 'wheel-p02', lines: wheelLines, reduced, say, sound,
-    onClose: () => { cancelAnimationFrame(raf); if (steps) onDone(); } });
+    onClose: () => { cancelAnimationFrame(raf); if (steps || seen) onDone(); } });
   const { layer, stage, still } = mini, told = new Set();
   const side = (id, name, pics) => `<button type="button" class="tw-side" data-side="${id}" aria-label="${name}로 보내기"><span class="tw-hole">${pics.map(p => specimenArt(p)).join('')}</span><b>${name}</b></button>`;
   stage.innerHTML = `<div class="tw-world"><div class="tw-night"></div><i class="tw-sun"></i><i class="tw-moon"></i></div><div class="tw-placed"></div>
@@ -96,9 +96,9 @@ export function mountTimeWheel({ groups, transfer, reduced = false, say = () => 
     roll();
   }
   function next() {
-    // An answer given while the dial still replays leaves its frame pending: stop it, or the next dial never rolls.
+    // A frame still pending would keep the next dial from rolling.
     cancelAnimationFrame(raf); raf = 0;
-    item = items[++i]; total = 0; k = 0; state = 'turn'; busy = false;
+    item = items[++i]; total = 0; k = 0; state = 'turn'; busy = missed = false;
     mini.count(`${i + 1} / ${items.length}`);
     thing.className = `tw-thing ${item.type} is-${item.id}`; thing.style.cssText = '';
     thing.innerHTML = `<i class="tw-ring"></i><span class="tw-body">${art(item.id)}</span>${(young[item.id] || []).map(([name, x, y, w, t]) => `<span class="tw-young" style="--x:${x};--y:${y};--w:${w};--t:${t}">${pic(name)}</span>`).join('')}`;
@@ -106,7 +106,11 @@ export function mountTimeWheel({ groups, transfer, reduced = false, say = () => 
     if (!still) thing.animate([{ transform: 'translateY(-46vh) scale(.6)', opacity: 0 }, { transform: 'translateY(4%) scale(1.05,.94)', opacity: 1, offset: .7 }, { transform: 'none' }], { duration: 620, easing: 'ease-out' });
     paint(); line('intro');
   }
-  function ready() { state = 'sort'; play.classList.add('awake'); sound('discover'); line('look'); }
+  function ready() {
+    const why = missed ? item.id === 'seawater' ? 'sea' : item.type === 'living' ? 'grew' : 'same' : 'look';
+    if (missed) told.delete(why);
+    state = 'sort'; seen = true; onSeen(item.id); play.classList.add('awake'); sound('discover'); line(why);
+  }
   function nudge() { sound('error'); wheel.classList.remove('nudge'); void wheel.offsetWidth; wheel.classList.add('nudge'); }
 
   function send(to) {
@@ -120,10 +124,9 @@ export function mountTimeWheel({ groups, transfer, reduced = false, say = () => 
     if (!right) {
       thing.style.transform = '';
       mini.later(() => { sound('error'); door.classList.add('no'); }, still ? 0 : 380); mini.later(() => door.classList.remove('no'), 900);
-      // The same time passes once more by itself, so what the line says can be seen again.
-      told.delete(item.id === 'seawater' ? 'sea' : item.type === 'living' ? 'grew' : 'same');
-      line(item.id === 'seawater' ? 'sea' : item.type === 'living' ? 'grew' : 'same');
-      mini.later(() => { busy = false; replay(); }, still ? 0 : 900);
+      // 2026-12-26: it comes back to the start, and the child winds the same time once more before sending it again.
+      missed = true; told.delete('intro'); line('intro');
+      mini.later(() => { busy = false; state = 'turn'; total = 0; play.classList.remove('awake'); wheel.classList.remove('used'); roll(); }, still ? 0 : 900);
       return;
     }
     move.then(() => {
@@ -133,16 +136,6 @@ export function mountTimeWheel({ groups, transfer, reduced = false, say = () => 
       thing.getAnimations().forEach(x => x.cancel()); thing.innerHTML = ''; $('.tw-name').textContent = ''; play.classList.remove('awake');
       mini.later(i === items.length - 1 ? finish : next, still ? 500 : 1250);
     }, () => {});
-  }
-  function replay() {
-    if (still) return;
-    const start = performance.now(), sorting = i;
-    const step = now => {
-      if (!layer.isConnected || busy || i !== sorting || state !== 'sort') { raf = 0; return; }
-      const t = (now - start) / 2600; k = t < .22 ? 1 - t / .22 : Math.min(1, (t - .22) / .78); total = need(i) * k; paint();
-      if (t < 1) raf = requestAnimationFrame(step); else raf = 0;
-    };
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
   }
   function place({ id, name }, cx, cy) {
     const el = document.createElement('span'), [wide, tall] = spots[id] || spots.stone;

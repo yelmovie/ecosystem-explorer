@@ -80,11 +80,12 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('river playback heals the places and leaves the food order to the class');
     await preview('p10',s=>Object.assign(s.drafts.p10,{phase:'design',elements:['light','water','soil']}));
-    await click('playback-speed','2');await click('playback-toggle');await stoppedAt('사람이 할 일을 고를 차례',60000);
+    await click('playback-speed','2');await click('playback-toggle');await stoppedAt('무엇을 먹을지 찾을 차례',60000);
+    await click('garden','pet:caterpillar');await click('playback-toggle');await stoppedAt('사람이 할 일을 고를 차례',60000); // the question before the second shake is for the class too
     assert.equal(await page.locator('.gg').getAttribute('data-view'),'care');
     assert.equal(await page.evaluate(()=>location.hash),'#p10');await untouched();
     await page.screenshot({path:path.join(output,'autoplay-final.png')});
-    check('glass playback fills the glass and shakes it twice, then leaves what people can do to the class');
+    check('glass playback fills the glass and shakes it twice, leaving the question between them and what people can do to the class');
     await preview('p08');await click('playback-speed','2');await click('playback-toggle');await page.waitForTimeout(200);await page.evaluate(()=>{location.hash='map';});
     await page.waitForTimeout(1600);assert.equal(await page.evaluate(()=>location.hash),'#map');await untouched();
     check('leaving the stage cancels the scheduled action');

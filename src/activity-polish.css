@@ -21,6 +21,7 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .observation-note 
 html body #app:is(.activity-shell,.activity-flow) .stage-page .transfer .transfer-art:not(#_){flex:0 0 auto;width:88px;height:88px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 3px #fff,0 4px 10px #1a352833}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .transfer .transfer-drag:not(#_){flex:0 0 auto;display:block;cursor:grab;border-radius:14px}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .transfer .transfer-drag:active:not(#_){cursor:grabbing}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .transfer button.transfer-drag:not(#_){min-height:0;padding:0;border:0;background:none;box-shadow:0 0 0 7px #ffd75e;cursor:pointer}
 .drag-ghost.classify-ghost .transfer-art,.drag-ghost.role-ghost .transfer-art{width:88px;height:88px;object-fit:cover;border-radius:14px;box-shadow:0 0 0 3px #fff,0 8px 18px #1a352855}
 
 /* 4. P04: the model picture shows the change. --k runs 0 → 1 as the change sets in. */

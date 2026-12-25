@@ -23,22 +23,26 @@ const arrows = { grasshopper: 'M65.8 27.6 Q68.4 25.6 70.6 27.4', frog: 'M76.6 33
 const callOrder = ['frog', 'plants', 'snake', 'mushroom', 'grasshopper'];
 const reasons = [['animals', ['frog', 'snake'], '동물을 많이 데려와서'], ['source', ['filter', 'sapling'], '더러운 물을 막고 살 곳을 만들어서'], ['wait', [], '가만히 오래 기다려서']];
 
-export const session = { draft: null, place: '', tool: '', litter: new Set(), holes: [0, 0, 0], asked: false };
-export function resetSession(d = null) { Object.assign(session, { draft: d, place: '', tool: '', litter: new Set(), holes: [0, 0, 0], asked: false }); }
+// look (2026-12-26): what has to be looked at again after a wrong try, before the choices open: 'pipe' (a tool), 'why' (the reason),
+// or the animal that came too early and waits with its thought.
+export const session = { draft: null, place: '', tool: '', litter: new Set(), holes: [0, 0, 0], asked: false, look: '' };
+export function resetSession(d = null) { Object.assign(session, { draft: d, place: '', tool: '', litter: new Set(), holes: [0, 0, 0], asked: false, look: '' }); }
 
 // The next useful touch: the guide line shows it, and the teacher's auto-play presses `play` (never an answer).
 export function nextMove(d, at = session) {
   if (at === session && at.draft !== d) resetSession(d); // another draft (a replay, a teacher demo) starts with clean hands
   if (!placeReady(d)) {
     if (!at.place || d.selected.includes(at.place)) return { text: '아픈 곳을 골라 눌러 봐.', selector: '.rd[data-view="all"] .rd-mark:not(.done)', play: `go:${places.find(p => !d.selected.includes(p.id)).id}` };
-    if (at.place === 'source') return at.tool
+    if (at.place === 'source') return at.look ? { text: '더러운 물이 나오는 곳을 눌러 잘 봐.', selector: '.rd-pipe', play: 'spot:pipe' } : at.tool
       ? { text: '더러운 물이 나오는 곳에 놓아 봐.', selector: '.rd-pipe', play: at.tool === 'filter' ? 'spot:pipe' : 'tool:filter' }
       : { text: '무엇으로 더러운 물을 막을까? 끌어다 놓아 봐.', selector: '.rd-tools .rd-card', group: true, play: 'tool:filter' };
     if (at.place === 'clean') return { text: '쓰레기를 바구니에 담아 줘.', selector: '.rd-litter:not(.in)', play: `litter:${litter.findIndex((_, i) => !at.litter.has(i))}` };
     const i = at.holes.findIndex(n => n === 1), j = at.holes.indexOf(0);
     return i >= 0 ? { text: '심은 나무를 톡 눌러 물을 줘.', selector: '.rd-hole.planted', play: `hole:${i}` } : { text: '구멍에 나무를 심어 줘.', selector: '.rd-hole:not(.planted,.grown)', play: `hole:${j}` };
   }
+  if (!allBack(d) && at.look) return { text: '생각 풍선을 눌러 무엇을 먹는지 봐.', selector: `[data-org="${at.look}"] .rd-think`, pause: '생각 풍선을 볼 차례' };
   if (!allBack(d)) return { text: d.back.length ? '다음은 누가 올 수 있을까?' : '누가 가장 먼저 돌아올 수 있을까?', selector: '.rd-calls .rd-card:not([hidden])', group: true, pause: '누구를 부를지 고를 차례' };
+  if (at.look) return { text: '우리가 맨 처음 고친 곳을 눌러 봐.', selector: '.rd-pipe', pause: '맨 처음 고친 곳을 볼 차례' };
   return { text: '물가가 왜 되살아났을까?', selector: '.rd-why .rd-answer', group: true, pause: '까닭을 고를 차례' };
 }
 
@@ -56,7 +60,7 @@ ${press('spot:pipe', 'rd-pipe', art('filter'), '더러운 물이 나오는 배�
 ${litter.map(([id, name, x, y, w], i) => press(`litter:${i}`, 'rd-litter', art(id), `${name} 줍기`, `${at(x, y, w)} data-drag="rd" data-item="litter:${i}"`)).join('')}\
 ${holes.map(([x, y], i) => press(`hole:${i}`, 'rd-hole', `<i class="rd-pit"></i>${specimenArt('sapling')}<i class="rd-rain"></i>`, `${i + 1}번째 구멍`, `${at(x, y)} data-drop="rd" data-group="hole:${i}"`)).join('')}\
 <svg class="rd-arrows" viewBox="0 0 100 56.25" aria-hidden="true"><defs><marker id="rd-tip" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M1 1 9 5 1 9Z"/></marker></defs>${Object.entries(arrows).map(([id, p]) => `<g data-arrow="${id}"><path d="${p}"/><path d="${p}" marker-end="url(#rd-tip)"/></g>`).join('')}</svg>\
-${backIds.map(id => `<span class="rd-org" data-org="${id}" ${at(...spots[id])}><span class="rd-think" aria-hidden="true">${eats[id] ? specimenArt(eats[id]) : ''}<b>?</b></span>${specimenArt(id)}</span>`).join('')}\
+${backIds.map(id => `<span class="rd-org" data-org="${id}" ${at(...spots[id])}>${eats[id] ? press(`think:${id}`, 'rd-think', `${specimenArt(eats[id])}<b>?</b>`, `${nameOf(id)}의 생각 풍선 보기`, 'hidden') : ''}${specimenArt(id)}</span>`).join('')}\
 ${places.map(p => press(`go:${p.id}`, 'rd-mark', `<span class="rd-disc">${p.pic}</span><b>${p.label}</b>`, p.name, at(p.x, p.y))).join('')}</div>\
 <span class="rd-basket" data-drop="rd" data-group="basket"><img src="./assets/learning-v3/prop-basket.webp" alt="" draggable="false">${litter.map(([id]) => art(id)).join('')}</span></div>\
 ${press('go:', 'rd-out', '↩ 강 전체 보기', '강 전체 보기')}\
@@ -96,18 +100,20 @@ export function mountRestoreDay(root, ctx) {
     $('.rd-swim').classList.toggle('on', on('source') && v !== 'source');
     $('.rd-bank').classList.toggle('on', on('clean')); $('.rd-bank').style.setProperty('--grow', S.litter.size);
     $('.rd-hill').classList.toggle('on', on('trees')); $('.rd-living').classList.toggle('on', end || v === 'why');
-    const pipe = $('.rd-pipe'); pipe.classList.toggle('fixed', on('source')); pipe.disabled = v !== 'source' || on('source');
+    const pipe = $('.rd-pipe'); pipe.classList.toggle('fixed', on('source')); pipe.classList.toggle('look', S.look === 'why' || S.look === 'pipe' && performance.now() >= busy); pipe.disabled = S.look !== 'why' && (v !== 'source' || on('source'));
     all('.rd-litter').forEach((el, i) => { const gone = on('clean') || S.litter.has(i); el.classList.toggle('in', gone); el.disabled = gone || v !== 'clean'; });
     all('.rd-basket img').forEach((el, i) => i && el.classList.toggle('in', on('clean') || S.litter.has(i - 1)));
     all('.rd-hole').forEach((el, i) => { const n = on('trees') ? 2 : S.holes[i]; el.classList.toggle('planted', n === 1); el.classList.toggle('grown', n === 2); $('.rd-hill').style.setProperty(`--g${i + 1}`, n === 2 ? '16%' : '0%');
       el.disabled = n === 2 || v !== 'trees'; el.setAttribute('aria-label', n === 1 ? '심은 나무에 물 주기' : `${i + 1}번째 구멍에 나무 심기`); });
     all('.rd-mark').forEach(el => { const id = el.dataset.value.slice(3); el.classList.toggle('done', on(id)); el.disabled = on(id) || v !== 'all'; });
-    all('.rd-org').forEach(el => el.classList.toggle('here', end || d.back.includes(el.dataset.org)));
+    all('.rd-org').forEach(el => { const id = el.dataset.org, waits = S.look === id, think = el.querySelector('.rd-think'); el.classList.toggle('here', end || d.back.includes(id)); el.classList.toggle('visit', waits); if (think) { think.disabled = !waits; think.hidden = !waits && !el.classList.contains('leave'); } });
     all('.rd-arrows g').forEach(el => { const id = el.dataset.arrow; el.classList.toggle('on', end || d.back.includes(id) && d.back.includes(eats[id] || 'plants')); });
     show('.rd-out', ['source', 'clean', 'trees'].includes(v) && !on(v)); show('.rd-basket', v === 'clean');
     show('.rd-tools', v === 'source' && !on('source')); show('.rd-plant', v === 'trees' && !on('trees')); show('.rd-calls', v === 'back'); show('.rd-why', v === 'why' && S.asked);
     all('.rd-tools .rd-card').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.value === `tool:${S.tool}`)));
     all('.rd-calls .rd-card').forEach(el => { el.hidden = d.back.includes(el.dataset.value.slice(5)); });
+    // Shut until the clue is looked at again: a press on them only points to it (app-actions.js), and they cannot be dragged.
+    all(v === 'source' ? '.rd-tools .rd-card' : '.rd-calls .rd-card,.rd-answer').forEach(el => { if (S.look) el.setAttribute('aria-disabled', 'true'); else el.removeAttribute('aria-disabled'); });
     camera(v);
     if (held && (held.disabled || held.closest('[hidden]'))) (all('button:not(:disabled)').find(b => !b.closest('[hidden]')))?.focus({ preventScroll: true });
   }
@@ -126,10 +132,10 @@ export function mountRestoreDay(root, ctx) {
     S.tool = '';
     if (id === 'filter') { heal('source'); pop($('.rd-pipe img')); return; }
     const act = $('.rd-act'), water = $('.rd-water');
-    hold(1900); paint(); ctx.sound(id === 'fish' ? 'pick' : 'experiment');
+    S.look = 'pipe'; hold(1900); paint(); ctx.sound(id === 'fish' ? 'pick' : 'experiment');
     act.className = 'rd-act'; void act.offsetWidth; act.classList.add(id); water.classList.toggle('bail', id === 'bucket');
-    later(() => { act.className = 'rd-act'; water.classList.remove('bail'); ctx.changed(); }, 2500, true);
-    later(() => ctx.toast(id === 'fish' ? '물이 더러워서 물고기가 떠났어. 물부터 맑게 해 줘!' : '퍼내도 또 흘러나와. 물이 나오는 곳을 막아야 해!', true), 1300, true);
+    later(() => { act.className = 'rd-act'; water.classList.remove('bail'); update(); }, 2500, true); // now the pipe glows
+    later(() => ctx.toast(id === 'fish' ? '물이 더러워서 물고기가 떠났어. 물이 나오는 곳을 눌러 봐!' : '퍼내도 또 흘러나와. 물이 나오는 곳을 눌러 봐!', true), 1300, true);
   }
   function pick(i) {
     if (S.litter.has(i) || !litter[i]) return;
@@ -154,25 +160,34 @@ export function mountRestoreDay(root, ctx) {
     const el = $(`[data-org="${id}"]`);
     if (canReturn(id, d.back)) {
       comeBack(d, id); if (allBack(d)) d.reason = ''; // a save from the old plan game may still carry its reason
-      ctx.sound('connect'); hold(700); el.classList.remove('visit'); update(); ctx.toast(cheer[id]);
+      ctx.sound('connect'); hold(700); el.classList.remove('leave'); update(); ctx.toast(cheer[id]);
       if (allBack(d)) { S.asked = false; hold(2600); later(() => { S.asked = true; ctx.sound('discover'); update(); }, 2400); }
       return;
     }
-    // It comes, finds nothing to eat, and goes. The empty thought bubble says why before the words do.
-    all('.rd-org.visit').forEach(e => e.classList.remove('visit')); void el.offsetWidth; el.classList.add('visit'); hold(1300);
-    const name = nameOf(id), food = nameOf(eats[id]);
-    ctx.nudge('p09:call', [`먹을 것이 없어서 ${has(name, '이', '가')} 돌아갔어.`, `${has(name, '은', '는')} 무엇을 먹지? 먹이가 먼저 있어야 해.`, `${has(food, '이', '가')} 있어야 ${has(name, '이', '가')} 살 수 있어.`]);
-    later(() => el.classList.remove('visit'), 2900, true);
+    // It comes, finds nothing to eat, and waits. Nobody else is called until the child has looked into its thought.
+    S.look = id; el.classList.remove('leave'); hold(700); paint();
+    ctx.nudge('p09:call', [`${has(nameOf(id), '이', '가')} 왔는데 먹을 것이 없어. 생각 풍선을 눌러 봐.`, `${has(nameOf(id), '은', '는')} 무엇을 먹지? 생각 풍선을 눌러 봐.`]);
+    ctx.changed();
+  }
+  // The thought shows the food in its colours, and then the animal goes back.
+  function think(id) {
+    if (S.look !== id) return;
+    const el = $(`[data-org="${id}"]`), food = nameOf(eats[id]);
+    S.look = ''; el.classList.add('leave'); ctx.sound('discover'); update(); ctx.toast(`${has(nameOf(id), '은', '는')} ${has(food, '을', '를')} 먹어. 먹이가 먼저 와 있어야 해.`);
+    later(() => { el.classList.remove('leave'); paint(); }, 2400, true);
   }
   function answer(id) {
     if (id === 'source') { d.reason = 'source'; ctx.sound('discover'); ctx.finish(); return; }
-    ctx.nudge('p09:why', [id === 'animals' ? '먹이와 살 곳이 없을 때 온 동물은 다시 떠났어.' : '가만히 둔 물가는 더 더러워졌어.', '우리가 맨 처음에 한 일을 떠올려 봐.', '더러운 물과 맨땅을 어떻게 바꿨지?']);
+    ctx.nudge('p09:why', [id === 'animals' ? '먹이와 살 곳이 없을 때 온 동물은 다시 떠났어. 맨 처음 고친 곳을 눌러 봐.' : '가만히 둔 물가는 더 더러워졌어. 맨 처음 고친 곳을 눌러 봐.', '우리가 맨 처음에 한 일을 떠올려 봐.', '더러운 물과 맨땅을 어떻게 바꿨지?']);
+    S.look = 'why'; update();
   }
   function act(value) {
     if (view() === 'done' || performance.now() < busy) return;
     const [what, arg = ''] = value.split(':');
     if (what === 'go') { if (arg && d.selected.includes(arg)) return; S.place = arg; S.tool = ''; ctx.sound('pick'); update(); }
     else if (what === 'tool') { S.tool = S.tool === arg ? '' : arg; ctx.sound('pick'); update(); }
+    else if (what === 'spot' && S.look) { const why = S.look === 'why'; S.look = ''; ctx.sound('discover'); pop($('.rd-pipe img')); update(); ctx.toast(why ? '여기에 거름망을 놓았지? 그 뒤에 물과 언덕이 어떻게 달라졌어?' : '여기서 더러운 물이 계속 나와. 무엇을 놓으면 걸러질까?'); }
+    else if (what === 'think') think(arg);
     else if (what === 'spot') { if (S.tool) useTool(S.tool); else { pop($('.rd-tools')); ctx.toast('아래에서 도구를 먼저 골라 봐.'); } }
     else if (what === 'litter') pick(Number(arg));
     else if (what === 'hole') plant(Number(arg));

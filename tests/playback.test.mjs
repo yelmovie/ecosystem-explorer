@@ -4,6 +4,7 @@ import { initialState, finalCheck, garden, linkFood } from '../src/engine.js';
 import { reads } from '../src/progress.js';
 import { playbackStep, playbackDelay } from '../src/playback.js';
 import { orbMove, orbReset } from '../src/orb.js';
+import { session } from '../src/glass-garden.js';
 
 test('playback never classifies, connects a food web, or solves a causal question',()=>{
   const state=initialState(),before=structuredClone(state);
@@ -56,7 +57,8 @@ test('glass playback places the living things and shakes, but every question is 
   d.elements.push(...garden.chain);linkFood(d);assert.equal(step().value,'shake');
   d.trials=['흔들기: 개구리, 뱀 떠남'];assert.equal(step().kind,'pause');
   d.elements.push('caterpillar');assert.equal(step().value,'put:sparrow');
-  d.elements.push('sparrow','fungi');linkFood(d);assert.equal(step().value,'shake');
+  d.elements.push('sparrow','fungi');linkFood(d);assert.equal(step().kind,'pause');
+  Object.assign(session,{draft:d,answered:true,look:''});assert.equal(step().value,'shake');
   d.shock=true;assert.equal(step().kind,'pause');assert.deepEqual(d.strategies,[]);
   d.strategies=[...garden.care];assert.equal(finalCheck(d).success,true);assert.equal(step().kind,'pause');
 });

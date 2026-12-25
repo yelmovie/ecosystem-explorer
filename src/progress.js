@@ -8,6 +8,24 @@ export const rolesTried = d => new Set((d.log || []).map(x => String(x).split(':
 // shortcut: readings checked on screen (p06 「which model kept a path」) are not saved; after a reload the current
 // removal is read again. Keys look like 'p06:frog'. Upgrade to a saved field only if the save format may change.
 export const reads = new Set();
+// 2026-12-26: in p02 p03 p05 p07 a wrong try shuts the choices until the clue has been looked at again; time never opens them.
+// What has to be looked at is kept here as 'p05:again:frog': not saved, and gone with another record or a new try.
+export const again = id => [...reads].filter(k => k.startsWith(`${id}:again:`)).map(k => k.slice(id.length + 7));
+export const lookAgain = (id, ...what) => what.forEach(w => reads.add(`${id}:again:${w}`));
+export const looked = (id, what) => reads.delete(`${id}:again:${what}`);
+export const forget = id => { for (const k of [...reads]) if (k.startsWith(id + ':')) reads.delete(k); };
+// The choices that stay shut now, as a selector ('' = none). A returned p03 card opens by being picked up, so nothing is shut there.
+export function shutChoices(id) {
+  const back = again(id);
+  if (!back.length) return '';
+  switch (id) {
+    case 'p02': return back.map(x => x === 'seawater' ? '[data-action="transfer"],[data-item="seawater"]' : `[data-action="specimen-pick"][data-value="${x}"]`).join();
+    case 'p03': return back.includes('mold') ? '[data-action="role-transfer"]' : '';
+    case 'p05': return '.web-node';
+    case 'p07': return '[data-action="cause-pick"]';
+    default: return '';
+  }
+}
 // P06: after each removal the nutrient orb is carried through both webs, unless the reason is already chosen (a finished or
 // reopened save).
 export const p06Unread = d => ['grasshopper', 'frog'].includes(d.removed) && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
@@ -69,8 +87,9 @@ export function activityProgress(id, d) {
   }
 }
 
-export function nextUnplaced(items, placements) {
-  return items.find(item => !placements[item.id])?.id || '';
+// id: the activity; a card that came back is not picked up for the student before it has been looked at again.
+export function nextUnplaced(items, placements, id = '') {
+  return items.find(item => !placements[item.id] && !reads.has(`${id}:again:${item.id}`))?.id || '';
 }
 
 export function nextConnection(edges, from, to, active = organisms.map(o => o.id)) {

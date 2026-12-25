@@ -2,9 +2,9 @@ import { learningNotes } from './teaching-content.js';
 export { learningNotes, curriculum } from './teaching-content.js';
 import { gardenStep, placeReady, allBack } from './engine.js';
 import { nextMove } from './restore-day.js';
-import { gardenMove, gardenHints } from './glass-garden.js';
+import { asking, gardenMove, gardenHints } from './glass-garden.js';
 import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
-import { rolesTried, p06Step, p06Next, p06Effects, riverFound, riverRead, riverReading } from './progress.js';
+import { again, nextUnplaced, rolesTried, p06Step, p06Next, p06Effects, riverFound, riverRead, riverReading } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
 // highlight and the scene buttons all read these numbers (see films/ and tests/concept-timing).
@@ -65,6 +65,7 @@ export function activityHint(id, d, context = {}, level = 0) {
   if (id === 'p09' && level > 0 && !context.completed && placeReady(d)) return allBack(d)
     ? '맨 처음에 한 일을 떠올려 봐. 무엇을 막고, 무엇을 심었지?'
     : '동물은 먹이가 있어야 살 수 있어. 먹이가 되는 것부터 불러 봐.';
+  if (id === 'p10' && level && d.phase === 'design' && asking(d)) return level === 1 ? '개구리와 참새에게 오는 화살표를 찾아봐.' : gardenHints.friends[1];
   if (id === 'p10') return level && d.phase === 'design' && gardenHints[gardenStep(d).replace('shake', 'first')]?.[level - 1] || guidance.text;
   if (context.completed || !hint) return guidance.text || hint || '';
   if (level === 0) {
@@ -77,7 +78,7 @@ export function activityHint(id, d, context = {}, level = 0) {
   }
   if (level === 2) {
     if (id === 'p01' && (!d.current || d.found.includes(d.current))) return '아직 살펴보지 않은 돋보기 표시를 눌러. 무엇이 보이는지 자세히 봐.';
-    if (id === 'p02' && guidance.selector?.includes('transfer')) return seawaterFeedback.hint;
+    if (id === 'p02' && (guidance.selector?.includes('transfer') || again('p02').includes('seawater'))) return seawaterFeedback.hint;
   }
   return hint;
 }
@@ -94,6 +95,7 @@ export function activityGuidance(id, d, context = {}) {
   if (context.completed && id !== 'p10' && !replayingExperiment) return action(activities.findIndex(a => a.id === id) % 2 === 1
     ? '지도로 돌아가 변화를 살펴봐.'
     : '다음 장소를 탐험해.','[data-action="completion-next"]');
+  const back = again(id); // 2026-12-26: what has to be looked at again before the choices open
   switch (id) {
     case 'p01': return d.current && !d.found.includes(d.current)
       ? options('눈으로 본 특징과 맞는 설명을 골라.','[data-action="observe-answer"]')
@@ -101,13 +103,16 @@ export function activityGuidance(id, d, context = {}) {
     case 'p02': {
       // 12-22: the full how-to (wind the wheel, or drag the cards) sits beside the button; the guide line only names the action.
       if (!Object.keys(d.groups).length) return action('시간 태엽을 돌려 봐.','[data-action="p02-wheel"]');
-      const selected = context.selectedSpecimen || specimens.find(item => !d.groups[item.id])?.id;
+      const selected = context.selectedSpecimen || nextUnplaced(specimens, d.groups, id);
+      if (!selected && back.length) return action(back.includes('seawater') ? '시간 태엽을 돌려 바닷물을 다시 살펴봐.' : '시간 태엽을 돌려 돌아온 카드를 다시 살펴봐.','[data-action="p02-wheel"]');
       if (selected) return options(`${specimens.find(item => item.id===selected).name} 카드를 어느 상자에 놓을까?`,'[data-action="specimen-place"]');
       if (!specimens.every(item => d.groups[item.id]===item.type)) return options('다시 살펴볼 카드를 골라 봐.','[data-action="specimen-pick"]');
       return options('바닷물 자체를 두 상자 중 어디에 놓을까?','[data-action="transfer"]');
     }
     case 'p03': {
-      const selected = context.selectedRole || roleCards.find(card => !d.roles[card.id])?.id;
+      const selected = context.selectedRole || nextUnplaced(roleCards, d.roles, id);
+      if (back.includes('mold')) return action('곰팡이가 핀 빵을 눌러 다시 봐.','[data-action="mold-look"]');
+      if (!selected && back.length) return options('돌아온 카드를 눌러 적힌 글을 다시 읽어 봐.',back.map(card => `[data-action="role-pick"][data-value="${card}"]`).join());
       if (!selected && roleCards.every(card => d.roles[card.id]===card.role)) return options('처음 보는 곳의 곰팡이는 어떤 역할일까? 골라 봐.','[data-action="role-transfer"]');
       return selected
         ? options(`${roleCards.find(card => card.id===selected).name}에게 맞는 역할 도장을 골라.`,'[data-action="role-place"]')
@@ -118,7 +123,7 @@ export function activityGuidance(id, d, context = {}) {
       if (!d.ran) return options(`${roles.find(role => role.id===d.removed).name}가 사라질 때를 예상해 봐.`,'[data-action="prediction"]');
       if (d.step<2) return action('숲이 어떻게 달라지는지 지켜봐.','');
       return options('숲에서 달라진 것을 눌러 봐.','[data-action="experiment-read"]');
-    case 'p05': return d.selected
+    case 'p05': return back.length ? action('먹이 수첩을 열어 방금 고른 생물을 찾아봐.','[data-action="food-guide"]') : d.selected
       ? options('이 생물을 먹는 쪽을 골라.',`.web-node:not([data-value="${d.selected}"])`)
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
     case 'p06': {
@@ -131,6 +136,7 @@ export function activityGuidance(id, d, context = {}) {
       return options('B의 뱀은 왜 괜찮았을까?','[data-action="compare-answer"]');
     }
     case 'p07': {
+      if (back.length) return action('단서를 눌러 다시 읽어 봐.','[data-action="cause-look"]');
       const next = ['action','change','impact'].find(key => d.picks[key]===undefined);
       if (!Object.keys(d.picks).length) return action('손전등으로 단서를 찾아봐. 카드를 끌어도 돼.','[data-action="p07-torch"]');
       return next
@@ -160,12 +166,12 @@ export function nextCue(id, d, context) {
 // the next two step up by count: a clue to compare, then half of it worked together. None of them names the answer.
 export const retryNotes = {
   p02: (back, inLiving) => [inLiving && inLiving < back.length
-      ? `생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 돌아왔어. 놓았던 상자의 기준과 다시 견줘 봐.`
-      : `${inLiving ? '생물' : '비생물'} 상자에 둔 카드 ${back.length}장이 돌아왔어. 그 상자의 기준과 다시 견줘 봐.`,
+      ? `생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 돌아왔어. 시간 태엽으로 다시 살펴봐.`
+      : `${inLiving ? '생물' : '비생물'} 상자에 둔 카드 ${back.length}장이 돌아왔어. 시간 태엽으로 다시 살펴봐.`,
     '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
-  p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드에 적힌 모습을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 먹는 모습이 적힌 카드부터 자리를 찾아 주자. 그다음에 죽은 것에 붙어 자라는 카드를 찾아봐.'],
+  p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드를 눌러 적힌 글을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 먹는 모습이 적힌 카드부터 자리를 찾아 주자. 그다음에 죽은 것에 붙어 자라는 카드를 찾아봐.'],
   // reversed: the two do eat each other, the other way round; otherwise they are not linked at all.
-  p05: reversed => [reversed ? '반대 방향이야. 둘 가운데 누가 누구를 먹는지 떠올려 봐.' : '이 둘은 먹고 먹히는 사이가 아니야. 먹히는 생물부터 다시 골라 봐.',
+  p05: reversed => [reversed ? '반대 방향이야. 누가 누구를 먹는지 먹이 수첩에서 찾아봐.' : '이 둘은 먹고 먹히는 사이가 아니야. 먹이 수첩을 열어 봐.',
     '먹이 수첩을 열어 방금 고른 두 생물의 기록을 견줘 봐. 누가 누구를 먹는다고 적혀 있어?'],
   p06: pick => [{ always: '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 먹이 길을 봐.', kept: 'A와 B에서 똑같이 개구리가 사라졌어. B의 뱀까지 가는 화살표를 따라가 봐.' }[pick] || 'A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.',
     'B에서는 개구리가 없어도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', 'A에서도 풀부터 뱀까지 선을 따라가 봐. B와 달리 어디에서 막혀?'],
@@ -180,7 +186,7 @@ export const retryNotes = {
     ? ['B에서 메뚜기와 개구리 사이의 화살표를 찾아봐. 몇 개야?', '개구리는 무엇을 먹어? 그 먹이가 줄면 어떻게 될까?', '메뚜기에서 개구리까지 화살표를 손가락으로 짚어 봐. 사이에 다른 생물이 있어?']
     : ['뱀이 메뚜기를 먹어? B에서 메뚜기부터 뱀까지 화살표를 따라가 봐.', '메뚜기와 뱀 사이에 어떤 생물이 있는지 찾아봐.', '메뚜기에서 뱀까지 화살표를 손가락으로 짚어 봐. 중간에 어떤 생물을 지나?'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
-  p07: (wrong, keys) => [`${wrong.length}칸이 달라. 왼쪽 단서 글과 칸을 하나씩 견줘 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
+  p07: (wrong, keys) => [`${wrong.length}칸이 달라. 단서를 눌러 다시 읽어 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
   p08: policy => ['거기는 처음과 같아. 「처음」 사진을 꾹 눌러 견줘 봐.', '「처음」 사진을 꾹 눌렀다가 떼어 봐. 그때 달라지는 곳이 있어?',
     policy === 'neglect' ? '물 색, 땅에 떨어진 것, 물가의 풀을 하나씩 견줘 봐.' : '배수구 아래와 그루터기 주변을 하나씩 견줘 봐.'],
 };

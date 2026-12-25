@@ -3,7 +3,7 @@ import { evidenceCount, reachable } from './engine.js';
 import { experimentView, causeView, compareView, timeView } from './experiences.js';
 import { activityGuidance, activityHint, learningNotes } from './learning.js';
 import { emphasizeConcept } from './concept-focus.js';
-import { nextUnplaced, readyToRecord, activityProgress } from './progress.js';
+import { nextUnplaced, readyToRecord, activityProgress, again } from './progress.js';
 import { specimenArt, riverArt, setArtStage } from './visuals.js';
 import { replaying, canReplay } from './achievement.js';
 import { restoreView } from './restore-day.js';
@@ -19,7 +19,7 @@ export { mountGarden } from './glass-garden.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { playbackStep, playbackDelay } from './playback.js';
 export { mountTorch } from './torch.js';
-export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, p06Unread, p06Effects, p06Step, p06Next, effectAnswers, riverReading, riverRead } from './progress.js';
+export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, again, lookAgain, looked, forget, shutChoices, p06Unread, p06Effects, p06Step, p06Next, effectAnswers, riverReading, riverRead } from './progress.js';
 export { orbMove, orbReset, orbEnded, orbLines } from './orb.js';
 export { playFeedback } from './feedback.js';
 export { mountTimeWheel, wheelItems } from './time-wheel.js';
@@ -133,7 +133,7 @@ subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next
   function renderClassify() {
     const { state } = context;
     const d=state.drafts.p02;
-    if(!context.selectedSpecimen)context.selectedSpecimen=nextUnplaced(specimens,d.groups);
+    if(!context.selectedSpecimen)context.selectedSpecimen=nextUnplaced(specimens,d.groups,'p02');
     const card=s=>btn(`<span>${specimenArt(s.id)}</span><b>${s.name}</b>`,'specimen-pick',s.id,`drag-card ${context.selectedSpecimen===s.id?'selected':''}`,`data-drag="classify" data-item="${s.id}" aria-pressed="${context.selectedSpecimen===s.id}" aria-label="${s.name} 카드 선택"`);
     const runLeft=specimens.some(s=>!d.groups[s.id])||!d.transfer;
     return `${runLeft?`<div class="run-call sort-run-call"><p>시간이 흐르면 자랄까? 카드를 바로 끌어 넣어도 돼.</p>\
@@ -148,7 +148,7 @@ decoding="async" draggable="false"></span>\
   function renderRoles() {
     const { state } = context;
     const d=state.drafts.p03;
-    if(!context.selectedRole)context.selectedRole=nextUnplaced(roleCards,d.roles);
+    if(!context.selectedRole)context.selectedRole=nextUnplaced(roleCards,d.roles,'p03');
     // 2026-12-11: boxes say how each gets food; the role names show once every card is in place (observe first, name last).
     // 2026-12-16: six cards (roleCards), two for each way. The tray shows big pictures; the picked card's note is read below it.
     const solved=roleCards.every(c=>d.roles[c.id]===c.role),ways={producer:'스스로 양분을 만들어',consumer:'다른 생물을 먹어',decomposer:'죽은 생물을 분해해'};
@@ -156,12 +156,12 @@ decoding="async" draggable="false"></span>\
 </div>${solved&&d.roles[c.id]?`<i class="stamp-mark" aria-hidden="true">${roles.find(v=>v.id===d.roles[c.id]).name}</i>`:''}`,'role-pick',c.id,
     `role-token ${context.selectedRole===c.id?'selected':''} ${d.roles[c.id]?'stamped':''}`,`data-drag="role" data-item="${c.id}" ${d.roles[c.id]?'':`data-drop="stamp" data-group="${c.id}"`} aria-pressed="${context.selectedRole===c.id}"`);
     const picked=roleCards.find(c=>c.id===context.selectedRole&&!d.roles[c.id]);
+    const bread='<img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" decoding="async" draggable="false">';
     return `<div class="role-tray">${roleCards.filter(c=>!d.roles[c.id]).map(card).join('')||''}</div>\
 ${picked?`<p class="role-note" role="status"><b>${picked.name}</b><span>${picked.clue}</span></p>`:''}\
 <div class="role-zones">${roles.map(r=>`<section class="role-zone" data-drop="role" data-group="${r.id}">${btn(solved?`<b>${r.name}</b><small>${ways[r.id]}.</small>`:`<b>${ways[r.id]}</b>`,'role-place',r.id,'zone-label role-stamp',
     `data-drag="stamp" data-item="${r.id}" aria-label="선택한 카드를 「${ways[r.id]}」 칸에 놓기"`)}<div class="placed-roles">${roleCards.filter(c=>d.roles[c.id]===r.id).map(card).join('')}</div></section>`).join('')}</div>\
-${solved?`<div class="transfer role-transfer"><span class="transfer-drag" data-drag="role" data-item="mold" title="위 역할 칸으로 끌어 넣어도 돼"><img class="transfer-art" src="./assets/learning-v3/moldy-bread.webp" alt="곰팡이가 핀 오래된 빵" width="640" height="640" \
-decoding="async" draggable="false"></span>\
+${solved?`<div class="transfer role-transfer">${again('p03').includes('mold')?btn(bread,'mold-look','','transfer-drag','aria-label="곰팡이가 핀 빵 다시 보기"'):`<span class="transfer-drag" data-drag="role" data-item="mold" title="위 역할 칸으로 끌어 넣어도 돼">${bread}</span>`}\
 <div><p><b>처음 보는 곳</b> ${roleTransfer.text} 곰팡이는 어떤 역할일까?</p>${d.transfer?`<p class="transfer-feedback" role="status">${roleTransfer.success}</p>`:''}</div>\
 ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}</div>`:''}${completedFooter('p03',solved&&!!d.transfer,'역할 확인하기')}`;
   }

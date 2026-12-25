@@ -16,7 +16,7 @@ export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
   document.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||document.querySelector('dialog[open]'))return;
     const source=e.target.closest('[data-drag],button.web-node,.time-scene:not([data-reading])');
-    if(!source||!app.contains(source))return;
+    if(!source||!app.contains(source)||source.getAttribute('aria-disabled')==='true')return; // shut until the clue is looked at again
     drag={source,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,kind:source.dataset.drag|| (source.classList.contains('time-scene')?'scrub':'edge')};
     source.setPointerCapture(e.pointerId);
     if(drag.kind==='scrub'){e.preventDefault();onScrub(e.clientX,source);}

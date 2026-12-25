@@ -191,6 +191,10 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .next-t
 html body #app .stage-page .work-area.is-thinking [aria-disabled="true"]{opacity:.55;cursor:wait}
 html body #app .stage-page .work-area.is-thinking :is([data-drag],button.web-node){pointer-events:none}
 html body #app .stage-page .work-area.is-thinking [data-drag]{opacity:.7}
+/* 2026-12-26: shut until the clue has been looked at again (not by time). A press on them pulses what has to be looked at. */
+html body #app .stage-page .work-area:not(.is-thinking) [aria-disabled="true"]:not(#_):not(#__):not(#___){opacity:1;filter:grayscale(.85) brightness(.86);cursor:default}
+html body #app .stage-page .work-area .next-target.rest-nudge:not(#_):not(#__):not(#___){animation:rest-nudge .32s ease-out}
+html.reduced-motion body #app .stage-page .work-area .next-target.rest-nudge:not(#_):not(#__):not(#___){animation:none}
 /* A list of choices gets its frame just outside the list, so the outline is not hidden behind the buttons. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .choices.next-target.next-group:not(:focus-visible){
   outline-offset:5px;border-radius:14px;

@@ -2,7 +2,7 @@ import { roles, predictions, decomposerExplanation, organisms, causes, chainEdge
 import { reachable } from './engine.js';
 import { specimenArt, riverArt, riverScenes, clueArt, causeArt } from './visuals.js';
 import { torchSvg } from './torch.js';
-import { readyToRecord, rolesTried, p06Step, p06Next, riverChanges, riverFound, riverRead, riverReading } from './progress.js';
+import { again, readyToRecord, rolesTried, p06Step, p06Next, riverChanges, riverFound, riverRead, riverReading } from './progress.js';
 import { orbEdges, orbState, orbEnded } from './orb.js';
 
 // P04 (2026-12-24): no bars. The forest itself changes when a role is gone (grass gone or spreading, animals hungry, leaves
@@ -154,7 +154,7 @@ export function causeView(d,ui) {
   // in view, later ones stay closed. Once all three are filled (a wrong chain), every card comes back to swap any slot.
   const next=keys.find(k=>d.picks[k]===undefined);
   const tokens=keys.flatMap((key,i)=>c[key].map((t,j)=>({key,j,t,sort:(i*2+j*3)%7}))).filter(t=>!next||t.key===next).sort((a,b)=>a.sort-b.sort);
-  return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}<div><h3>${c.title}</h3><p>${c.clue}</p>\
+  return `<div class="cause-investigation"><div class="cause-banner ${c.id}">${clueArt(c.id)}${again('p07').length?btn(`<b>${icon('search')} 단서 다시 보기</b>`,'cause-look','','cause-look',`aria-label="단서 다시 보기: ${c.clue}"`):''}<div><h3>${c.title}</h3><p>${c.clue}</p>\
 <button type="button" class="torch-start" data-action="p07-torch">${torchSvg}<b>손전등으로 찾기</b></button></div></div><div class="cause-board">\
 <div class="cause-token-tray${next?' one-slot':''}">${tokens.map(({key,j,t})=>btn(`${causeArt(t)}<span>${t}</span>`,'cause-pick',`${key}:${j}`,`cause-token ${d.picks[key]===j?'selected':''}`,
   `data-drag="cause" data-item="${key}:${j}" aria-pressed="${d.picks[key]===j}"`)).join('')}</div><div class="cause-drop-chain">${[['action','사람의 행동'],['change','환경 변화'],['impact','생물의 영향']].map(([key,label],

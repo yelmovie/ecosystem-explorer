@@ -73,3 +73,19 @@ html body #app .cause-banner .torch-start:active:not(#_){translate:0 4px;box-sha
 @keyframes torch-sway{50%{rotate:166deg}}
 .reduced-motion .torch-start svg{animation:none}
 @media(prefers-reduced-motion:reduce){.torch-start svg{animation:none}}
+/* 2026-12-26: after a wrong photo the place of the missing animal glows and the clues wait until it has been pressed. */
+.torch-end{padding:0;border:0;background:none;cursor:pointer}.torch-end:disabled:not(.pulse){opacity:0}.torch-end b{display:none}
+.look .torch-end{opacity:1;pointer-events:auto;z-index:9;filter:none}.look .torch-end img{border:5px solid #ffd75e;box-shadow:0 0 0 4px #17324a,0 0 34px 12px #ffe48f99}
+.look .torch-end img{animation:torch-look 1.3s ease-in-out infinite}@keyframes torch-look{50%{scale:1.08}}
+.look .torch-end b{display:block;position:absolute;left:50%;top:calc(100% + 10px);translate:-50% 0;padding:2px 14px;border-radius:999px;background:#ffd75e;border:3px solid #17324a;color:#17382d;font-size:clamp(18px,1.7vw,22px);font-weight:900;white-space:nowrap}
+@media(max-height:500px){.look .torch-end b{top:auto;bottom:calc(100% + 10px)}}
+.look .torch-clue{opacity:.45}.torch-end.nudge{animation:torch-nudge .4s}@keyframes torch-nudge{25%,75%{rotate:-7deg}50%{rotate:7deg}}
+.torch-end:focus-visible{outline:5px solid #fff;outline-offset:8px;border-radius:24px}
+.mini-still .torch-end :is(img),.mini-still .torch-end.nudge{animation:none}
+/* The clue on the card board, pressed again after a wrong chain. */
+html body #app .cause-banner .cause-look:not(#_){position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;padding:0;border:0;border-radius:inherit;background:#ffe48f1f;box-shadow:inset 0 0 0 6px #ffd75e;cursor:pointer}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-banner .cause-look.next-target:not(#_):not(:focus-visible){outline:none}
+html body #app .cause-banner .cause-look b{position:absolute;right:14px;top:14px;display:flex;align-items:center;gap:6px;padding:4px 16px;border-radius:999px;background:#ffd75e;border:3px solid #17324a;color:#17324a;font-size:20px;font-weight:900;animation:torch-look 1.3s ease-in-out infinite}
+.cause-look~div{pointer-events:none}.cause-look~div .torch-start{pointer-events:auto}
+.reduced-motion .cause-look b{animation:none}@media(prefers-reduced-motion:reduce){.cause-look b{animation:none}}
+html body #app .workspace-label .next-target[data-action="food-guide"]:not(#_){background:#ffd75e!important;border:3px solid #17324a;color:#17324a;opacity:1}

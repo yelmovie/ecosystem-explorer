@@ -57,6 +57,12 @@ async function main() {
     // 운영은 화면 코드를 필요할 때 받아 오므로, 새로고침 뒤 작업 화면이 다시 그려질 때까지 기다린 다음 센다.
     const reloadReady = async () => { await page.reload(); await page.locator('.work-area, .ending-scene, .cert-paper').first().waitFor(); await page.waitForTimeout(300); };
     const saved = () => savedOn(page);
+    // Since 2026-12-26 a wrong try in p02 p03 p05 p07 p09 p10 shuts the choices until the clue has been looked at again, however long one waits.
+    const shut = async (action, value) => { await page.waitForTimeout(2200); assert.equal(await pick(action, value).getAttribute('aria-disabled'), 'true', action + ' ' + value + ' stays shut'); };
+    // The time wheel: wind the same time once more for what came back, without sending it.
+    const windAgain = async () => { await click('p02-wheel'); await page.locator('.tw-dial').waitFor(); await page.waitForTimeout(500);
+      for (let i = 0; i < 9 && !await page.locator('.tw-play.awake').count(); i++) { await page.locator('.tw-dial').press('ArrowRight'); await page.waitForTimeout(380); }
+      await page.locator('.mini-close').click(); await page.locator('.mini-close').waitFor({ state: 'detached' }); };
     const auditFeedback = async name => {
       if (!studentPathOnly) return;
       await page.waitForFunction(() => !document.querySelector('#notice')?.classList.contains('show'));
@@ -169,6 +175,7 @@ async function main() {
     assert.equal((await saved()).drafts.p02.groups.tree, 'living', 'right cards stay where they are');
     assert.equal(await pick('transfer', 'living').count(), 0, 'the seawater question waits for a right classification');
     assert.ok(!(await saved()).completed.includes('p02'), 'wrong classification cannot auto-complete');
+    await shut('specimen-pick', 'water'); await windAgain();
     await select('specimen-pick', 'water'); await click('specimen-place', 'nonliving');
     await click('transfer', 'living');
     assert.ok(!(await saved()).completed.includes('p02'),'seawater itself is still incorrectly classified');
@@ -177,7 +184,7 @@ async function main() {
     const waterHint=await page.locator('.companion-hint').innerText();
     assert.match(waterHint,/물 카드.*바닷물 자체/);assert.doesNotMatch(waterHint,/그림/);
     await click('hint-close');await auditFeedback('p02-retry');
-    await rested();await pick('transfer','nonliving').focus();await page.keyboard.press('Enter');
+    await shut('transfer','nonliving');await windAgain();await pick('transfer','nonliving').focus();await page.keyboard.press('Enter');
     assert.match(await page.locator('.transfer-feedback').innerText(),/비생물 요소[\s\S]*생물 요소/);
     await auditFeedback('p02-correct');
     await next('p02', 'p03');
@@ -191,10 +198,12 @@ async function main() {
     }
     assert.equal((await saved()).drafts.p03.roles.consumer, undefined, 'the wrong role card returns to the tray');
     assert.ok(!(await saved()).completed.includes('p03'), 'incorrect role keeps activity open for correction');
+    assert.equal(await pick('role-pick', 'consumer').getAttribute('aria-pressed'), 'false', 'the card that came back waits to be picked up and read');
+    await click('role-place', 'consumer'); assert.equal((await saved()).drafts.p03.roles.consumer, undefined, 'an unread card cannot be placed');
     await select('role-pick', 'consumer'); await click('role-place', 'consumer');
     // Since 2026-12-02 a new place (mouldy bread) is sorted before the activity is recorded.
     assert.ok(!(await saved()).completed.includes('p03'), 'the new place is still to be sorted');
-    await click('role-transfer', 'consumer'); await click('role-transfer', 'decomposer');
+    await click('role-transfer', 'consumer'); await shut('role-transfer', 'decomposer'); await click('mold-look'); await click('role-transfer', 'decomposer');
     await next('p03', 'p04');
 
     await click('prediction', 'food');
@@ -228,6 +237,9 @@ async function main() {
 
     await connect('plants>snake');
     assert.equal((await saved()).drafts.p05.edges.length, 0, 'unobserved food edge rejected');
+    await shut('edge', 'plants'); await pick('edge', 'plants').click({ force: true }); assert.equal(await page.locator('.web-node[aria-pressed="true"]').count(), 0, 'nothing is picked while the web is shut');
+    await click('food-guide'); assert.equal(await page.locator('#modal .food-look').count(), 2, 'the records of the two that were joined can be pressed');
+    await page.screenshot({ path: path.join(output, 'p05-notebook.png') }); await click('food-look', 'snake'); await page.locator('#modal[open]').waitFor({ state: 'detached' }).catch(() => {});
     await drag(pick('edge', 'plants'), pick('edge', 'grasshopper'));
     assert.equal(await pick('edge', 'plants').getAttribute('aria-pressed'), 'true', 'source stays selected while it has another connection');
     for (const edge of ['plants>caterpillar', 'grasshopper>frog', 'caterpillar>frog', 'grasshopper>sparrow', 'caterpillar>sparrow', 'frog>snake', 'sparrow>snake']) await connect(edge);
@@ -256,6 +268,7 @@ async function main() {
     assert.deepEqual((await saved()).drafts.p07.picks, {}, 'wrong-category drop does not corrupt slots');
     await click('cause-pick', 'action:1'); await click('cause-pick', 'change:0'); await click('cause-pick', 'impact:0');
     assert.equal((await saved()).drafts.p07.solved.length, 0, 'wrong causal chain stays editable');
+    await shut('cause-pick', 'action:0'); await click('cause-look');
     await click('cause-pick', 'action:0');
     assert.equal((await saved()).drafts.p07.row, 1, 'correct chain immediately opens the second scene');
     for (const slot of ['action', 'change', 'impact']) await click('cause-pick', slot + ':0');
@@ -291,9 +304,11 @@ async function main() {
     await reloadReady();
     await river('call:snake', 3000);
     assert.deepEqual((await saved()).drafts.p09.back, [], 'an animal without its food does not stay');
+    await shut('restore', 'call:plants'); await river('think:snake', 2600);
     for (const id of ['plants', 'grasshopper', 'frog', 'mushroom', 'snake']) await river('call:' + id, 900);
     await page.waitForTimeout(2600); await click('restore', 'why:animals');
     assert.ok(!(await saved()).completed.includes('p09'), 'a wrong reason is not recorded');
+    await shut('restore', 'why:source'); await river('spot:pipe');
     await click('restore', 'why:source');
     await next('p09', 'p10');
 
@@ -303,6 +318,7 @@ async function main() {
     await click('garden', await page.locator('.gg-cards .gg-card:not([hidden])').evaluateAll(els => els.map(e => e.dataset.value).find(v => !/light|water|soil/.test(v)))); // which rubbish is mixed in changes with every new game
     await page.waitForTimeout(1500);
     assert.deepEqual((await garden()).elements, [], 'the glass spits rubbish out');
+    await shut('garden', 'put:light'); await click('garden', 'look');
     await drag(pick('garden', 'put:light'), page.locator('.gg-stand'));
     for (const id of ['water', 'soil', 'plants', 'grasshopper', 'frog', 'snake']) await click('garden', 'put:' + id);
     assert.equal((await garden()).edges.length, 3, 'the animals find their own food');
@@ -311,10 +327,13 @@ async function main() {
     await page.locator('.gg-guess button').first().click(); await page.waitForTimeout(450);
     for (const id of ['caterpillar', 'sparrow', 'fungi']) await click('garden', 'put:' + id);
     assert.equal((await garden()).edges.length, 8);
+    await view('ask'); assert.equal(await page.locator('.gg-shake').isVisible(), false, 'the second shake waits for the question');
+    await click('garden', 'pet:snake'); await shut('garden', 'pet:caterpillar'); await click('garden', 'pet:sparrow'); await click('garden', 'pet:caterpillar');
     await click('garden', 'shake'); await view('care');
     assert.equal((await garden()).shock, true, 'the web holds without the grasshopper');
     await click('garden', 'care:dump'); await page.waitForTimeout(2000);
     assert.deepEqual((await garden()).strategies, [], 'harm holds nothing up');
+    await shut('garden', 'care:source'); await click('garden', 'pet:frog');
     for (const id of ['source', 'habitat']) await click('garden', 'care:' + id);
     await view('done');
     await page.screenshot({ path: path.join(output, 'p10-glass-done.png') });

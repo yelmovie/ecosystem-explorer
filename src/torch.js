@@ -47,13 +47,13 @@ export function mountTorch({ row, reduced = false, say, sound = () => {}, onDone
   const game = openMini({ title: '손전등 수사', cls: 'torch', prefix: 'torch-p07', lines: torchLines, reduced, say, sound,
     onClose: () => { resized.disconnect(); if (solved) onDone(); } });
   const { stage, layer, still, later } = game, taken = new Set();
-  let step = 0, busy = false, solved = false, box, light = { x: 0, y: 0 }, litAtPress = '';
+  let step = 0, busy = false, solved = false, look = false, box, light = { x: 0, y: 0 }, litAtPress = '';
   const frame = (k, label, text) => `<li data-frame="${k}" class="${text ? 'full' : ''}"><span class="torch-photo">${text ? causeArt(text) : '?'}</span><b>${text || label}</b></li>`;
   stage.innerHTML = `<div class="torch-back"></div><img class="torch-scene" src="./assets/learning-v2/river-neglect.webp" alt="" draggable="false">
 <svg class="torch-trail" aria-hidden="true"><path pathLength="1"/></svg><div class="torch-night"></div>
 <div class="torch-beam" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 137 % 360}deg;--r:${18 + i * 29 % 70}%;--d:${-i * .7}s"></i>`).join('')}${torchSvg}</div>
 ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" aria-label="${v.name} 사진 찍기"><i class="torch-glint" style="--d:${-v.x / 12}s"></i><span>${cameraSvg}${v.name}</span></button>`).join('')}
-<span class="torch-end">${causeArt(c.impact[0])}</span><ol class="torch-film" aria-label="사건 필름">${frame('action', '사람이 한 일')}${frame('change', '달라진 환경')}${frame('impact', '생물', c.impact[0])}</ol><i class="torch-flash"></i>`;
+<button type="button" class="torch-end" aria-label="${key === 'fish' ? '물고기가' : '새가'} 살던 곳 다시 보기" disabled>${causeArt(c.impact[0])}<b>여기를 눌러 봐</b></button><ol class="torch-film" aria-label="사건 필름">${frame('action', '사람이 한 일')}${frame('change', '달라진 환경')}${frame('impact', '생물', c.impact[0])}</ol><i class="torch-flash"></i>`;
   const $ = s => stage.querySelector(s), film = k => $(`[data-frame="${k}"]`), spot = id => $(`[data-clue="${id}"]`);
   const at = (x, y) => [box.left + box.width * x / 100, box.top + box.height * y / 100];
 
@@ -95,12 +95,15 @@ ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" a
   }
   function shoot(id) {
     if (busy || solved || taken.has(id)) return;
+    if (look) { const el = $('.torch-end'); el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); return; }
     const v = clues.find(x => x.id === id), why = judgeClue(row, step, id);
     busy = true; sound('pick');
     if (!still) $('.torch-flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 320 });
     if (why !== 'ok') {
       sound('error'); game.tell(why === 'order' ? 'order' : `${key}Wrong`, { after: 350, tag: `${v.name}${why === 'order' ? '!' : '?'}` });
       photo(v).then(() => { busy = false; });
+      // 2026-12-26: no other photo before the place of the missing animal has been looked at again.
+      look = true; $('.torch-end').disabled = false; stage.classList.add('look');
       return;
     }
     const k = steps[step], slot = film(k);
@@ -111,6 +114,12 @@ ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" a
       const r = film(k).getBoundingClientRect(); game.burst(r.left + r.width / 2, r.top + r.height / 2);
       if (step < steps.length) { game.tell(`${key}Why`, { after: 350 }); film('action').classList.add('next'); } else dawn();
     });
+  }
+  // The place of the missing animal says once more what is being looked for (the line of this step, already recorded).
+  function lookAgain(keyboard) {
+    look = false; stage.classList.remove('look'); sound('discover'); game.tell(step ? `${key}Why` : key, { after: 350 });
+    if (keyboard) stage.querySelector('.torch-clue:not(.taken)').focus();
+    $('.torch-end').disabled = true;
   }
   // Day breaks and the film plays forward: what people did → the changed place → the living thing.
   function dawn() {
@@ -133,6 +142,7 @@ ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" a
   stage.addEventListener('pointermove', e => { if (!solved && (e.pointerType === 'mouse' || e.buttons)) shine(...point(e)); });
   stage.addEventListener('focusin', e => { const v = clues.find(x => x.id === e.target.dataset.clue); if (v && !solved && e.target.matches(':focus-visible')) shine(...at(v.x, v.y)); });
   stage.addEventListener('click', e => { // a clue still in the dark is only lit by its first tap
+    if (look && e.target.closest('.torch-end')) { lookAgain(!e.detail); return; }
     const id = e.target.closest('.torch-clue')?.dataset.clue;
     if (id && !game.early(e) && (!e.detail || id === litAtPress)) shoot(id);
   });

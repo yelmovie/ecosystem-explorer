@@ -220,6 +220,10 @@ html body #modal .map-activities{display:grid;gap:8px}
 html body #modal .map-activities .button{justify-content:flex-start;text-align:left}
 html body #modal .food-guide-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
 html body #modal .food-guide-list article{display:flex;align-items:center;gap:10px;padding-block:8px;border-bottom:1px solid var(--ds-line)}
+/* 2026-12-26: after a wrong link the records of the two organisms can be pressed. */
+html body #modal .food-guide-ask{margin:0 0 8px;font-weight:800}
+html body #modal .food-guide-list .food-look:not(#_){display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:72px;padding:8px 10px;border:4px solid #e2a52b;border-radius:16px;background:#fff6d6;color:var(--ds-ink,#17382d);text-align:left;font:inherit;cursor:pointer}
+html body #modal .food-look b{display:block;font-size:20px}html body #modal .food-look span>span{font-size:var(--ds-text-small);line-height:1.45;font-weight:500}
 html body #modal .food-guide-list .inline-art{width:52px;height:52px;flex:none}
 html body #modal .food-guide-list p{font-size:var(--ds-text-small);line-height:1.45}
 html body #modal .practice-reason:empty{display:none}

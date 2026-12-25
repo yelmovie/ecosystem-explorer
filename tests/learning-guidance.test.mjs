@@ -5,6 +5,7 @@ import { activityGuidance, activityHint, learningNotes, curriculum, retryNotes }
 import { causes, practiceActions } from '../src/data.js';
 import { voiceLines } from '../src/voice-lines.js';
 import { reads } from '../src/progress.js';
+import { session } from '../src/glass-garden.js';
 
 test('every activity has a core concept, misconception clarification and discussion question', () => {
   assert.deepEqual(Object.keys(learningNotes), Object.keys(curriculum));
@@ -49,7 +50,8 @@ test('the glass guides one step at a time and its hints never name the missing p
   d.elements.push('caterpillar'); linkFood(d);
   assert.match(cue().text, /먹이 길을 늘려/);
   d.elements = [...garden.world, ...garden.chain, ...garden.friends]; linkFood(d);
-  assert.match(cue().text, /다시 흔들어/);
+  assert.match(cue().text, /찾아 눌러/); for (const text of deeper()) assert.doesNotMatch(text, /애벌레/);
+  Object.assign(session, { draft: d, answered: true, look: '' }); assert.match(cue().text, /다시 흔들어/);
   d.shock = true;
   assert.match(cue().selector, /gg-care/); assert.match(deeper()[1], /살 곳/);
   d.strategies = [...garden.care];
