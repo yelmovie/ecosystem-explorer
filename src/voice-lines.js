@@ -691,32 +691,32 @@ export const voiceLines = [
   {
     "id": "villain-4-1",
     "speaker": "매듭 악당",
-    "text": "물가가 달라진 원인을 찾아냈어? 내가 전후 표찰을 바꿔 놨는데!",
-    "src": "./assets/audio/voices/el-villain-4-1.mp3"
+    "text": "물이 왜 흐려졌는지 찾아냈어? 배수구를 잎으로 가려 놨는데!",
+    "src": "./assets/audio/voices/el-villain-4-1-v2.mp3"
   },
   {
     "id": "villain-4-2",
     "speaker": "매듭 악당",
-    "text": "내 작전의 원인은 비밀이야. 아니, 내 장난이지!",
-    "src": "./assets/audio/voices/el-villain-4-2.mp3"
+    "text": "다음엔 그 손전등을 매듭으로 꽁꽁 묶을 테다!",
+    "src": "./assets/audio/voices/el-villain-4-2-v2.mp3"
   },
   {
     "id": "villain-4-3",
     "speaker": "매듭 악당",
-    "text": "앗, 물가 비교표가 펼쳐졌어!",
-    "src": "./assets/audio/voices/el-villain-4-3.mp3"
+    "text": "앗, 가려 둔 배수구가 드러났어!",
+    "src": "./assets/audio/voices/el-villain-4-3-v2.mp3"
   },
   {
     "id": "villain-4-4",
     "speaker": "매듭 악당",
-    "text": "내가 가린 오염 원인이 다 보이잖아!",
-    "src": "./assets/audio/voices/el-villain-4-4.mp3"
+    "text": "달라지기 전 물가도 다 보이잖아!",
+    "src": "./assets/audio/voices/el-villain-4-4-v2.mp3"
   },
   {
     "id": "villain-4-5",
     "speaker": "매듭 악당",
-    "text": "쳇, 물가 복원 표지는 똑바로 세울게!",
-    "src": "./assets/audio/voices/el-villain-4-5.mp3"
+    "text": "쳇, 잎은 치워 줄게. 물가는 너희가 지켜!",
+    "src": "./assets/audio/voices/el-villain-4-5-v2.mp3"
   },
   {
     "id": "villain-5-1",
