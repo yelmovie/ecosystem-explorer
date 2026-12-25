@@ -193,7 +193,8 @@ export function mountGarden(root, ctx) {
       steps.push([2000, () => { const eat = ['frog', 'sparrow'].filter(id => d.elements.includes(id)); eat.forEach(id => { think(id, 'other'); pop(org(id)); $(`[data-edge="caterpillar>${id}"]`).classList.add('strong'); }); ctx.sound('discover'); ctx.toast(`${has(eat.map(nameOf).join('와 '), '은', '는')} 애벌레를 먹으면 돼!`); }]);
       steps.push([2200, () => { root.classList.add('glow'); ctx.sound('success'); tell('hold'); }]);
     }
-    steps.push([3400, () => {
+    // 「버텼어!」 is 4.2 s long and gives the reason, so the jar tilts only after it has been heard.
+    steps.push([waves.length ? 3400 : 4600, () => {
       gone.forEach(id => org(id).classList.add('land')); gone = []; S.quake = busy = false; root.classList.remove('glow'); living.forEach(id => think(id, '')); all('.strong').forEach(el => el.classList.remove('strong')); update();
       if (view() === 'guess') ctx.say('garden-p10-ask'); // the guide line shows the same words
       if (view() === 'care') { ctx.sound('error'); ctx.say('garden-p10-tilt'); }

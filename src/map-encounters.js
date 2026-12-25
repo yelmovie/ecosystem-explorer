@@ -259,7 +259,7 @@ export function mountMapEncounters({
     }
     if(finaleAt&&now>=finaleAt&&!stop){finaleAt=0;openMapFinale(host,"/assets/map-encounters/map-finale.mp4");}
     current=nearest;
-    if(current&&current!==lastNear&&current.saidUntil<=now&&now-lastHit>REPEAT&&now>=clearUntil){
+    if(current&&current!==lastNear&&current.saidUntil<=now&&now-lastHit>REPEAT&&now>=clearUntil&&doc.body?.dataset?.speaker!=='villain'){ // a taunt never cuts the line before it
       const message=current.say[current.sayIndex++%current.say.length]??'다가왔구나!';
       speak(current,message,now+2200);
     }

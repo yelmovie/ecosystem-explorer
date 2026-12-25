@@ -23,7 +23,7 @@ gap:10px;margin-top:12px}.repair-scene{height:116px;border-radius:16px;backgroun
 b{display:inline-flex;align-items:center;gap:4px;padding:4px 10px 4px 6px;border-radius:999px;background:var(--paper,#fffef7);color:var(--forest,#175c47);\
 font-size:15px}.repair-status{font-weight:700;margin-bottom:0}.repair-landscape{height:145px;position:relative;background:center/cover;border-radius:14px;\
 overflow:hidden}.repair-placed{position:absolute;inset:0}.repair-token{position:absolute;display:grid;place-items:center;width:54px;height:54px;background:#fffef7e6;border:3px solid \
-var(--forest,#175c47);border-radius:12px;color:var(--forest,#175c47);box-shadow:0 5px 0 #24503f}.repair-token .repair-mark{width:30px;height:30px;flex-basis:30px}.repair-body \
+var(--forest,#175c47);border-radius:12px;color:var(--forest,#175c47);box-shadow:0 5px 0 #24503f}.repair-token img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 2px #fffef7) drop-shadow(0 2px 2px #24503f80)}.repair-landscape button.repair-token{width:66px;height:66px;padding:2px;background:none;border-color:#0000;box-shadow:none}.repair-landscape button.repair-token[aria-pressed=true]{background:#fffef7e6;border-color:#175c47}.repair-token .repair-mark{width:30px;height:30px;flex-basis:30px}.repair-body \
 :focus-visible{outline:3px solid #d99416;outline-offset:2px}@media(max-height:500px){.map-repair{top:60px;max-height:calc(100dvh - 76px)}body:has(.map-repair[open]) .map-next-card{visibility:hidden}}`;
  document.head.append(style);}
  panel.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){panel.open=false;panel.querySelector('summary').focus();}});
@@ -38,13 +38,11 @@ var(--forest,#175c47);border-radius:12px;color:var(--forest,#175c47);box-shadow:
  function render(){status.textContent='';work.replaceChildren();if((state.mapRepairs||[]).includes(Number(select.value))){
  work.innerHTML=`<div class="repair-scene" style="background-image:url('${art('river-protect')}')"><b>${mark.check}복구한 구역</b></div>`;status.textContent='이 구역은 직접 복구했어. 다른 구역도 살펴봐.';return;}
 
- let selected=null;const placed=new Set(),names=['빈 병','종이','비닐'];
- const shapes=['<path d="M21 5h12v9l6 9v29H15V23l6-9z" fill="#8bc5d9" stroke="#244b50" stroke-width="3"/>','<path d="M12 10h30v42H12zM18 20h18M18 28h18M18 36h14" fill="#f4e7bb" stroke="#756346" \
-stroke-width="3"/>','<path d="M15 8h8v12h10V8h8l4 44H11z" fill="#dfb6c8" stroke="#704e65" stroke-width="3"/>'];
+ let selected=null;const placed=new Set(),names=[['bottle','물병'],['can','깡통'],['bag','비닐봉지']]; // the same drawings as the litter of p09
  work.innerHTML=`<div class="repair-landscape" role="img" aria-label="쓰레기가 남은 서식처" style="background-image:url('${art('river-before')}')"><div class="repair-placed"></div></div><p>그림 속 쓰레기를 고른 뒤 수거함을 눌러 옮겨.</p><button class="repair-bin">${mark.bin}수거함 · 0/3</button>`;
  const scene=work.querySelector('.repair-placed'),bin=work.querySelector('.repair-bin');
- names.forEach((name,i)=>{const item=document.createElement('button');item.className='repair-token';item.setAttribute('aria-label',name+' 선택');item.setAttribute('aria-pressed','false');
- item.innerHTML='<svg width="42" height="48" viewBox="0 0 54 60" aria-hidden="true">'+shapes[i]+'</svg>';item.style.left=(8+i*30)+'%';item.style.bottom=(12+i*12)+'px';item.onclick=()=>{selected=i;
+ names.forEach(([file,name],i)=>{const item=document.createElement('button');item.className='repair-token';item.setAttribute('aria-label',name+' 선택');item.setAttribute('aria-pressed','false');
+ item.innerHTML=`<img src="${new URL(`../assets/web/restore-${file}.webp`,import.meta.url).href}" alt="" draggable="false">`;item.style.left=(8+i*30)+'%';item.style.bottom=(12+i*12)+'px';item.onclick=()=>{selected=i;
  scene.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===item)));status.textContent=name+' 선택. 수거함으로 옮겨.';sound('tap');};scene.append(item);});
  bin.onclick=()=>{if(selected===null){status.textContent='먼저 그림 속 쓰레기를 골라.';return;}const item=scene.children[selected];placed.add(selected);item.disabled=true;item.setAttribute('aria-pressed','false');
  item.style.left='80%';item.style.bottom='0';item.style.transform='scale(.45)';item.style.opacity='.35';selected=null;bin.innerHTML=mark.bin+'수거함 · '+placed.size+'/3';status.textContent='쓰레기를 수거함에 옮겼어.';sound('connect');
