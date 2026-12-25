@@ -156,6 +156,7 @@ html body #app.activity-shell .stage-page [data-stage="p03"]:has(>.role-transfer
 html body #app.activity-shell .stage-page [data-stage="p03"] .role-zone .stamp-mark:not(#_):not(#__){right:auto;left:50%;top:-4px;width:clamp(58px,6.4cqw,84px);height:clamp(58px,6.4cqw,84px);margin-left:clamp(10px,2.4cqw,34px);font-size:clamp(12px,1.25cqw,16px)}
 /* 빈 상자: 카드를 놓을 자리를 점선 동그라미로 보여 준다(글 없음, 장식). */
 html body #app.activity-shell .stage-page :is([data-stage="p02"] .placed-cards,[data-stage="p03"] .placed-roles):empty:not(#_):not(#__){position:relative;pointer-events:none}
+html body #app .work-area:has(:is(.drag-card,.role-token).selected) :is(.sort-zone,.role-zone){cursor:pointer} /* also what makes older iPads send the tap */
 html body #app.activity-shell .stage-page :is([data-stage="p02"] .placed-cards,[data-stage="p03"] .placed-roles):empty:not(#_):not(#__)::after{content:"";position:absolute;left:50%;top:50%;width:clamp(96px,min(13cqw,22cqh),170px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed #ffffffd9;background:radial-gradient(circle,#fffdf366 0 55%,#fffdf300 72%);box-shadow:0 0 0 10px #ffffff1f;animation:drop-spot 2.6s ease-in-out infinite}
 @keyframes drop-spot{50%{transform:translate(-50%,-50%) scale(1.06);opacity:.75}}
 /* p05: 초원 위 생물 그림을 더 크게. p06: 두 판의 생물도 판 크기에 맞게. */

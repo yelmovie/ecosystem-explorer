@@ -425,8 +425,8 @@ async function main() {
     await touchPage.locator(selector('stage-predict')).first().tap();
     const firstCard = touchPage.locator(selector('specimen-pick', 'tree'));
     if (await firstCard.getAttribute('aria-pressed') !== 'true') await firstCard.tap();
-    await touchPage.locator(selector('specimen-place', 'living')).tap();
-    assert.equal((await savedOn(touchPage)).drafts.p02.groups.tree, 'living');
+    await touchPage.locator('.sort-zone[data-group="living"]').tap(); // the middle of the box, below its name
+    assert.equal((await savedOn(touchPage)).drafts.p02.groups.tree, 'living', 'the empty box takes a card anywhere');
     assert.equal(await touchPage.locator(selector('specimen-pick', 'frog')).getAttribute('aria-pressed'), 'true');
     await touchPage.waitForTimeout(320); // a second tap on the same spot within 300 ms is ignored on purpose
     await touchPage.locator(selector('specimen-place', 'living')).tap();

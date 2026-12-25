@@ -149,7 +149,8 @@ document.addEventListener('click',e=>{if(bounced(e,lastTap))bounce=e;if(e.detail
 document.addEventListener('click',e=>{
   if(e.target.closest('summary')&&UI.playback.running){stopPlayback('일시정지');updatePlaybackControls();}
   if(UI.interactions?.isSuppressed()){e.preventDefault();return;}
-  const el=e.target.closest('[data-action]');if(!el||el.disabled)return;
+  // With a card picked, the whole p02/p03 box takes it, not only the name on top (2026-12-25).
+  const el=e.target.closest('[data-action]')||e.target.closest('.work-area:has(:is(.drag-card,.role-token).selected) :is(.sort-zone,.role-zone)')?.querySelector('.zone-label');if(!el||el.disabled)return;
   if(isBounce(e))return;
   // A press while the choices rest still answers: the clue line pulses once (no sound, no progress).
   if(resting(el)&&!UI.simulatedPlayback){const cue=app.querySelector('.mission-guide .next-cue');if(cue){cue.classList.remove('rest-nudge');void cue.offsetWidth;cue.classList.add('rest-nudge');setTimeout(()=>cue.classList.remove('rest-nudge'),600);}return;}
