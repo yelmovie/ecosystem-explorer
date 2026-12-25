@@ -59,17 +59,10 @@ dialog{inset:0;margin:auto;width:min(900px,calc(100vw - 40px));max-width:calc(10
   .work-area:has(.compare-grid)>.inline-reflection{grid-column:2;grid-row:2;margin:0}
   .work-area:has(.compare-grid)>.model-note{grid-column:2;margin:0}
   .work-area:has(.compare-grid)>.work-footer{grid-column:1/-1;margin-top:0}
-  .work-area:has(.time-reflection .reflection){display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr);gap:8px 20px;align-items:start}
-  .work-area:has(.time-reflection .reflection)>.time-tools{grid-column:1/-1;margin:0}
-  .work-area:has(.time-reflection .reflection)>.time-scene{grid-column:1;grid-row:2}
-  .work-area:has(.time-reflection .reflection)>#time-range{grid-column:1;grid-row:3;width:100%}
-  .work-area:has(.time-reflection .reflection)>.time-observation{grid-column:1;grid-row:4;flex-wrap:wrap;gap:4px}
-  .work-area:has(.time-reflection .reflection)>.time-jump-tools{grid-column:1;grid-row:5}
-  .work-area:has(.time-reflection .reflection)>.time-reflection{grid-column:2;grid-row:2 / span 4}
-  .time-reflection .reflection{margin-top:0}.time-reflection .activity-complete{flex-direction:column;align-items:stretch}.time-reflection .completion-actions{justify-content:flex-end}
+  .time-reflection .activity-complete{flex-direction:column;align-items:stretch}.time-reflection .completion-actions{justify-content:flex-end}
 }
 @media(max-width:1050px){.inline-reflection{padding:12px}.completion-copy>span{display:none}.completion-actions .subtle{padding-inline:10px}}
-@media(max-width:650px){.activity-complete{flex-direction:column;align-items:stretch}.completion-actions{flex-wrap:wrap;justify-content:flex-end}.completion-actions .button{font-size:18px}.inline-reflection h3{font-size:20px}.time-jump-tools{justify-content:stretch}.time-jump-tools .button{flex:1}}
+@media(max-width:650px){.activity-complete{flex-direction:column;align-items:stretch}.completion-actions{flex-wrap:wrap;justify-content:flex-end}.completion-actions .button{font-size:18px}.inline-reflection h3{font-size:20px}}
 @media(min-width:1051px) and (max-height:800px){.topbar{height:68px}.page{padding-top:12px}.activity-complete{padding:8px 12px}.completion-actions .button{padding:8px 14px}.time-scene{height:200px}.work-area:has(.compare-grid){gap:8px 16px}}
 
 /* Each activity has one readable work surface; labels have their own space. */
@@ -121,15 +114,6 @@ dialog{inset:0;margin:auto;width:min(900px,calc(100vw - 40px));max-width:calc(10
 .activity-page .time-observation{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:0;padding:0;line-height:1.5}
 .activity-page .time-observation>b{flex:1 1 240px;min-width:0;font-size:var(--support-size);word-break:keep-all}
 .activity-page .time-observation>span{font-weight:750;color:var(--forest);font-size:var(--support-size)}
-.activity-page .time-jump-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.activity-page .time-jump-tools>.button{flex:1 1 140px;min-width:0}
-.activity-page .time-reflection>.time-reading{margin:0;padding:16px}
-.activity-page .time-reading h3{font-size:var(--body-size);line-height:1.5;margin-bottom:8px}
-.activity-page .time-reading p{font-size:var(--body-size);line-height:1.55;margin:8px 0}
-.activity-page .time-reading p br{display:none}
-.activity-page .time-evidence-count{gap:16px;flex-wrap:wrap;margin:16px 0;padding:12px;font-size:var(--support-size)}
-.activity-page .time-evidence-count b{font-size:var(--body-size)}
-.activity-page .time-reflection .inline-reflection{margin:0;padding:0;border:0;background:none}
 .activity-page .time-reflection .activity-complete{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .activity-page .time-reflection .completion-actions{flex-wrap:wrap;justify-content:flex-end}
 .activity-page .final-workbench .element{min-width:0;min-height:80px;line-height:1.4;font-size:var(--support-size);padding:8px 4px}

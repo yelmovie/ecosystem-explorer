@@ -4,7 +4,7 @@ import { gardenStep, placeReady, allBack } from './engine.js';
 import { nextMove } from './restore-day.js';
 import { gardenMove, gardenHints } from './glass-garden.js';
 import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
-import { rolesTried, p06Step, p06Next, p06Effects } from './progress.js';
+import { rolesTried, p06Step, p06Next, p06Effects, riverFound, riverRead, riverReading } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
 // highlight and the scene buttons all read these numbers (see films/ and tests/concept-timing).
@@ -41,7 +41,7 @@ export const hints = {
   p05: ['생물에서 다른 생물로 끌어 연결해. 눌러 연결하면 다음 출발점이 선택돼.', '먹히는 생물에서 먹는 생물 쪽으로 이어. 수첩에서 먹이를 확인해.', '먹이 수첩을 눌러 내가 이으려는 두 생물의 기록을 찾아봐. 그 관계와 화살표 방향을 비교해.'],
   p06: ['양분 구슬을 끌거나 다음 생물을 눌러 옮겨 봐. 화살표를 따라가면 돼.', '같은 생물이 사라진 A와 B에서 구슬이 어디까지 가는지 견줘 봐.', '빈자리를 만나면 다른 화살표를 찾아봐. A와 B 가운데 어디에 다른 길이 있어?'],
   p07: ['현장 단서를 읽고 맞는 카드를 눌러. 빈칸에 바로 놓여.', '단서에서 처음에 일어난 일과 그 뒤 달라진 것을 찾아봐.', '현장 단서와 빈칸 제목을 다시 읽어 봐. 고른 카드가 그 칸의 질문에 답하는지 비교해.'],
-  p08: ['사진 위를 직접 쓸어 전후를 비교해 봐.', '위의 대책 카드를 누르면 시간이 흘러. 사진 위를 쓸어서 다시 볼 수도 있어.', '다른 대책을 눌러 같은 곳을 다시 봐. 배수구 아래와 그루터기 주변이 각각 어떻게 달라졌는지 비교해.'],
+  p08: ['사진 위를 직접 쓸어 전후를 비교해 봐.', '손잡이를 왼쪽 끝까지 밀어 봐. 그다음 「처음」 사진을 꾹 눌러 보며 달라진 곳을 찾아.', '다른 대책을 눌러 같은 곳을 다시 봐. 배수구 아래와 그루터기 주변이 각각 어떻게 달라졌는지 비교해.'],
   p09: ['도와줄 곳을 하나 골라 봐. 물, 쓰레기, 언덕 어디든 좋아.', '더러운 물은 어디에서 나올까? 나오는 곳을 막아야 다시 더러워지지 않아.', '거름망은 배수구에, 쓰레기는 바구니에, 어린나무는 구멍에 놓아 봐.'],
 };
 
@@ -138,11 +138,12 @@ export function activityGuidance(id, d, context = {}) {
         : options('단서와 다시 비교해 볼 카드를 골라.','[data-action="cause-pick"]');
     }
     case 'p08': {
-      if (d.seen.length===4) return options('두 물가를 비교해서 알게 된 사실을 골라.','[data-action="time-answer"]');
-      const next = ['neglect','protect'].find(p => !d.seen.includes(`${p}:before`) || !d.seen.includes(`${p}:after`));
+      if (riverReading(d)) return action(riverFound(d.policy).length ? '하나 더 있어. 또 어디가 달라졌어?' : '어디가 달라졌어? 사진에서 두 곳을 눌러.', '');
+      if (!riverRead(d, d.policy)) return action('손잡이를 왼쪽 끝까지 밀어 봐. 시간이 흘러.', '.comparison-handle>span');
+      const next = d.policy === 'neglect' ? 'protect' : 'neglect';
       return action(next==='neglect'
-        ? '대책 없이 지낸 물가의 변화를 봐.'
-        : '대책을 세웠을 때 같은 물가의 변화를 봐.',`[data-action="time-policy"][data-value="${next}"]`);
+        ? '이번에는 대책 없이 지낸 물가를 눌러 봐.'
+        : '이번에는 대책을 세운 물가를 눌러 봐.',`[data-action="time-policy"][data-value="${next}"]`);
     }
     case 'p09': return nextMove(d);
     case 'p10': return d.phase === 'report' ? action('앞에서 모은 증거를 살펴보고 설계를 시작해.','[data-action="final-start"]') : gardenMove(d);
@@ -180,8 +181,8 @@ export const retryNotes = {
     : ['뱀이 메뚜기를 먹어? B에서 메뚜기부터 뱀까지 화살표를 따라가 봐.', '메뚜기와 뱀 사이에 어떤 생물이 있는지 찾아봐.', '메뚜기에서 뱀까지 화살표를 손가락으로 짚어 봐. 중간에 어떤 생물을 지나?'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
   p07: (wrong, keys) => [`${wrong.length}칸이 달라. 왼쪽 단서 글과 칸을 하나씩 견줘 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
-  p08: pick => [{ automatic: '모든 물가가 저절로 똑같이 회복될까? 두 물가의 「변화 후」를 견줘 봐.', clear: '대책 없이 지낸 물가의 「변화 후」를 다시 봐. 물 색이 어땠어?' }[pick] || '두 대책 카드를 다시 눌러 배수구 아래의 물을 견줘 봐.',
-    '대책 없이 지낸 물가의 「변화 후」에서 물 색과 쓰레기는 어떻게 됐어?', '두 물가의 「변화 후」를 다시 쓸어 봐. 무엇이 달랐고, 그 차이는 어떤 행동에서 생겼을까?'],
+  p08: policy => ['거기는 처음과 같아. 「처음」 사진을 꾹 눌러 견줘 봐.', '「처음」 사진을 꾹 눌렀다가 떼어 봐. 그때 달라지는 곳이 있어?',
+    policy === 'neglect' ? '물 색, 땅에 떨어진 것, 물가의 풀을 하나씩 견줘 봐.' : '배수구 아래와 그루터기 주변을 하나씩 견줘 봐.'],
 };
 // Said back after a right answer: the evidence the student just saw.
 export const proofNotes = {

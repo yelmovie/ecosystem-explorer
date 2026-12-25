@@ -94,7 +94,6 @@ function announceOpening() {
 }
 let stagePlay=null; // P09 the river (restore-day.js), P10 the glass (glass-garden.js): mounted once, changed in place
 let feedbackEvent;
-let timeSweep=false,sweepFrame=0;
 // P01 magnifier, this visit only: the mark it was left on (id) or a free place in the scene ([x,y] as fractions).
 let lensAt=null,lensPoint=null,lensTime=0;
 let selectedSpecimen='', selectedRole='', hintLevel=0, hintOpen=false, chainedSource='';
@@ -172,7 +171,6 @@ export const UI = {
   get state() { return state; }, set state(v) { if (v !== state) { activityScreen?.reads.clear(); activityScreen?.orbReset(); } state = v; }, // another record: what was only seen on screen (p06) starts over
   get stagePlay() { return stagePlay; },
   get studentState() { return studentState; }, set studentState(v) { studentState = v; },
-  get timeSweep() { return timeSweep; }, set timeSweep(v) { timeSweep = v; },
   get toastTimer() { return toastTimer; }, set toastTimer(v) { toastTimer = v; }
 };
 export { CREDIT, accessible, achievementHtml, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, esc, evidenceCount, finalCheck, finishReplay, foodEdges, go,
@@ -308,7 +306,6 @@ function render(focusHeading = false) {
   placeObservationPins();mountStagePlay();
   updatePlaybackControls();scheduleExperiment();
   activityScreen?.playFeedback(feedbackEvent,state.reduced);feedbackEvent=undefined;
-  if(timeSweep){timeSweep=false;sweepTime();}
 }
 // P09, P10: the scene changes in place, so a tap there saves and moves the guide line on without drawing the page again.
 function mountStagePlay(){
@@ -318,16 +315,6 @@ function mountStagePlay(){
     changed(){save();const[done,all]=activityScreen.activityProgress(id,draft),chip=app.querySelector('.step-chip');if(chip)chip.lastChild.textContent=`${done}/${all}`;markNextTargets();}};
   stagePlay=id==='p09'?activityScreen.mountRestoreDay(app.querySelector('.rd'),{...ctx,done:state.completed.includes(id)&&!replaying(state,id),finish(){autoRecord();save();render();}})
     :activityScreen.mountGarden(app.querySelector('.gg'),{...ctx,say:line=>{if(state.voice)narration.play(line);},guessed:!!studentState||!!state.predictions.p10,guess(key){state.predictions.p10=key;}});
-}
-// Choosing a policy lets time flow by itself: the photo wipes from before to after.
-function sweepTime(){
-  cancelAnimationFrame(sweepFrame);
-  const input=app.querySelector('#time-range');if(!input||route!=='p08')return;
-  const set=value=>{simulatedPlayback=true;try{input.value=value;input.dispatchEvent(new Event('input',{bubbles:true}));}finally{simulatedPlayback=false;}};
-  if(state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches){set(100);save();render();return;}
-  const start=performance.now(),length=1600;
-  const step=now=>{const t=Math.min(1,(now-start)/length);set(Math.round(100*(1-Math.cos(Math.PI*t))/2));if(route!=='p08')return;if(t<1)sweepFrame=requestAnimationFrame(step);else{save();render();}};
-  sweepFrame=requestAnimationFrame(step);
 }
 // 2026-12-24: the magnifier stays where the child left it (it used to jump back to the top left after every look).
 function placeLens(scene){
@@ -435,7 +422,7 @@ function scheduleExperiment(){
   },activityScreen.playbackDelay(playback.speed));
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPlayback('일시정지');updatePlaybackControls();}else{syncStageViewport();scheduleExperiment();}});
-document.addEventListener('pointerdown',event=>{if(event.target.closest('.time-scene,#time-range'))cancelAnimationFrame(sweepFrame);if(playback.running&&
+document.addEventListener('pointerdown',event=>{if(playback.running&&
 event.target.closest('button,[data-drag],.time-scene,input,summary')&&!event.target.closest('.playback-controls')){stopPlayback();updatePlaybackControls();}});
 function markNextTargets(){
   if(!state.drafts[route])return;
@@ -492,7 +479,7 @@ const interactionHandlers = {app,
     lensAt=[(x-s.left)/s.width,(y-s.top)/s.height];lensPoint=null;placeLens(open);
   },
   onScrub(x,scene){
-    if(route!=='p08')return;const rect=scene.getBoundingClientRect(),input=document.querySelector('#time-range');
+    if(route!=='p08'||!scene.isConnected)return;const rect=scene.getBoundingClientRect(),input=document.querySelector('#time-range');
     input.value=Math.round(Math.max(0,Math.min(100,(rect.right-x)/rect.width*100)));input.dispatchEvent(new Event('input',{bubbles:true}));
   }
 };

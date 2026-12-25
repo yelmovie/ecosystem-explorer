@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, restoreState } from '../src/engine.js';
-import { specimens, roles, roleCards, foodEdges } from '../src/data.js';
-import { readyToRecord, nextUnplaced, nextConnection } from '../src/progress.js';
+import { specimens, roles, roleCards, foodEdges, riverSpots } from '../src/data.js';
+import { readyToRecord, reads, nextUnplaced, nextConnection, riverReading, riverRead } from '../src/progress.js';
+import { spotAt } from '../src/spot-read.js';
 
 test('automatic recording keeps the required learning evidence for every activity', () => {
   const {drafts:d}=initialState();
@@ -120,4 +121,26 @@ test('a quick tap on the same spot is dropped; another spot, the keyboard and au
   assert.equal(bounced(tap(120, 420, 300), last), false, 'the second organism of a link');
   assert.equal(bounced(tap(1, 200, 300, 0), last), false, 'keyboard or auto-play');
   assert.equal(bounced(tap(5), { t: -1e9, x: 0, y: 0 }), false, 'the first tap of a visit');
+});
+
+test('p08: a changed place counts only after the handle was pushed, and any two real changes are enough', () => {
+  const d = initialState().drafts.p08;
+  try {
+    assert.equal(riverReading(d), false); // 50 is the old starting place, nothing pushed yet
+    Object.assign(d, { seen: ['neglect:before', 'neglect:after'], position: 100 });
+    assert.equal(riverReading(d), true); d.position = 40; assert.equal(riverReading(d), false); d.position = 100;
+    reads.add('p08:neglect:water'); assert.equal(riverReading(d), true);
+    reads.add('p08:neglect:reeds'); assert.equal(riverReading(d), false); assert.equal(riverRead(d, 'neglect'), true); assert.equal(riverRead(d, 'protect'), false);
+    reads.clear(); d.answer = 'evidence'; assert.equal(riverReading(d), false); assert.equal(riverRead(d, 'protect'), true); // a finished save is not asked again
+  } finally { reads.clear(); }
+});
+test('p08: a tap finds the change under the finger and nothing where the two pictures are the same', () => {
+  const at = (policy, x, y) => spotAt(riverSpots[policy], x, y, 760, 428)?.id;
+  for (const policy of ['neglect', 'protect']) {
+    for (const s of riverSpots[policy]) assert.equal(at(policy, s.x, s.y), s.id, `${policy} ${s.id} ${s.x}`);
+    assert.ok(new Set(riverSpots[policy].map(s => s.id)).size >= 3);
+    for (const [x, y] of [[.5, .1], [.3, .2], [.15, .92], [.12, .15]]) assert.equal(at(policy, x, y), undefined, `${policy} sky, trees and stones: ${x} ${y}`);
+  }
+  assert.equal(at('neglect', .85, .33), undefined, 'the bare hill was bare before');
+  assert.equal(at('protect', .55, .85), undefined, 'this water was already blue');
 });

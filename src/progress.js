@@ -1,4 +1,4 @@
-import { specimens, roles, roleCards, foodEdges, organisms } from './data.js';
+import { specimens, roles, roleCards, foodEdges, organisms, riverSpots } from './data.js';
 import { placeReady, allBack, gardenStep } from './engine.js';
 
 // Readiness is shared by automatic recording and explicit review. It never mutates a draft.
@@ -27,6 +27,12 @@ export function p06Step(d) {
   if (d.predict?.[next]) return 'remove';
   return next === 'grasshopper' && !reads.has('p06:intro') ? 'intro' : 'predict';
 }
+// P08 (2026-12-25): once the handle has been pushed to 「변화 후」, two changed places are tapped in the picture. What was tapped
+// is not saved (like p06); when both rivers are read, the answer the save has always kept is written.
+export const riverChanges = policy => riverSpots[policy].filter((s, i, all) => all.findIndex(o => o.id === s.id) === i);
+export const riverFound = policy => riverChanges(policy).filter(s => reads.has(`p08:${policy}:${s.id}`));
+export const riverRead = (d, policy) => d.answer === 'evidence' || riverFound(policy).length >= 2;
+export const riverReading = d => d.position >= 95 && d.seen.includes(`${d.policy}:after`) && !riverRead(d, d.policy);
 export function readyToRecord(id, d) {
   if (!d) return false;
   switch (id) {

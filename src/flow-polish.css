@@ -161,9 +161,6 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .experi
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .experiment-wait{
   width:fit-content;padding:6px 10px;border-radius:10px;
 }
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area :is(.compare-reflection,.time-reflection)>.inline-reflection{
-  background:none!important;border:0;box-shadow:none;backdrop-filter:none;padding:0;
-}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area :is(.design-feedback,.empty-habitat h3){
   background:#fffdf4eb;border-radius:12px;
 }

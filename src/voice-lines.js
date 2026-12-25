@@ -547,8 +547,8 @@ export const voiceLines = [
   {
     "id": "hint-p08-2",
     "speaker": "도토",
-    "text": "위의 대책 카드를 누르면 시간이 흘러. 사진 위를 쓸어서 다시 볼 수도 있어.",
-    "src": "./assets/audio/voices/el-hint-p08-2.mp3"
+    "text": "손잡이를 왼쪽 끝까지 밀어 봐. 그다음 「처음」 사진을 꾹 눌러 보며 달라진 곳을 찾아.",
+    "src": "./assets/audio/voices/el-hint-p08-2-v2.mp3"
   },
   {
     "id": "hint-p08-3",

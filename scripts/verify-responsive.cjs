@@ -105,12 +105,13 @@ async function audit() {
 async function main() {
   await fs.mkdir(output,{recursive:true});
   const { initialState }=await import(pathToFileURL(path.join(root,'src/engine.js')));
-  const { foodEdges, organisms }=await import(pathToFileURL(path.join(root,'src/data.js')));
+  const { foodEdges, organisms, stagePredictions }=await import(pathToFileURL(path.join(root,'src/data.js')));
   const scenarios=[];
   const add=(id,name,change=()=>{})=>{
     const record=initialState();
     record.completed=Array.from({length:Number(id.slice(1))-1},(_,i)=>'p'+String(i+1).padStart(2,'0'));
-    record.muted=true;record.reduced=true;change(record);
+    record.muted=true;record.reduced=true;record.predictions=Object.fromEntries(Object.entries(stagePredictions).map(([key,item])=>[key,item.options[0][0]]));change(record);
+    record.evidence=Object.fromEntries(record.completed.map(key=>[key,record.drafts[key]])); // records open the stages
     scenarios.push({id,name,record});
   };
   for(let i=1;i<=10;i++)add('p'+String(i).padStart(2,'0'),'initial');
@@ -125,11 +126,9 @@ async function main() {
     add('p04','restored',s=>Object.assign(s.drafts.p04,{ran:true,step:2,prediction:'leaves',restored:true}));
     add('p05','connected',s=>s.drafts.p05.edges=[...foodEdges]);
     add('p06','removed',s=>Object.assign(s.drafts.p06,{removed:'grasshopper',tested:['grasshopper']}));
-    add('p08','reflection',s=>s.drafts.p08.seen=['neglect:before','neglect:after','protect:before','protect:after']);
+    add('p08','reading',s=>Object.assign(s.drafts.p08,{position:100,seen:['neglect:before','neglect:after','protect:before','protect:after']}));
     for(const [name,back] of [['calls',[]],['question',['plants','grasshopper','frog','snake','mushroom']]])add('p09',name,s=>Object.assign(s.drafts.p09,{selected:['source','clean','trees','habitat'],back}));
-    add('p10','design',s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']}));
-    add('p10','diagnosis',s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:['plants','frog'],edges:[],strategies:[],tested:true}));
-    for(const tab of ['connections','policies'])add('p10',tab,s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']}));
+    add('p10','garden',s=>Object.assign(s.drafts.p10,{phase:'design',elements:['light','water','soil','plants','grasshopper','frog','snake']}));
     for(const phase of ['ending','certificate'])add('p10',phase,s=>{s.completed.push('p10');Object.assign(s.drafts.p10,{phase,initialized:true,tested:true,shock:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']});});
     add('p10','certificate-practice',s=>{s.completed.push('p10');Object.assign(s.drafts.p10,{phase:'certificate',practice:'observe',initialized:true,tested:true,shock:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']});});
   }
@@ -145,10 +144,9 @@ async function main() {
         await page.evaluate(record=>localStorage.setItem('life-web-map:mvp:v1',JSON.stringify(record)),scenario.record);
         await page.goto(base+'/?layout='+scenario.id+'-'+scenario.name+'#'+scenario.id);
         await page.locator('.work-area').waitFor();
-        if(scenario.name==='connections'||scenario.name==='policies')await page.locator('[data-action="design-tab"][data-value="'+scenario.name+'"]').click();
         await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.images].map(img=>img.decode().catch(()=>{})));});
-        if(scenario.name==='reflection'&&!await page.locator('.time-reflection .reflection').count())throw new Error('P08 reflection state did not render');
-        if(scenario.name==='design'&&!await page.locator('.final-layout').count())throw new Error('P10 design state did not render');
+        if(scenario.name==='reading'&&!await page.locator('.time-spots[data-action]').count())throw new Error('P08 reading state did not render');
+        if(scenario.name==='garden'&&!await page.locator('.gg').count())throw new Error('P10 garden state did not render');
         if(scenario.name==='ending'&&!await page.locator('.ending-scene').count())throw new Error('P10 ending state did not render');
         if(scenario.name.startsWith('certificate')&&!await page.locator('.cert-paper').count())throw new Error('P10 certificate state did not render');
         const issues=await page.evaluate(audit);

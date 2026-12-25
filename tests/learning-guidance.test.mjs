@@ -4,6 +4,7 @@ import { initialState, restoreState, garden, linkFood } from '../src/engine.js';
 import { activityGuidance, activityHint, learningNotes, curriculum, retryNotes } from '../src/learning.js';
 import { causes, practiceActions } from '../src/data.js';
 import { voiceLines } from '../src/voice-lines.js';
+import { reads } from '../src/progress.js';
 
 test('every activity has a core concept, misconception clarification and discussion question', () => {
   assert.deepEqual(Object.keys(learningNotes), Object.keys(curriculum));
@@ -21,17 +22,16 @@ test('guidance points to correction and the next unvisited comparison instead of
   const correction=activityGuidance('p02',state.drafts.p02);
   assert.match(correction.selector,/specimen-pick/);
   assert.equal(correction.group,true);
-  state.drafts.p08.seen = ['neglect:before','neglect:after'];
-  const nextComparison=activityGuidance('p08',state.drafts.p08);
-  assert.match(nextComparison.selector,/time-policy.*protect/);
-  assert.notEqual(nextComparison.group,true);
-  state.drafts.p08.policy = 'protect';
-  state.drafts.p08.seen.push('protect:before');
-  assert.match(activityGuidance('p08',state.drafts.p08).selector,/time-policy.*protect/);
-  state.drafts.p08.seen.push('protect:after');
-  const conclusion=activityGuidance('p08',state.drafts.p08);
-  assert.match(conclusion.selector,/time-answer/);
-  assert.equal(conclusion.group,true);
+  // p08: push the handle → tap two changed places (their spots are never pointed at) → the other river.
+  const river=state.drafts.p08,cue=()=>activityGuidance('p08',river);
+  try{
+    assert.match(cue().selector,/comparison-handle/);
+    Object.assign(river,{seen:['neglect:before','neglect:after'],position:100});
+    assert.equal(cue().selector,'');assert.match(cue().text,/두 곳/);
+    reads.add('p08:neglect:water');assert.equal(cue().selector,'');assert.match(cue().text,/하나 더/);
+    reads.add('p08:neglect:litter');assert.match(cue().selector,/time-policy.*protect/);
+    Object.assign(river,{policy:'protect',position:0});assert.match(cue().selector,/comparison-handle/);
+  }finally{reads.clear();}
 });
 
 test('the glass guides one step at a time and its hints never name the missing piece', () => {
@@ -105,6 +105,6 @@ test('2026-12-11: wrong-try notes point back to the evidence, never at the answe
   const p07 = retryNotes.p07(['사람의 행동'], causes[0].keys);
   assert.match(p07[0], /^1칸이 달라/);
   assert.ok(p07.every(t => !t.includes('사람의 행동 칸') && !t.includes(causes[0].action[0])), 'p07 does not name the slot or its card');
-  const late = [retryNotes.p06('kept')[2], retryNotes.p08('clear')[2]];
+  const late = [retryNotes.p06('kept')[2], retryNotes.p08('neglect')[2]];
   for (const t of late) assert.doesNotMatch(t, /보기를 봐|가장 짧은 막대|저절로 나아지지 않았어|어떤 보기가 맞을까/);
 });

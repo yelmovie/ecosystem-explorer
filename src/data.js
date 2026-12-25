@@ -104,6 +104,23 @@ export const practiceActions = [
 ];
 // The second card of each kind is the other site's answer: both chains are true somewhere, so the clue decides.
 // keys: clue words for the second retry (they point at the clue, not at a card).
+// P08 (2026-12-25): what really differs between river-before and each later picture, measured on the files. x, y: share of the
+// picture's width and height, r: share of its width. One change may cover several circles; any two changes are enough.
+export const riverSpots = {
+  neglect: [
+    { id: 'water', text: '물이 더 흐려졌어', x: .47, y: .6, r: .1 }, { id: 'water', text: '물이 더 흐려졌어', x: .62, y: .84, r: .13 },
+    { id: 'water', text: '물이 더 흐려졌어', x: .84, y: .9, r: .09 }, { id: 'water', text: '물이 더 흐려졌어', x: .32, y: .62, r: .09 }, { id: 'water', text: '물이 더 흐려졌어', x: .42, y: .45, r: .06 },
+    { id: 'litter', text: '쓰레기가 늘었어', x: .1, y: .61, r: .1 },
+    { id: 'reeds', text: '풀이 시들었어', x: .94, y: .75, r: .07 }, { id: 'reeds', text: '풀이 시들었어', x: .68, y: .46, r: .07 },
+  ],
+  protect: [
+    { id: 'water', text: '맑은 물이 흘러', x: .3, y: .62, r: .11 }, { id: 'water', text: '맑은 물이 흘러', x: .21, y: .53, r: .06 },
+    { id: 'litter', text: '쓰레기가 사라졌어', x: .1, y: .6, r: .08 },
+    { id: 'green', text: '풀과 나무가 자랐어', x: .8, y: .47, r: .13 }, { id: 'green', text: '풀과 나무가 자랐어', x: .66, y: .42, r: .08 },
+    { id: 'green', text: '풀과 나무가 자랐어', x: .94, y: .55, r: .1 }, { id: 'green', text: '풀과 나무가 자랐어', x: .94, y: .8, r: .08 }, { id: 'green', text: '풀과 나무가 자랐어', x: .92, y: .2, r: .08 },
+    { id: 'bird', text: '새가 찾아왔어', x: .935, y: .31, r: .035 },
+  ],
+};
 export const causes = [
   { id: 'pollution', title: '물가의 단서', clue: '배수구 아래에서 물이 흐려졌고, 물고기가 줄었어.', action: ['오염 물질 흘려보내기', '나무 베어 내기'], change: ['물의 오염', '서식처 감소'], impact: ['물속 생물이 살기 어려워짐', '새가 살아갈 공간이 줄어듦'],
     keys: '단서의 「배수구」, 「흐려졌고」, 「물고기」를 차례로 봐. 어느 카드가 이 낱말과 이어질까?',

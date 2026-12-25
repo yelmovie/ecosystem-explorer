@@ -11,14 +11,15 @@ import { gardenView } from './glass-garden.js';
 
 export { mountConceptRecall } from './concept-recall.js';
 export { emphasizeConcept } from './concept-focus.js';
-export { timeReflection } from './experiences.js';
+export { spotAt } from './spot-read.js';
+export { riverSpots } from './data.js';
 export { mountInteractions } from './interactions.js';
 export { mountRestoreDay } from './restore-day.js';
 export { mountGarden } from './glass-garden.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { playbackStep, playbackDelay } from './playback.js';
 export { mountTorch } from './torch.js';
-export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, p06Unread, p06Effects, p06Step, p06Next, effectAnswers } from './progress.js';
+export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, p06Unread, p06Effects, p06Step, p06Next, effectAnswers, riverReading, riverRead } from './progress.js';
 export { orbMove, orbReset, orbEnded, orbLines } from './orb.js';
 export { playFeedback } from './feedback.js';
 export { mountTimeWheel, wheelItems } from './time-wheel.js';

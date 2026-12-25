@@ -60,7 +60,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     await click('compare-predict','grasshopper:A');await click('playback-toggle');await stoppedAt('영향을 견주고 까닭을 고를 차례');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('comparison carries the orb and removes the asked organism without predicting or choosing an effect');
-    await preview('p08');await click('playback-speed','2');await click('playback-toggle');await stoppedAt('비교 결과를 고를 차례');
+    await preview('p08');await click('playback-speed','2');await click('playback-toggle');await stoppedAt('달라진 곳을 누를 차례');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('time playback visits both policies and all four endpoints without answering');
     await preview('p08');await click('playback-speed','2');await click('playback-toggle');

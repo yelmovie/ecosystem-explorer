@@ -31,7 +31,7 @@ export function playbackStep(id,d,cursor=0){
     }
     case'p08':{
       const positions=[0,25,50,75,100];
-      if(cursor>=12)return pause('비교 결과를 고를 차례');
+      if(cursor>=12)return pause('달라진 곳을 누를 차례');
       const step=cursor%6,policy=cursor<6?'neglect':'protect';
       return step===0?action('time-policy',policy,'관찰 조건 바꾸는 중'):action('time-jump',positions[step-1],'물가의 전후 관찰 중');
     }

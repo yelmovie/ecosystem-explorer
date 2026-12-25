@@ -272,6 +272,33 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-sky .specime
 html body #app:is(.activity-shell,.activity-flow) .stage-page .tank-scene .first-photo:not(#_):not(#__){position:absolute;z-index:5;left:14px;top:14px;width:clamp(128px,17cqw,210px);aspect-ratio:16/9;padding:0;overflow:hidden;border:5px solid #fff;border-radius:12px;box-shadow:0 0 0 3px #17493a,0 8px 16px #10261c80;rotate:-3deg;background:#fff;touch-action:none;-webkit-touch-callout:none}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .first-photo .experiment-backdrop:not(#_){z-index:0}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .first-photo b:not(#_){position:absolute;z-index:1;left:0;right:0;bottom:0;padding:2px 0;background:#17493a;color:#fff;font-size:18px}
+/* P08 (2026-12-25): the student pushes the handle, then taps what changed in the picture. The layer follows the cropped photo, so a
+   spot stays on its place at every size. Tapping is by place: the spots themselves are not drawn. */
+/* 16:9 at every size, like the drawings: a cropped photo would hide the litter at its left edge. */
+html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p08"]>.time-visual:not(#_){grid-template-rows:auto auto 48px;align-content:center}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene:not(#_){container-type:size;aspect-ratio:16/9;height:auto}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene .comparison-handle>span:not(#_){width:64px;height:64px;left:clamp(36px,var(--handle-position,50%),calc(100% - 36px));border:4px solid #17493a;font-size:30px;font-weight:900;color:#17493a}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-spots:not(#_){position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);aspect-ratio:16/9;translate:-50% -50%;z-index:3;pointer-events:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-spots[data-action]:not(#_){pointer-events:auto;cursor:pointer;touch-action:manipulation}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-spot:not(#_){position:absolute;width:56px;height:56px;min-height:0;padding:0;translate:-50% -50%;border:0;border-radius:50%;background:none;box-shadow:none;cursor:pointer}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-pin:not(#_){position:absolute;left:var(--x);translate:calc(var(--x)*-1) 0;padding:6px 14px;border:3px solid #17493a;border-radius:999px;background:#fffdf1;color:#17493a;font-size:20px;font-weight:850;white-space:nowrap;box-shadow:0 4px 0 #0b241966;animation:find-pop .35s ease-out}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene:not(.whole) .time-pin:not(#_){display:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene:has(.first-photo:active) :is(.changed-scene,.time-pin):not(#_){visibility:hidden}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene .first-photo:not(#_):not(#__){position:absolute;z-index:5;left:14px;top:14px;width:clamp(112px,20cqw,190px);aspect-ratio:16/9;min-height:0;padding:0;overflow:hidden;border:5px solid #fff;border-radius:12px;box-shadow:0 0 0 3px #17493a,0 8px 16px #10261c80;rotate:-3deg;background:#fff;touch-action:none;-webkit-touch-callout:none}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene[data-reading]+label+.time-scrub-controls:not(#_){visibility:hidden}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene-captions>b:empty{visibility:hidden}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-reflection>.activity-complete:not(#_){flex-wrap:nowrap}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-finds:not(#_){display:grid;gap:10px;min-height:0}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-finds>section:not(#_){padding:10px 12px;border-radius:18px;background:#fffdf4}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-finds>section.now:not(#_){box-shadow:0 0 0 3px #2f7a52}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-finds h3:not(#_){margin:0 0 6px;font-size:18px;line-height:1.25}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-finds>section>div:not(#_){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-find:not(#_){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;min-width:0;margin:0;font-size:18px;line-height:1.25;font-weight:800;color:#17493a;animation:find-pop .35s ease-out}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-find>i{aspect-ratio:16/11;border-radius:10px;border:2px solid #17493a}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-find>span{grid-column:1/-1;text-align:center;word-break:keep-all}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .time-find.empty:not(#_){grid-template-columns:1fr;place-items:center;min-height:64px;border:3px dashed #a9b79a;border-radius:14px;color:#6c7a63;font-size:28px;animation:none}
+@keyframes find-pop{from{opacity:0;scale:.7}60%{scale:1.08}}
+html:is(.reduced-motion,.reduce-motion) :is(.time-pin,.time-find){animation:none!important}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain:not(#_){display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 8px;padding:12px 8px;border-radius:18px;background:#fffdf4}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain>span:not(#_){position:relative;display:grid;justify-items:center;gap:4px;flex:1;min-width:0}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain .specimen-art:not(#_){width:76px;height:76px}html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-chain .tank-pair:not(#_){display:flex}

@@ -82,7 +82,8 @@ export function checkCause(d) {
 }
 export function recordTime(d) {
   const end=d.position<=5?'before':d.position>=95?'after':'';
-  if(end&&!d.seen.includes(`${d.policy}:${end}`))d.seen.push(`${d.policy}:${end}`);
+  // The picture starts as 「변화 전」, so whoever pushes it to the end has seen both.
+  for(const seen of end==='after'?['before','after']:[end])if(end&&!d.seen.includes(`${d.policy}:${seen}`))d.seen.push(`${d.policy}:${seen}`);
 }
 // Settings: the music and the effects follow their size sliders while they move.
 export function checkSort(d){
@@ -331,9 +332,15 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'compare-effect':{const[who,pick]=value.split(':'),{p06Effects,effectAnswers,retryNotes}=UI.activityScreen;if(!p06Effects(d)||!Object.hasOwn(effectAnswers,who))return;
       if(effectAnswers[who]===pick){(d.effects||={})[who]=pick;delete misses['p06:effect'];playSound('discover');}else nudge('p06:effect',retryNotes.p06effect(who));break;}
     case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',UI.activityScreen.retryNotes.p06(value));}break;
-    case'time-policy':d.policy=value;d.position=0;recordTime(d);UI.timeSweep=true;playSound('experiment');break;
+    case'time-policy':d.policy=value;d.position=0;recordTime(d);playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;
-    case'time-answer':if(value==='evidence'){d.answer=value;if(!UI.state.completed.includes('p08'))toast(UI.activityScreen.proofNotes.p08);}else{d.answer='';nudge('p08:why',UI.activityScreen.retryNotes.p08(value));}break;
+    case'time-read':{const{reads,riverReading,riverRead,riverSpots,spotAt,retryNotes,proofNotes}=UI.activityScreen;if(!riverReading(d))return;
+      const r=el.closest('.time-spots').getBoundingClientRect(),spots=riverSpots[d.policy],spot=value?spots.find(s=>s.id===value):spotAt(spots,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r.width,r.height);
+      if(!spot){nudge('p08:read',retryNotes.p08(d.policy));break;}
+      if(reads.has(`p08:${d.policy}:${spot.id}`))return;
+      reads.add(`p08:${d.policy}:${spot.id}`);delete misses['p08:read'];playSound('discover');
+      if(riverRead(d,'neglect')&&riverRead(d,'protect')){d.answer='evidence';if(!UI.state.completed.includes('p08'))toast(proofNotes.p08);}
+      break;}
     case'restore':case'garden':UI.stagePlay?.act(value);return; // the scene changes in place (restore-day.js, glass-garden.js)
     case'role-transfer':if(!placeRoleTransfer(d,value))return;break;
     case'final-start':d.phase='design';break;
@@ -351,16 +358,15 @@ modal.addEventListener('input',e=>{
 document.addEventListener('input',e=>{
   if(e.target.id!=='time-range'||UI.route!=='p08'||!UI.activityScreen)return;
   if(!UI.simulatedPlayback){stopPlayback();updatePlaybackControls();}
-  const d=UI.state.drafts.p08;d.position=Number(e.target.value);recordTime(d);save();
+  const d=UI.state.drafts.p08,keys=document.activeElement===e.target;d.position=Number(e.target.value);recordTime(d);
+  if(UI.activityScreen.riverReading(d)){ // the handle reached 「변화 후」: now the picture is read
+    d.position=100;save();playSound('discover');render();if(keys)document.querySelector('.time-spot')?.focus({preventScroll:true});return;
+  }
+  save();
+  document.querySelector('.time-scene').classList.toggle('whole',d.position>=95);
   document.querySelector('.changed-scene').style.clipPath=`inset(0 0 0 ${100-d.position}%)`;
   document.querySelector('.comparison-handle').style.setProperty('--handle-position',`${100-d.position}%`);
   document.querySelector('.time-observation span').textContent=`확인한 장면 ${d.seen.length}/4`;
-  document.querySelectorAll('[data-action="time-jump"]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.value==='0'?d.position<=5:d.position>=95)));
-  const reflection=document.querySelector('.time-reflection');
-  if(d.seen.length===4&&reflection&&!reflection.querySelector('.reflection')){
-    reflection.innerHTML=UI.activityScreen.timeReflection(d,{btn,choice,icon,tag,completedFooter:UI.activityView.completedFooter});
-    playSound('discover');
-  }else if(d.seen.length<4&&reflection){const count=reflection.querySelector('.time-evidence-count b');if(count)count.textContent=`${d.seen.length}/4`;}
   markNextTargets();
 });
 }
