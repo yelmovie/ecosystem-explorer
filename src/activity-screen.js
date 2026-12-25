@@ -25,6 +25,17 @@ export { mountTimeWheel, wheelItems } from './time-wheel.js';
 export { specimenArt } from './visuals.js';
 
 const ro = word => { const text=word.replace(/[^가-힣]+$/,''), code=text.charCodeAt(text.length-1)-0xAC00, last=code%28; return !(code>=0)||last===0||last===8?'로':'으로'; };
+// 2026-12-25: the report says one thing this student did in each place, read from the save. '' when the save does not hold it.
+const removedRole={producer:'풀을 없앴더니 동물이 배고파졌어.',consumer:'메뚜기와 개구리를 없앴더니 풀이 무성해졌어.',decomposer:'버섯을 없앴더니 낙엽이 쌓였어.'};
+const watchedFirst={'neglect:before':'대책 없이 지낸 물가부터 봤어. 물이 흐려졌어.','protect:before':'돌봐 준 물가부터 봤어. 물이 맑아졌어.'};
+function myRecord(state,i){
+  const d=id=>state.evidence[id]||state.drafts[id],name=(list,id)=>list.find(x=>x.id===id)?.name;
+  if(i===0){const first=name(observations,d('p01').found?.[0]);return first?`「${first}」부터 살펴봤어.`:'';}
+  if(i===1){const [role,guess]=String(d('p04').log?.[0]||'').split(':'),fit=roles.find(r=>r.id===role)?.prediction;return fit?`${removedRole[role]}${guess?guess===fit?' 예상이 맞았어!':' 예상과 달랐어.':''}`:'';}
+  if(i===2){const [from,to]=String(d('p05').edges?.[0]||'').split('>').map(id=>name(organisms,id));return from&&to?`먹이 길을 「${from} → ${to}」부터 이었어.`:'';}
+  if(i===3)return watchedFirst[d('p08').seen?.[0]]||'';
+  const first=name(strategies,d('p09').selected?.[0]);return first?`「${first}」부터 해서 물가를 되살렸어.`:'';
+}
 const stageTitles = {
   p01: '물가 관찰', p02: '생물과 환경', p03: '생물의 역할', p04: '생태계 모형 실험',
   p05: '먹이그물 잇기', p06: '양분 구슬', p07: '변화의 원인', p08: '물가의 전후', p09: '물가 되살리기',
@@ -191,8 +202,8 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
   function reportPage(){
     const { state } = context;
     const records=['p02','p04','p06','p08','p09'];
-    return `<div class="report-grid">${chapters.map((c,i)=>`<article class="report-record ${state.completed.includes(records[i])?'':'missing'}">${state.completed.includes(records[i])?`<img class="report-thumb" src="./assets/reward-cards/thumb-${i+1}-${i}.webp" alt="" width="96" height="144" decoding="async">`:`<span class="stamp">${icon(c.icon)}</span>`}<div><h3>${c.evidence}</h3>\
-<p>${state.completed.includes(records[i])?c.summary:'아직 조사하지 않은 기록이야.'}</p></div></article>`).join('')}</div><div class="work-footer">${btn(`${icon('book')} 내 조사 기록`,'report-details','',
+    return `<div class="report-grid">${chapters.map((c,i)=>{const done=state.completed.includes(records[i]);return `<article class="report-record ${done?'':'missing'}">${done?`<img class="report-thumb" src="./assets/reward-cards/thumb-${i+1}-${i}.webp" alt="" width="96" height="144" decoding="async">`:`<span class="stamp">${icon(c.icon)}</span>`}<div><h3>${done&&myRecord(state,i)||c.evidence}</h3>\
+<p>${done?c.summary:'아직 조사하지 않은 기록이야.'}</p></div></article>`;}).join('')}</div><div class="work-footer">${btn(`${icon('book')} 내 조사 기록`,'report-details','',
     'button')}${btn(`설계 시작${icon('next')}`,'final-start','','button primary')}</div>`;
   }
   const finalDesign=()=>gardenView(btn(`${icon('trophy')} 복원 완료`,'final-finish','','button golden'));
