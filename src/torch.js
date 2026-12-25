@@ -4,6 +4,7 @@
 import { causes } from './data.js';
 import { causeArt } from './visuals.js';
 import { openMini } from './mini-game.js';
+import { reads } from './progress.js';
 
 export const torchLines = {
   fish: '물고기가 줄었어! 물이 어떻게 달라졌는지 비춰 봐.',
@@ -47,7 +48,8 @@ export function mountTorch({ row, reduced = false, say, sound = () => {}, onDone
   const game = openMini({ title: '손전등 수사', cls: 'torch', prefix: 'torch-p07', lines: torchLines, reduced, say, sound,
     onClose: () => { resized.disconnect(); if (solved) onDone(); } });
   const { stage, layer, still, later } = game, taken = new Set();
-  let step = 0, busy = false, solved = false, look = false, box, light = { x: 0, y: 0 }, litAtPress = '';
+  const mark = `p07:torch:${row}`; // kept outside this game (`reads`), so closing it and opening it again does not skip the look
+  let step = 0, busy = false, solved = false, box, light = { x: 0, y: 0 }, litAtPress = '';
   const frame = (k, label, text) => `<li data-frame="${k}" class="${text ? 'full' : ''}"><span class="torch-photo">${text ? causeArt(text) : '?'}</span><b>${text || label}</b></li>`;
   stage.innerHTML = `<div class="torch-back"></div><img class="torch-scene" src="./assets/learning-v2/river-neglect.webp" alt="" draggable="false">
 <svg class="torch-trail" aria-hidden="true"><path pathLength="1"/></svg><div class="torch-night"></div>
@@ -95,7 +97,7 @@ ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" a
   }
   function shoot(id) {
     if (busy || solved || taken.has(id)) return;
-    if (look) { const el = $('.torch-end'); el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); return; }
+    if (reads.has(mark)) { const el = $('.torch-end'); el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); return; }
     const v = clues.find(x => x.id === id), why = judgeClue(row, step, id);
     busy = true; sound('pick');
     if (!still) $('.torch-flash').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 320 });
@@ -103,7 +105,7 @@ ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" a
       sound('error'); game.tell(why === 'order' ? 'order' : `${key}Wrong`, { after: 350, tag: `${v.name}${why === 'order' ? '!' : '?'}` });
       photo(v).then(() => { busy = false; });
       // 2026-12-26: no other photo before the place of the missing animal has been looked at again.
-      look = true; $('.torch-end').disabled = false; stage.classList.add('look');
+      reads.add(mark); askLook();
       return;
     }
     const k = steps[step], slot = film(k);
@@ -116,8 +118,9 @@ ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" a
     });
   }
   // The place of the missing animal says once more what is being looked for (the line of this step, already recorded).
+  function askLook() { $('.torch-end').disabled = false; stage.classList.add('look'); }
   function lookAgain(keyboard) {
-    look = false; stage.classList.remove('look'); sound('discover'); game.tell(step ? `${key}Why` : key, { after: 350 });
+    reads.delete(mark); stage.classList.remove('look'); sound('discover'); game.tell(step ? `${key}Why` : key, { after: 350 });
     if (keyboard) stage.querySelector('.torch-clue:not(.taken)').focus();
     $('.torch-end').disabled = true;
   }
@@ -142,11 +145,12 @@ ${clues.map(v => `<button type="button" class="torch-clue" data-clue="${v.id}" a
   stage.addEventListener('pointermove', e => { if (!solved && (e.pointerType === 'mouse' || e.buttons)) shine(...point(e)); });
   stage.addEventListener('focusin', e => { const v = clues.find(x => x.id === e.target.dataset.clue); if (v && !solved && e.target.matches(':focus-visible')) shine(...at(v.x, v.y)); });
   stage.addEventListener('click', e => { // a clue still in the dark is only lit by its first tap
-    if (look && e.target.closest('.torch-end')) { lookAgain(!e.detail); return; }
+    if (reads.has(mark) && e.target.closest('.torch-end')) { lookAgain(!e.detail); return; }
     const id = e.target.closest('.torch-clue')?.dataset.clue;
     if (id && !game.early(e) && (!e.detail || id === litAtPress)) shoot(id);
   });
   const resized = new ResizeObserver(fit); resized.observe(stage);
+  if (reads.has(mark)) askLook();
   fit(); film('change').classList.add('next'); game.count('단서 0/2'); game.tell(key, { after: 350 });
   stage.tabIndex = -1; stage.focus({ preventScroll: true });
   return { close: game.close };

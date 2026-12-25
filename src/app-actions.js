@@ -50,8 +50,8 @@ export function connect(d,id) {
     const canStart=foodEdges.some(e=>e.startsWith(`${id}>`)&&!d.edges.includes(e));
     if(UI.chainedSource===d.selected&&canStart){d.selected=id;UI.chainedSource='';return;}
     const name=v=>organisms.find(o=>o.id===v).name,open=foodEdges.find(e=>e.startsWith(`${d.selected}>`)&&!d.edges.includes(e));
-    nudge(`${UI.route}:edge`,[...UI.activityScreen.retryNotes.p05(foodEdges.includes(`${id}>${d.selected}`)),open?`${name(d.selected)}에서 시작한 건 좋아. 수첩에서 이 기록의 주인을 찾아봐: 「${UI.activityScreen.foodEvidence[open.split('>')[1]]}」`
-      :`${name(d.selected)}에서 나가는 화살표는 더 없어. 다른 생물에서 시작해 봐.`]);shut('p05',d.selected,id);d.selected='';UI.chainedSource='';return;
+    nudge(`${UI.route}:edge`,[...UI.activityScreen.retryNotes.p05(foodEdges.includes(`${id}>${d.selected}`)),open?`${name(d.selected)}에서 시작한 건 좋아. 먹이 수첩을 열어 누가 먹는지 찾아봐.`
+      :`${name(d.selected)}에서 나가는 화살표는 더 없어. 먹이 수첩에서 방금 고른 생물을 눌러 봐.`]);shut('p05',d.selected,id);d.selected='';UI.chainedSource='';return;
   }
   if(d.edges.includes(edge)){d.selected=id;UI.chainedSource='';return;}
   const from=d.selected;
@@ -59,19 +59,20 @@ export function connect(d,id) {
   // Vary the praise by what the new link did to the web; it describes only the link just made.
   const name=v=>organisms.find(o=>o.id===v).name,eats=d.edges.filter(e=>e.endsWith(`>${id}`)).length,eaten=d.edges.filter(e=>e.startsWith(`${from}>`)).length;
   const obj=n=>n+((n.charCodeAt(n.length-1)-0xAC00)%28?'을':'를'),few=['','한','두','세','네'];
-  toast(`이었어! ${name(from)} → ${name(id)}. ${eats>1?`${name(id)}의 먹이가 ${few[eats]||eats} 가지가 됐어. 한쪽이 줄어도 다른 먹이가 있어.`
-    :eaten>1?`${obj(name(from))} 먹는 생물이 ${few[eaten]||eaten} 종류야. 길이 여러 갈래로 갈라졌어.`:'양분이 먹히는 쪽에서 먹는 쪽으로 옮겨 가.'}`);
+  toast(`이었어! ${name(from)} → ${name(id)}. ${eats>1?`먹이가 ${few[eats]||eats} 가지라서 한쪽이 줄어도 다른 먹이가 있어.`
+    :eaten>1?`${obj(name(from))} 먹는 생물이 ${few[eaten]||eaten} 종류야. 길이 갈라졌어.`:'양분이 먹히는 쪽에서 먹는 쪽으로 옮겨 가.'}`);
   UI.feedbackEvent={type:'connect',value:id};
   d.selected=UI.activityScreen.nextConnection(d.edges,from,id);
   UI.chainedSource=d.selected;
 }
+const changed=new Set(); // slots changed since the last wrong try: turning one card back and forth does not ask for the verdict
 export function checkCause(d) {
   if(!['action','change','impact'].every(k=>d.picks[k]!==undefined))return;
   if(d.recheck?.length)return; // after a wrong try, wait until as many cards have been changed as were wrong
   if(!['action','change','impact'].every(k=>d.picks[k]===0)){
     const names={action:'사람의 행동',change:'환경 변화',impact:'생물의 영향'},wrong=['action','change','impact'].filter(k=>d.picks[k]!==0).map(k=>names[k]),key=`p07:${d.row}`;
-    d.recheck=wrong.map(()=>'any'); // how many (the note says it too), not which slot
-    nudge(key,UI.activityScreen.retryNotes.p07(wrong,causes[d.row].keys));shut('p07','clue');
+    d.recheck=wrong.map(()=>'any');changed.clear(); // how many (the note says it too), not which slot
+    nudge(key,UI.activityScreen.retryNotes.p07(wrong));shut('p07','clue');
     return;
   }
   delete misses[`p07:${d.row}`];d.recheck=[];UI.activityScreen.forget('p07');
@@ -103,18 +104,18 @@ export function checkRoles(d){
 // The new example at the end of p02/p03 can be tapped as a choice or dropped into a box: both land here.
 export function placeTransfer(d,value){
   if(!specimens.every(s=>d.groups[s.id]===s.type))return false;
-  if(value==='nonliving'){d.transfer=value;playSound('discover');}else{d.transfer='';shut('p02','seawater');nudge('p02:sea',[seawaterFeedback.retry,seawaterFeedback.hint,seawaterFeedback.last]);}
+  if(value==='nonliving'){d.transfer=value;playSound('discover');}else{d.transfer='';shut('p02','seawater');nudge('p02:sea',UI.activityScreen.retryNotes.p02sea);}
   return true;
 }
 export function placeRoleTransfer(d,value){
   if(!roleCards.every(c=>d.roles[c.id]===c.role))return false;
-  if(value===roleTransfer.answer){d.transfer=value;playSound('discover');delete misses['p03:transfer'];}else{d.transfer='';shut('p03','mold');nudge('p03:transfer',[roleTransfer.why[value],roleTransfer.hint,roleTransfer.last]);}
+  if(value===roleTransfer.answer){d.transfer=value;playSound('discover');delete misses['p03:transfer'];}else{d.transfer='';shut('p03','mold');nudge('p03:transfer',UI.activityScreen.retryNotes.p03mold(value));}
   return true;
 }
 export function placeCause(d,item,group){
   const [key,n]=item.split(':');
   if(key!==group){noteMiss('p07');toast(`이 카드는 「${{action:'사람의 행동',change:'환경 변화',impact:'생물의 영향'}[key]}」 칸에 놓아 봐.`,true);return false;}
-  if(d.recheck?.length&&d.picks[group]!==Number(n))d.recheck.pop();
+  if(d.recheck?.length&&d.picks[group]!==Number(n)&&!changed.has(group)){changed.add(group);d.recheck.pop();}
   d.picks[group]=Number(n);playSound('connect');return true;
 }
 // Listeners registered once by app.js, where they stood before the move.
@@ -301,7 +302,7 @@ document.addEventListener('click',e=>{
     case'stage-predict':if(!stagePredictions[UI.route]?.options.some(([key])=>key===value))return;UI.state.predictions[UI.route]=value;playSound('pick');break;
     case'cause-pick':if(!placeCause(d,value,value.split(':')[0]))return;checkCause(d);break;
     case'specimen-pick':UI.selectedSpecimen=UI.selectedSpecimen===value?'':value;playSound('pick');break;
-    case'specimen-place':if(!UI.selectedSpecimen){toast('옮길 카드를 고르면 분류를 바꿀 수 있어.');return;}d.groups[UI.selectedSpecimen]=value;UI.selectedSpecimen=UI.activityScreen.nextUnplaced(specimens,d.groups,'p02');playSound('connect');checkSort(d);break;
+    case'specimen-place':if(!UI.selectedSpecimen){toast(UI.activityScreen.again('p02').length?'시간 태엽을 돌려 돌아온 카드를 다시 살펴봐.':'옮길 카드를 고르면 분류를 바꿀 수 있어.');return;}d.groups[UI.selectedSpecimen]=value;UI.selectedSpecimen=UI.activityScreen.nextUnplaced(specimens,d.groups,'p02');playSound('connect');checkSort(d);break;
     case'role-pick':UI.activityScreen.looked('p03',value);UI.selectedRole=UI.selectedRole===value?'':value;playSound('pick');break;
     case'mold-look':if(!UI.activityScreen.looked('p03','mold'))return;playSound('pick');toast(roleTransfer.text);break;
     case'cause-look':if(!UI.activityScreen.looked('p07','clue'))return;playSound('pick');toast(causes[d.row].keys);break;

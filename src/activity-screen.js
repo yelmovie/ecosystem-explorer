@@ -136,7 +136,7 @@ subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next
     if(!context.selectedSpecimen)context.selectedSpecimen=nextUnplaced(specimens,d.groups,'p02');
     const card=s=>btn(`<span>${specimenArt(s.id)}</span><b>${s.name}</b>`,'specimen-pick',s.id,`drag-card ${context.selectedSpecimen===s.id?'selected':''}`,`data-drag="classify" data-item="${s.id}" aria-pressed="${context.selectedSpecimen===s.id}" aria-label="${s.name} 카드 선택"`);
     const runLeft=specimens.some(s=>!d.groups[s.id])||!d.transfer;
-    return `${runLeft?`<div class="run-call sort-run-call"><p>시간이 흐르면 자랄까? 카드를 바로 끌어 넣어도 돼.</p>\
+    return `${runLeft?`<div class="run-call sort-run-call"><p>시간이 흐르면 자랄까?${again('p02').length?'':' 카드를 바로 끌어 넣어도 돼.'}</p>\
 <button type="button" class="button primary nr-start" data-action="p02-wheel">시간 태엽 돌리기</button></div>`:''}<div class="specimen-tray" aria-label="분류할 카드">${specimens.filter(s=>!d.groups[s.id]).map(card).join('')||''}</div><div class="sort-zones">${[['living','생물','스스로 자라고 살아가.'],['nonliving','비생물',
     '생물이 살아갈 환경이야.']].map(([id,name,desc])=>`<section class="sort-zone" data-drop="classify" data-group="${id}" aria-label="${name} 조사 상자">${btn(`<b>${name}</b><span>${desc}</span>`,'specimen-place',id,'zone-label',
     `aria-label="선택한 카드를 ${name} 상자에 놓기"`)}<div class="placed-cards">${specimens.filter(s=>d.groups[s.id]===id).map(card).join('')}</div></section>`).join('')}</div>\

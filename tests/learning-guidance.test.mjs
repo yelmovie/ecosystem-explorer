@@ -104,7 +104,7 @@ test('role experiment hints point to evidence without exposing the observed outc
 });
 
 test('2026-12-11: wrong-try notes point back to the evidence, never at the answer', () => {
-  const p07 = retryNotes.p07(['사람의 행동'], causes[0].keys);
+  const p07 = retryNotes.p07(['사람의 행동']);
   assert.match(p07[0], /^1칸이 달라/);
   assert.ok(p07.every(t => !t.includes('사람의 행동 칸') && !t.includes(causes[0].action[0])), 'p07 does not name the slot or its card');
   const late = [retryNotes.p06('kept')[2], retryNotes.p08('neglect')[2]];

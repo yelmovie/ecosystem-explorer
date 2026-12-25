@@ -188,7 +188,7 @@ export function mountTimeWheel({ groups, transfer, reduced = false, say = () => 
   layer.addEventListener('keydown', e => {
     const onSide = e.target.closest('.tw-side');
     if (state === 'turn' && (e.key === 'ArrowRight' || e.key === 'ArrowUp' || (e.key === ' ' && !onSide))) { e.preventDefault(); turn(total + 90); }
-    else if (state === 'sort' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); send(e.key === 'ArrowLeft' ? 'living' : 'nonliving'); }
+    else if (state === 'sort' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); if (!e.repeat) send(e.key === 'ArrowLeft' ? 'living' : 'nonliving'); } // a key still held down from winding sends nothing
   });
 
   // Things sorted before (on the board, or in a round that was left early) already stand in the meadow.

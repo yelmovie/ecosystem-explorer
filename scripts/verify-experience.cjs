@@ -264,12 +264,20 @@ async function main() {
     await click('compare-answer', 'paths');
     await next('p06', 'p07');
 
+    // the torch: after a wrong photo the lock outlives closing the game, and the glowing place opens it
+    await click('p07-torch'); await page.locator('[data-clue="hill"]').focus(); await page.keyboard.press('Enter');
+    await page.locator('.mini-stage.look').waitFor(); await page.locator('.mini-close').click();
+    await click('p07-torch'); await page.locator('.mini-stage.look .torch-end:enabled').click();
+    assert.equal(await page.locator('.mini-stage.look').count(), 0, 'the place of the missing animal opens the photos again');
+    await page.locator('.mini-close').click();
     await drag(pick('cause-pick', 'action:0'), page.locator('[data-drop="cause"][data-group="impact"]'));
     assert.deepEqual((await saved()).drafts.p07.picks, {}, 'wrong-category drop does not corrupt slots');
-    await click('cause-pick', 'action:1'); await click('cause-pick', 'change:0'); await click('cause-pick', 'impact:0');
+    await click('cause-pick', 'action:1'); await click('cause-pick', 'change:1'); await click('cause-pick', 'impact:0');
     assert.equal((await saved()).drafts.p07.solved.length, 0, 'wrong causal chain stays editable');
     await shut('cause-pick', 'action:0'); await click('cause-look');
-    await click('cause-pick', 'action:0');
+    for (const pickAgain of ['action:0', 'action:1', 'action:0']) await click('cause-pick', pickAgain);
+    assert.equal(await pick('cause-look').count(), 0, 'one card turned back and forth is not a second wrong try');
+    await click('cause-pick', 'change:0');
     assert.equal((await saved()).drafts.p07.row, 1, 'correct chain immediately opens the second scene');
     for (const slot of ['action', 'change', 'impact']) await click('cause-pick', slot + ':0');
     await next('p07', 'p08');

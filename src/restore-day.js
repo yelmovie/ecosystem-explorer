@@ -135,7 +135,7 @@ export function mountRestoreDay(root, ctx) {
     S.look = 'pipe'; hold(1900); paint(); ctx.sound(id === 'fish' ? 'pick' : 'experiment');
     act.className = 'rd-act'; void act.offsetWidth; act.classList.add(id); water.classList.toggle('bail', id === 'bucket');
     later(() => { act.className = 'rd-act'; water.classList.remove('bail'); update(); }, 2500, true); // now the pipe glows
-    later(() => ctx.toast(id === 'fish' ? '물이 더러워서 물고기가 떠났어. 물이 나오는 곳을 눌러 봐!' : '퍼내도 또 흘러나와. 물이 나오는 곳을 눌러 봐!', true), 1300, true);
+    later(() => S.look === 'pipe' && ctx.toast(id === 'fish' ? '물이 더러워서 물고기가 떠났어. 물이 나오는 곳을 눌러 봐!' : '퍼내도 또 흘러나와. 물이 나오는 곳을 눌러 봐!', true), 1300, true);
   }
   function pick(i) {
     if (S.litter.has(i) || !litter[i]) return;
@@ -178,7 +178,7 @@ export function mountRestoreDay(root, ctx) {
   }
   function answer(id) {
     if (id === 'source') { d.reason = 'source'; ctx.sound('discover'); ctx.finish(); return; }
-    ctx.nudge('p09:why', [id === 'animals' ? '먹이와 살 곳이 없을 때 온 동물은 다시 떠났어. 맨 처음 고친 곳을 눌러 봐.' : '가만히 둔 물가는 더 더러워졌어. 맨 처음 고친 곳을 눌러 봐.', '우리가 맨 처음에 한 일을 떠올려 봐.', '더러운 물과 맨땅을 어떻게 바꿨지?']);
+    ctx.nudge('p09:why', [id === 'animals' ? '먹이와 살 곳이 없을 때 온 동물은 다시 떠났어. 맨 처음 고친 곳을 눌러 봐.' : '가만히 둔 물가는 더 더러워졌어. 맨 처음 고친 곳을 눌러 봐.', '우리가 맨 처음에 한 일이 뭐였지? 그곳을 눌러 봐.', '더러운 물을 어떻게 바꿨지? 맨 처음 고친 곳을 눌러 봐.']);
     S.look = 'why'; update();
   }
   function act(value) {

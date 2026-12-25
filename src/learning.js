@@ -79,6 +79,7 @@ export function activityHint(id, d, context = {}, level = 0) {
   if (level === 2) {
     if (id === 'p01' && (!d.current || d.found.includes(d.current))) return '아직 살펴보지 않은 돋보기 표시를 눌러. 무엇이 보이는지 자세히 봐.';
     if (id === 'p02' && (guidance.selector?.includes('transfer') || again('p02').includes('seawater'))) return seawaterFeedback.hint;
+    if (['p02', 'p03'].includes(id) && again(id).length) return guidance.text; // 「카드를 다시 눌러」 would send the child to a card that is shut
   }
   return hint;
 }
@@ -104,7 +105,8 @@ export function activityGuidance(id, d, context = {}) {
       // 12-22: the full how-to (wind the wheel, or drag the cards) sits beside the button; the guide line only names the action.
       if (!Object.keys(d.groups).length) return action('시간 태엽을 돌려 봐.','[data-action="p02-wheel"]');
       const selected = context.selectedSpecimen || nextUnplaced(specimens, d.groups, id);
-      if (!selected && back.length) return action(back.includes('seawater') ? '시간 태엽을 돌려 바닷물을 다시 살펴봐.' : '시간 태엽을 돌려 돌아온 카드를 다시 살펴봐.','[data-action="p02-wheel"]');
+      if (back.includes('seawater')) return action('시간 태엽을 돌려 바닷물을 다시 살펴봐.','[data-action="p02-wheel"]'); // also while a sorted card is picked up to compare
+      if (!selected && back.length) return action('시간 태엽을 돌려 돌아온 카드를 다시 살펴봐.','[data-action="p02-wheel"]');
       if (selected) return options(`${specimens.find(item => item.id===selected).name} 카드를 어느 상자에 놓을까?`,'[data-action="specimen-place"]');
       if (!specimens.every(item => d.groups[item.id]===item.type)) return options('다시 살펴볼 카드를 골라 봐.','[data-action="specimen-pick"]');
       return options('바닷물 자체를 두 상자 중 어디에 놓을까?','[data-action="transfer"]');
@@ -139,9 +141,10 @@ export function activityGuidance(id, d, context = {}) {
       if (back.length) return action('단서를 눌러 다시 읽어 봐.','[data-action="cause-look"]');
       const next = ['action','change','impact'].find(key => d.picks[key]===undefined);
       if (!Object.keys(d.picks).length) return action('손전등으로 단서를 찾아봐. 카드를 끌어도 돼.','[data-action="p07-torch"]');
+      const left = ['', '한', '두', '세'][d.recheck?.length]; // how many slots are still to be changed, never which
       return next
         ? options('단서에 맞는 카드를 골라.',`[data-action="cause-pick"][data-value^="${next}:"]`)
-        : options('단서와 다시 비교해 볼 카드를 골라.','[data-action="cause-pick"]');
+        : options(left ? `단서와 견줘 봐. 바꿔 볼 곳이 ${left} 군데 남았어.` : '단서와 다시 비교해 볼 카드를 골라.','[data-action="cause-pick"]');
     }
     case 'p08': {
       if (riverReading(d)) return action(riverFound(d.policy).length ? '하나 더 있어. 또 어디가 달라졌어?' : '어디가 달라졌어? 사진에서 두 곳을 눌러.', '');
@@ -164,15 +167,16 @@ export function nextCue(id, d, context) {
 // None of them names the answer. A function takes what the try showed (a count, a role, the draft).
 // Wrong tries, in three steps. The first step answers the pick itself (which box, which card, which choice);
 // the next two step up by count: a clue to compare, then half of it worked together. None of them names the answer.
+// 2026-12-26: the guide line shows two lines at 1024 px, about 48 letters. What to do comes first, and the whole note stays under 46.
 export const retryNotes = {
   p02: (back, inLiving) => [inLiving && inLiving < back.length
       ? `생물 상자에서 ${inLiving}장, 비생물 상자에서 ${back.length - inLiving}장이 돌아왔어. 시간 태엽으로 다시 살펴봐.`
       : `${inLiving ? '생물' : '비생물'} 상자에 둔 카드 ${back.length}장이 돌아왔어. 시간 태엽으로 다시 살펴봐.`,
-    '돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 생각해 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 하나씩 견줘 봐.'],
-  p03: names => [`${names.join('·')} 카드가 돌아왔어. 카드를 눌러 적힌 글을 다시 읽어 봐.`, '카드에서 양분을 어디서 얻는지 찾아봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '무언가를 먹는 모습이 적힌 카드부터 자리를 찾아 주자. 그다음에 죽은 것에 붙어 자라는 카드를 찾아봐.'],
+    '시간 태엽을 돌려 돌아온 카드가 스스로 자라는지, 씨앗이나 알을 남기는지 봐.', '개구리는 자라고 알을 낳아. 돌아온 카드도 그런지 시간 태엽을 돌려 견줘 봐.'],
+  p03: names => [`${names.length > 3 ? `카드 ${names.length}장이` : `${names.join('·')} 카드가`} 돌아왔어. 카드를 눌러 적힌 글을 다시 읽어 봐.`, '돌아온 카드를 눌러 봐. 먹는 모습이 있어? 죽은 것에 붙어 있어?', '돌아온 카드를 하나씩 눌러 봐. 먹는 모습이 적힌 카드부터 자리를 찾아 주자.'],
   // reversed: the two do eat each other, the other way round; otherwise they are not linked at all.
   p05: reversed => [reversed ? '반대 방향이야. 누가 누구를 먹는지 먹이 수첩에서 찾아봐.' : '이 둘은 먹고 먹히는 사이가 아니야. 먹이 수첩을 열어 봐.',
-    '먹이 수첩을 열어 방금 고른 두 생물의 기록을 견줘 봐. 누가 누구를 먹는다고 적혀 있어?'],
+    '먹이 수첩을 열어 방금 고른 두 생물을 봐. 누가 누구를 먹는다고 적혀 있어?'],
   p06: pick => [{ always: '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 먹이 길을 봐.', kept: 'A와 B에서 똑같이 개구리가 사라졌어. B의 뱀까지 가는 화살표를 따라가 봐.' }[pick] || 'A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.',
     'B에서는 개구리가 없어도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', 'A에서도 풀부터 뱀까지 선을 따라가 봐. B와 달리 어디에서 막혀?'],
   // 2026-12-24: the pick is a thing in the forest (0 풀, 1 동물, 2 낙엽). The role that was pulled out is not the change it caused.
@@ -186,11 +190,17 @@ export const retryNotes = {
     ? ['B에서 메뚜기와 개구리 사이의 화살표를 찾아봐. 몇 개야?', '개구리는 무엇을 먹어? 그 먹이가 줄면 어떻게 될까?', '메뚜기에서 개구리까지 화살표를 손가락으로 짚어 봐. 사이에 다른 생물이 있어?']
     : ['뱀이 메뚜기를 먹어? B에서 메뚜기부터 뱀까지 화살표를 따라가 봐.', '메뚜기와 뱀 사이에 어떤 생물이 있는지 찾아봐.', '메뚜기에서 뱀까지 화살표를 손가락으로 짚어 봐. 중간에 어떤 생물을 지나?'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
-  p07: (wrong, keys) => [`${wrong.length}칸이 달라. 단서를 눌러 다시 읽어 봐.`, keys, '단서 문장을 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
+  p07: wrong => [`${wrong.length}칸이 달라. 단서를 눌러 다시 읽어 봐.`, '단서를 눌러 봐. 눈여겨볼 낱말 세 개를 알려 줄게.', '단서를 눌러 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
   p08: policy => ['거기는 처음과 같아. 「처음」 사진을 꾹 눌러 견줘 봐.', '「처음」 사진을 꾹 눌렀다가 떼어 봐. 그때 달라지는 곳이 있어?',
     policy === 'neglect' ? '물 색, 땅에 떨어진 것, 물가의 풀을 하나씩 견줘 봐.' : '배수구 아래와 그루터기 주변을 하나씩 견줘 봐.'],
 };
 // Said back after a right answer: the evidence the student just saw.
+// The two questions after the cards: the look first (시간 태엽, 빵), then what to compare.
+Object.assign(retryNotes, {
+  p02sea: ['시간 태엽을 돌려 봐. 그 안에 사는 생물 말고 바닷물 자체를 나누는 거야.', '시간 태엽을 돌려 바닷물이 스스로 자라는지 봐. 물 카드와 견줘 봐.', '시간 태엽을 돌려 봐. 바닷물도 물이야. 물 카드는 어느 상자에 놓았지?'],
+  p03mold: pick => [`빵을 다시 눌러 봐. ${pick === 'producer' ? '햇빛을 받아 양분을 만드는 푸른 잎이 보여?' : '곰팡이가 무엇을 잡아먹는 모습이 보여?'}`,
+    '빵을 다시 눌러 봐. 버섯이 자란 죽은 나무는 어떻게 됐었지?', '빵을 다시 눌러 봐. 곰팡이는 버섯처럼 자라. 버섯은 어느 역할이었지?'],
+});
 export const proofNotes = {
   p02: '생물은 스스로 자라. 물·햇빛·흙·공기·돌은 생물이 사는 환경이야.',
   p03: '풀·해바라기는 양분을 만들고, 개구리·애벌레는 다른 생물을 먹고, 버섯은 분해해.',

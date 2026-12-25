@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, garden, linkFood } from '../src/engine.js';
-import { activityGuidance, activityHint } from '../src/learning.js';
+import { activityGuidance, activityHint, retryNotes } from '../src/learning.js';
 import { reads, again, lookAgain, looked, forget, shutChoices, nextUnplaced } from '../src/progress.js';
-import { roleCards, specimens } from '../src/data.js';
+import { roleCards, specimens, causes } from '../src/data.js';
 import { session as river, resetSession, nextMove } from '../src/restore-day.js';
 import { session as glass, asking, gardenMove } from '../src/glass-garden.js';
 
@@ -58,4 +58,34 @@ test('while the seawater question is shut, the last hint is still about the seaw
     assert.match(activityGuidance('p02', d).selector, /p02-wheel/);
     assert.match(activityHint('p02', d, {}, 2), /물 카드.*바닷물 자체/);
   } finally { reads.clear(); }
+});
+
+test('notes, hints and the glow point at the same thing while the choices are shut', () => {
+  reads.clear(); const d = drafts();
+  try {
+    for (const c of specimens) d.p02.groups[c.id] = c.type;
+    lookAgain('p02', 'seawater'); // the hint speaks of the water card, so it may be picked up to compare: the guide still shows the wheel
+    assert.match(activityGuidance('p02', d.p02, { selectedSpecimen: 'water' }).selector, /p02-wheel/);
+    reads.clear(); delete d.p02.groups.stone; lookAgain('p02', 'stone');
+    assert.match(activityHint('p02', d.p02, {}, 2), /시간 태엽/);
+    for (const c of roleCards) d.p03.roles[c.id] = c.role;
+    delete d.p03.roles[roleCards[0].id]; lookAgain('p03', roleCards[0].id);
+    assert.match(activityHint('p03', d.p03, {}, 2), /돌아온 카드를 눌러/);
+  } finally { reads.clear(); }
+  assert.ok(retryNotes.p02([1, 2], 1).every(t => t.includes('시간 태엽')));
+  assert.ok(retryNotes.p03(['풀']).every(t => /카드를 (하나씩 )?눌러/.test(t)));
+  assert.ok(retryNotes.p05(true).every(t => t.includes('먹이 수첩')));
+  assert.ok(retryNotes.p07(['a']).every(t => t.includes('단서를 눌러')));
+  assert.ok(retryNotes.p02sea.every(t => t.startsWith('시간 태엽을 돌려')));
+  for (const pick of ['producer', 'consumer']) assert.ok(retryNotes.p03mold(pick).every(t => t.startsWith('빵을 다시 눌러 봐')));
+  // two lines at 1024 px hold about 48 letters (measured in the browser, 2026-12-26)
+  const notes = [...retryNotes.p02([1, 2], 1), ...retryNotes.p02(Array(10), 5), ...retryNotes.p02sea, ...retryNotes.p03(['애벌레', '낙엽버섯', '해바라기']), ...retryNotes.p03(Array(6).fill('해바라기')),
+    ...retryNotes.p03mold('producer'), ...retryNotes.p03mold('consumer'), ...retryNotes.p05(true), ...retryNotes.p05(false), ...retryNotes.p07([1, 2, 3]), ...causes.map(c => c.keys)];
+  for (const t of notes) assert.ok(t.length <= 50, `${t.length}: ${t}`);
+});
+
+test('the card board of p07 says how many places are left, and never which', () => {
+  reads.clear(); const d = drafts().p07; d.picks = { action: 1, change: 1, impact: 0 };
+  d.recheck = ['any', 'any']; assert.match(activityGuidance('p07', d).text, /두 군데 남았어/);
+  d.recheck = ['any']; assert.match(activityGuidance('p07', d).text, /한 군데 남았어/);
 });

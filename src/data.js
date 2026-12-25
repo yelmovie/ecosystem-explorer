@@ -33,10 +33,10 @@ export const observations = [
     proof: '햇빛은 자라지 않아. 풀잎은 이 빛을 받아 양분을 만들어.',
     retry: ['큰 그림에서 빛이 어디에 닿는지 봐.', '빛이 자라거나 새잎을 내는 모습이 보였어? 빛을 받는 풀잎과 견줘 봐.', '밝다고 살아 있는 건 아니야. 풀잎이 빛을 받아 무엇을 하는지 말하는 보기를 찾아봐.'] },
   { id: 'mushroom', name: '죽은 나무의 버섯', emoji: '🍄', x: 85, y: 73, look: 'obs-mushroom', text: '죽은 나무에 버섯이 자라고, 나무는 잘게 부서지고 있어.', choices: ['움직이지 않아 생물이 아니야.', '자라며 죽은 나무를 분해하는 생물이야.', '나무의 한 부분이라 생물이 아니야.'], correct: 1,
-    why: { 0: '풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 죽은 나무를 다시 살펴봐.', 2: '버섯은 나무 위에서 따로 자라났어. 버섯이 없는 곳의 나무와 견줘 봐.' },
+    why: { 0: '풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎과 죽은 나무를 봐.', 2: '버섯은 나무 위에서 따로 자라났어. 버섯이 없는 곳의 나무와 견줘 봐.' },
     proof: '버섯은 움직이지 않아도 자라. 버섯이 자란 곳의 죽은 나무는 잘게 부서지고 있었지.',
     // A wrong pick points back to what was seen: the grass and the mushroom, neither of which moves.
-    retry: ['풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎이 올라온 풀과 버섯이 자란 죽은 나무를 다시 살펴봐.', '풀도 움직이지 않았어. 그래도 풀에게서 무엇을 찾았는지 떠올려 봐.', '큰 그림에서 버섯 아래의 나무를 봐. 버섯이 없는 곳과 무엇이 달라?'] },
+    retry: ['풀과 버섯은 자리를 옮기지 않아도 어떤 변화가 보였지? 새잎과 죽은 나무를 봐.', '풀도 움직이지 않았어. 그래도 풀에게서 무엇을 찾았는지 떠올려 봐.', '큰 그림에서 버섯 아래의 나무를 봐. 버섯이 없는 곳과 무엇이 달라?'] },
 ];
 export const specimens = [
   { id: 'tree', name: '나무', emoji: '🌳', type: 'living' }, { id: 'frog', name: '개구리', emoji: '🐸', type: 'living' },
@@ -48,13 +48,10 @@ export const specimens = [
 ];
 // P03 +1: the same three roles in a new place (2022 교과서: 곰팡이·세균·버섯 = 분해자). why: the first hint for each wrong pick.
 export const roleTransfer = { answer: 'decomposer', text: '오래된 빵에 곰팡이가 피었고, 곰팡이가 핀 곳은 물러져 부서지고 있어.',
-  why: { producer: '곰팡이에 푸른 잎이 있어? 햇빛을 받아 양분을 만드는 모습이 보였는지 떠올려 봐.', consumer: '곰팡이가 무엇을 잡아먹는 모습이 보였어? 곰팡이가 붙은 빵이 어떻게 됐는지 봐.' },
-  hint: '앞에서 본 버섯 카드와 견줘 봐. 버섯이 자란 죽은 나무는 어떻게 됐었지?', last: '곰팡이도 버섯처럼 죽은 것이나 오래된 음식에 붙어 자라. 버섯은 어느 역할이었지?',
   success: '곰팡이는 빵을 분해하며 양분을 얻어. 버섯처럼 분해자야.' };
 export const seawaterFeedback = {
   retry: '지금 나누는 것은 바닷물 자체야. 그 안에 사는 생물과 구분해 봐.',
   hint: '앞에서 분류한 물 카드와 비교해. 바닷물 자체와 그 안에 사는 생물을 구분해서 생각해 봐.',
-  last: '물 카드를 어느 상자에 놓았는지 봐. 바닷물도 물이니, 물이 스스로 자라는지 떠올려 봐.',
   success: '바닷물 자체는 비생물 요소야.\n그 안에는 작은 생물이 살 수 있어.\n그 생물은 생물 요소로 나눠.'
 };
 // clue: what was seen, in words that are not the role's definition.
@@ -103,7 +100,7 @@ export const practiceActions = [
   {id:'share', text:'가족에게 물가를 지키는 방법 알리기', reason:'생태계를 돌보는 일에 함께 참여할 수 있어.'}
 ];
 // The second card of each kind is the other site's answer: both chains are true somewhere, so the clue decides.
-// keys: clue words for the second retry (they point at the clue, not at a card).
+// keys: clue words shown when the clue is looked at again (they point at the clue, not at a card).
 // P08 (2026-12-25): what really differs between river-before and each later picture, measured on the files. x, y: share of the
 // picture's width and height, r: share of its width. One change may cover several circles; any two changes are enough.
 export const riverSpots = {
@@ -126,11 +123,11 @@ export const riverSpots = {
 };
 export const causes = [
   { id: 'pollution', title: '물가의 단서', clue: '배수구 아래에서 물이 흐려졌고, 물고기가 줄었어.', action: ['오염 물질 흘려보내기', '나무 베어 내기'], change: ['물의 오염', '서식처 감소'], impact: ['물속 생물이 살기 어려워짐', '새가 살아갈 공간이 줄어듦'],
-    keys: '단서의 「배수구」, 「흐려졌고」, 「물고기」를 차례로 봐. 어느 카드가 이 낱말과 이어질까?',
+    keys: '단서의 「배수구」, 「흐려졌고」, 「물고기」는 어떤 카드와 이어질까?',
     // +1: the food-web organism this activity may reach first, with the relation that supports it.
     web: { organism: 'frog', reason: '개구리는 물가에서 지내. 물이 오염되면 개구리와 이어진 먹이 연결이 영향을 받을 수 있어.' } },
   { id: 'habitat', title: '숲의 단서', clue: '나무를 베어 낸 곳에서 새가 숨거나 둥지를 지을 곳이 줄었어.', action: ['나무 베어 내기', '오염 물질 흘려보내기'], change: ['서식처 감소', '물의 오염'], impact: ['새가 살아갈 공간이 줄어듦', '물속 생물이 살기 어려워짐'],
-    keys: '단서의 「베어 낸」, 「숨거나 둥지를 지을 곳」, 「새」를 차례로 봐. 어느 카드가 이 낱말과 이어질까?',
+    keys: '단서의 「베어 낸」, 「둥지를 지을 곳」, 「새」는 어떤 카드와 이어질까?',
     web: { organism: 'sparrow', reason: '참새는 숨고 둥지를 지을 곳이 필요해. 그런 곳이 줄면 참새와 이어진 먹이 연결이 영향을 받을 수 있어.' } },
 ];
 // L1 (2026-12-05): a prediction picked before the activity starts, compared after it is done. p04 and p06 already have
