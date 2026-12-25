@@ -213,6 +213,7 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .mission-guide.has
 /* ── 2026-12-24 (예리) P01: marks that stand out from the picture, and a magnifier that stays where it is put ── */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .observe-scene .observe-lens:not(#_):not(#__){
   width:clamp(170px,19vw,264px);aspect-ratio:512/418;translate:-28.5% -35.5%;left:20%;top:42%;z-index:6;animation:none;cursor:grab;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)}
+html body #app.activity-flow{overflow-x:clip} /* the magnifier's handle must not make the page slide sideways */
 html body #app .observe-lens span{animation:lens-bob 2.4s ease-in-out infinite;transform-origin:28.5% 35.5%}
 html body #app .observation-layout.is-inspecting .observe-lens span,html.reduced-motion body #app .observe-lens span{animation:none}
 .drag-ghost.lens-ghost.lens-ghost{width:clamp(170px,19vw,264px);filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)}

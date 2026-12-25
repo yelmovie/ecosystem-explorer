@@ -443,6 +443,7 @@ async function main() {
         const id = 'p' + String(i).padStart(2, '0');
         await page.goto(base + '/#' + id);
         await page.locator('.activity-page').waitFor(); // screens load on demand since 2026-11-14
+        await page.waitForFunction(() => document.documentElement.scrollWidth <= innerWidth + 2, null, { timeout: 4000 }).catch(() => {}); // the magnifier slides in; the assert below still decides
         if (id === 'p10') {
           if (await page.locator('.cert-paper').count()) await click('final-phase', 'ending');
           // The ending no longer has a back-to-design button (2026-11-17); open the design phase from the saved record.

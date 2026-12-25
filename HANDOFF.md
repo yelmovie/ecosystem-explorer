@@ -244,5 +244,7 @@
   - 누른 자리는 저장하지 않는다(p06과 같다). 도중에 새로고침하면 그 물가는 다시 찾는다. 두 물가를 다 읽으면 예전과 같은 `answer: 'evidence'`가 저장되고, `position`·`seen`·완료의 뜻은 그대로다.
   - 누르기 판정은 공통 부품 `src/spot-read.js`(`_shared/common-kit` 판 1 복사본)의 `spotAt`만 쓴다.
   - 도움말 둘째 줄(`hint-p08-2`)을 새로 녹음했다: `el-hint-p08-2-v2.mp3`, 도토 목소리 그대로, `eleven_v4`, 60자. 옛 파일은 그 자리에 남겨 두었다(쓰는 곳 없음).
+- 생물과 환경(p02): 빈 상자의 점선 동그라미가 단추를 덮어 첫 카드가 놓이지 않던 것, 태엽 줄이 있을 때 상자가 납작하던 것, 네 장부터 카드가 이름표를 가리던 것을 고쳤다(`activity-polish.css`).
+- 휴대폰 세로 화면에서 돋보기 손잡이 때문에 화면이 옆으로 밀리지 않게 했다.
 - 확인: 단위 테스트 143건·문법 검사·빌드 통과. 처음부터 인증서까지 전체 놀이(`verify-experience.cjs`), 교사 자동 시연, 기록 보호, 옛 저장(끝낸 것·하던 것), 키보드 조작, 다섯 화면 크기.
 - 점검 스크립트: `verify-experience.cjs`(p04·p06·p08), `verify-record-safety.cjs`(p04), `verify-playback.cjs`·`verify-responsive.cjs`(p08·p10)를 지금 조작에 맞췄다.
