@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, restoreState, accessible, evidenceCount, chapterDone, reachable, finalCheck } from '../src/engine.js';
+import { initialState, restoreState, accessible, evidenceCount, chapterDone, reachable, finalCheck, garden, gardenStep, linkFood, hungry, leavesWithout } from '../src/engine.js';
 import { activities, foodEdges, chainEdges, finalElements } from '../src/data.js';
+import { readFileSync } from 'node:fs';
 
 test('normal progression requires the previous activity; admin unlock never completes work', () => {
   const state=initialState();
@@ -117,4 +118,30 @@ test('successful initial design must be revised to survive grasshopper loss', ()
   d.edges.push('plants>caterpillar','caterpillar>frog','caterpillar>sparrow');
   assert.equal(finalCheck(d).success,true);
   d.elements=d.elements.filter(e=>e!=='water');assert.equal(finalCheck(d).success,false,'later changes invalidate success');
+});
+
+// 2026-12-25: the last activity is one glass dome (glass-garden.js).
+test('the glass goes one step at a time from bare ground to a cared-for food web',()=>{
+  const d=initialState().drafts.p10,put=(...ids)=>{d.elements.push(...ids);linkFood(d);};
+  assert.equal(gardenStep(d),'world');put(...garden.world);assert.equal(gardenStep(d),'chain');
+  put('snake','frog');assert.deepEqual(hungry(d),['frog']);put('grasshopper');assert.deepEqual(hungry(d),['grasshopper']);
+  put('plants');assert.deepEqual(hungry(d),[]);assert.equal(gardenStep(d),'first');assert.equal(d.edges.length,3);
+  assert.deepEqual(leavesWithout(d,'grasshopper'),[['frog'],['snake']],'a single chain empties wave by wave');
+  d.trials.push('흔들기: 개구리, 뱀 떠남');assert.equal(gardenStep(d),'friends');
+  put('sparrow');assert.deepEqual(leavesWithout(d,'grasshopper'),[['frog','sparrow'],['snake']],'one more eater is not one more food');
+  put('caterpillar','fungi');assert.deepEqual(leavesWithout(d,'grasshopper'),[]);assert.equal(gardenStep(d),'shake');assert.deepEqual([...d.edges].sort(),[...foodEdges].sort());
+  d.shock=true;assert.equal(gardenStep(d),'care');d.strategies=['source'];assert.equal(gardenStep(d),'care');
+  d.strategies.push('habitat');assert.equal(gardenStep(d),'done');assert.equal(finalCheck(d).success,true);
+});
+test('a half-done old design keeps its light, water, soil and trials; a finished one is not touched',()=>{
+  const old={phase:'design',initialized:true,elements:['light','soil','plants','frog','snake'],edges:['frog>snake'],strategies:['clean','source'],shock:true,tested:true,trials:['첫 시험: 먹이 길']};
+  const open=restoreState({version:1,completed:['p05'],drafts:{p10:old}}).drafts.p10;
+  assert.deepEqual([open.elements,open.edges,open.strategies,open.shock,open.trials],[['light','soil'],[],[],false,['첫 시험: 먹이 길']]);
+  assert.equal(gardenStep(open),'world');
+  open.elements.push('water','plants');open.spots={plants:[20,60],frog:['20',5],snake:[1,2,3],nobody:[1,1]};
+  const again=restoreState({version:1,completed:['p05'],drafts:{p10:open}}).drafts.p10;
+  assert.deepEqual(again.elements,['light','soil','water','plants'],'only the old workbench is turned over, once');assert.deepEqual(again.spots,{plants:[20,60]});
+  const saved=JSON.parse(readFileSync(new URL('./fixtures/completed-save-v1.json',import.meta.url),'utf8')),done=restoreState(saved);
+  assert.ok(done.completed.includes('p10'));for(const key of ['elements','edges','strategies','trials','shock','phase'])assert.deepEqual(done.drafts.p10[key],saved.drafts.p10[key],key);
+  assert.equal(gardenStep(done.drafts.p10),'done');
 });

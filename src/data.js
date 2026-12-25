@@ -137,7 +137,8 @@ export const stagePredictions = {
   p09: { ask: '더러워진 물가에 생물이 다시 돌아오게 하려면 어떻게 해야 할까?', fit: 'mix',
     options: [['mix', '물도 맑게 하고, 살 곳도 만들어야 해.'], ['water', '물만 맑게 하면 돼.']],
     result: '물이 맑아지고 살 곳이 생기자 생물이 차례로 돌아왔어.' },
-  p10: { ask: '내가 만든 생태계에서 메뚜기가 사라져도 뱀까지 양분이 이어지려면 무엇이 가장 중요할까?', fit: 'web',
-    options: [['web', '먹이 길이 여러 갈래로 이어진 그물'], ['many', '한 가지 생물을 아주 많이 두기'], ['strong', '가장 힘센 동물 하나']],
+  // Asked inside the glass, right after the single food chain fell apart (src/glass-garden.js).
+  p10: { ask: '어떻게 하면 버틸까?', fit: 'web',
+    options: [['web', '먹이를 여러 가지로'], ['many', '메뚜기를 아주 많이'], ['strong', '힘센 동물 한 마리']],
     result: '먹이 길이 여러 갈래라 메뚜기 없이도 양분이 이어졌어.' },
 };

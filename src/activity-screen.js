@@ -1,22 +1,24 @@
 import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, organisms, foodEdges, strategies, practiceActions, stagePredictions } from './data.js';
 import { evidenceCount, reachable } from './engine.js';
-import { experimentView, finalView, causeView, compareView, timeView } from './experiences.js';
+import { experimentView, causeView, compareView, timeView } from './experiences.js';
 import { activityGuidance, activityHint, learningNotes } from './learning.js';
 import { emphasizeConcept } from './concept-focus.js';
 import { nextUnplaced, readyToRecord, activityProgress } from './progress.js';
 import { specimenArt, riverArt, setArtStage } from './visuals.js';
 import { replaying, canReplay } from './achievement.js';
 import { restoreView } from './restore-day.js';
+import { gardenView } from './glass-garden.js';
 
 export { mountConceptRecall } from './concept-recall.js';
 export { emphasizeConcept } from './concept-focus.js';
 export { timeReflection } from './experiences.js';
 export { mountInteractions } from './interactions.js';
 export { mountRestoreDay } from './restore-day.js';
+export { mountGarden } from './glass-garden.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { playbackStep, playbackDelay } from './playback.js';
 export { mountTorch } from './torch.js';
-export { readyToRecord, activityProgress, nextUnplaced, nextConnection, importFoodWeb, reads, p06Unread, p06Effects, p06Step, p06Next, effectAnswers } from './progress.js';
+export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, p06Unread, p06Effects, p06Step, p06Next, effectAnswers } from './progress.js';
 export { orbMove, orbReset, orbEnded, orbLines } from './orb.js';
 export { playFeedback } from './feedback.js';
 export { mountTimeWheel, wheelItems } from './time-wheel.js';
@@ -27,7 +29,7 @@ const stageTitles = {
   p01: '물가 관찰', p02: '생물과 환경', p03: '생물의 역할', p04: '생태계 모형 실험',
   p05: '먹이그물 잇기', p06: '양분 구슬', p07: '변화의 원인', p08: '물가의 전후', p09: '물가 되살리기',
 };
-const finalTitles = { report: '최종 보고', design: '생태계 설계', ending: '탐험 마무리', certificate: '인증서' };
+const finalTitles = { report: '최종 보고', design: '유리 속 생태계', ending: '탐험 마무리', certificate: '인증서' };
 
 export function createActivityView(context) {
   const { btn, choice, icon, tag, moa, esc, missionEntry } = context;
@@ -40,7 +42,7 @@ export function createActivityView(context) {
   function guidanceContext() {
     const { state, route } = context;
     return {
-      completed:state.completed.includes(route)&&!replaying(state,route),selectedSpecimen:context.selectedSpecimen,selectedRole:context.selectedRole,designTab:context.designTab
+      completed:state.completed.includes(route)&&!replaying(state,route),selectedSpecimen:context.selectedSpecimen,selectedRole:context.selectedRole
     };
   }
   // L1 (2026-12-05): before an activity starts, the student picks a prediction (p04 and p06 ask their own inside).
@@ -48,7 +50,7 @@ export function createActivityView(context) {
   function predicting(id) {
     const { state } = context;
     if(!stagePredictions[id]||context.studentState||state.predictions?.[id]||state.completed.includes(id))return false;
-    return id!=='p10'||(state.drafts.p10.phase==='design'&&!state.drafts.p10.tested&&!state.drafts.p10.trials.length);
+    return id!=='p10'; // p10 asks inside the glass, after the first shake
   }
   function predictionCard(id) {
     const item=stagePredictions[id];
@@ -193,7 +195,7 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
 <p>${state.completed.includes(records[i])?c.summary:'아직 조사하지 않은 기록이야.'}</p></div></article>`).join('')}</div><div class="work-footer">${btn(`${icon('book')} 내 조사 기록`,'report-details','',
     'button')}${btn(`설계 시작${icon('next')}`,'final-start','','button primary')}</div>`;
   }
-  function finalDesign(){const { state } = context;return finalView(state.drafts.p10,{btn,choice,icon,tag,webGraph,savedWeb:state.completed.includes('p05')&&readyToRecord('p05',state.drafts.p05)},context.designTab);}
+  const finalDesign=()=>gardenView(btn(`${icon('trophy')} 복원 완료`,'final-finish','','button golden'));
 
   // 완료 날짜가 없는 옛 기록은 인증서를 여는 날로 보여 준다(형식 2026. 11. 22.).
   const certificateDate=(t=new Date())=>`${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()}.`;

@@ -10,7 +10,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
 (async()=>{
   await fs.mkdir(output,{recursive:true});
   const {initialState}=await import(pathToFileURL(path.join(root,'src/engine.js')));
-  const {organisms,foodEdges,stagePredictions}=await import(pathToFileURL(path.join(root,'src/data.js')));
+  const {stagePredictions}=await import(pathToFileURL(path.join(root,'src/data.js')));
   const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--disable-crash-reporter','--mute-audio','--disk-cache-dir='+path.join(output,'cache')]});
   const checks=[],errors=[];
   const check=message=>{checks.push(message);console.log(message);};
@@ -22,7 +22,7 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     const stored=()=>page.evaluate(k=>localStorage.getItem(k),key);
     const status=()=>page.locator('.playback-status').textContent();
     const stopped=()=>page.waitForFunction(()=>document.querySelector('[data-action="playback-toggle"]')?.getAttribute('aria-pressed')==='false');
-    const stoppedAt=async text=>{await page.waitForFunction(t=>document.querySelector('.playback-status')?.textContent===t,text,{timeout:20000});await stopped();};
+    const stoppedAt=async(text,timeout=20000)=>{await page.waitForFunction(t=>document.querySelector('.playback-status')?.textContent===t,text,{timeout});await stopped();};
     const range=()=>page.locator('#time-range').inputValue();
     let record='';
     // Seed a student record, open the teacher preview from settings, then go to the activity inside the preview.
@@ -79,14 +79,15 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     await preview('p09',s=>s.drafts.p09.selected=['clean','trees']);await click('playback-speed','2');await click('playback-toggle');await stoppedAt('누구를 부를지 고를 차례');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('river playback heals the places and leaves the food order to the class');
-    await preview('p10',s=>Object.assign(s.drafts.p10,{phase:'design',initialized:true,elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']}));
-    await click('playback-speed','2');await click('playback-toggle');await stoppedAt('시험 완료 · 결과를 확인해');
+    await preview('p10',s=>Object.assign(s.drafts.p10,{phase:'design',elements:['light','water','soil']}));
+    await click('playback-speed','2');await click('playback-toggle');await stoppedAt('사람이 할 일을 고를 차례',60000);
+    assert.equal(await page.locator('.gg').getAttribute('data-view'),'care');
     assert.equal(await page.evaluate(()=>location.hash),'#p10');await untouched();
     await page.screenshot({path:path.join(output,'autoplay-final.png')});
-    check('final playback runs the authored design and its shock test without creating a design or completion');
+    check('glass playback fills the glass and shakes it twice, then leaves what people can do to the class');
     await preview('p08');await click('playback-speed','2');await click('playback-toggle');await page.waitForTimeout(200);await page.evaluate(()=>{location.hash='map';});
     await page.waitForTimeout(1600);assert.equal(await page.evaluate(()=>location.hash),'#map');await untouched();
     check('leaving the stage cancels the scheduled action');
     assert.deepEqual(errors,[]);await fs.writeFile(path.join(output,'playback-result.json'),JSON.stringify({checks,errors},null,2));console.log(JSON.stringify({checks,errors},null,2));
-  }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exitCode=1;});
+  }finally{await Promise.race([browser.close(),new Promise(done=>setTimeout(done,8000))]);}
+})().then(()=>process.exit(0),e=>{console.error(e);process.exit(1);});

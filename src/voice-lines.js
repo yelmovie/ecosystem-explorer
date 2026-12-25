@@ -2,6 +2,7 @@ import { residents } from './residents.js';
 import { orbLines } from './orb.js';
 import { torchLines } from './torch.js';
 import { wheelLines } from './time-wheel.js';
+import { gardenLines, gardenHints } from './glass-garden.js';
 export const voiceLines = [
   {
     "id": "welcome",
@@ -580,12 +581,6 @@ export const voiceLines = [
     "src": "./assets/audio/voices/el-hint-p09-5.mp3"
   },
   {
-    "id": "hint-p10-2",
-    "speaker": "도토",
-    "text": "점검 기록에서 확인할 항목을 찾아 해당 탭을 눌러 봐.",
-    "src": "./assets/audio/voices/el-hint-p10-2.mp3"
-  },
-  {
     "id": "concept-p06-1",
     "speaker": "모아",
     "text": "A는 한 갈래 사슬, B는 여러 갈래 그물이야.",
@@ -796,7 +791,7 @@ export const voiceLines = [
     "src": "./assets/audio/voices/story-finale-4.mp3"
   },
   // Mini games (2026-12-24): 도토, the same voice as the hints. The words live in each game's file.
-  ...[['orb-p06', orbLines], ['torch-p07', torchLines], ['wheel-p02', wheelLines]].flatMap(([g, lines]) => Object.entries(lines).map(([key, text]) => ({ id: `${g}-${key}`, speaker: '도토', text, src: `./assets/audio/voices/${g}-${key}.mp3` }))),
+  ...[['orb-p06', orbLines], ['torch-p07', torchLines], ['wheel-p02', wheelLines], ['garden-p10', gardenLines], ...Object.entries(gardenHints).map(([step, lines]) => [`hint-p10-${step}`, Object.fromEntries(lines.map((text, i) => [i + 1, text]))])].flatMap(([g, lines]) => Object.entries(lines).map(([key, text]) => ({ id: `${g}-${key}`, speaker: '도토', text, src: `./assets/audio/voices/${g}-${key}.mp3` }))),
   // Residents: the words live in residents.js, so the bubble and the voice can never differ.
   ...residents.flatMap((r, i) => [['arrive', r.arrive], ['thanks', r.thanks], ...r.chat.map((text, k) => [`chat-${k + 1}`, text])].map(([kind, text]) => ({ id: `resident-${i + 1}-${kind}`, speaker: r.name, text, src: `./assets/audio/voices/resident-${i + 1}-${kind}.mp3` })))
 ];

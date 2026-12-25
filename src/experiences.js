@@ -1,11 +1,9 @@
-import { roles, predictions, decomposerExplanation, finalElements, organisms, strategies, causes, chainEdges, foodEdges } from './data.js';
-import { finalCheck, reachable } from './engine.js';
+import { roles, predictions, decomposerExplanation, organisms, causes, chainEdges, foodEdges } from './data.js';
+import { reachable } from './engine.js';
 import { specimenArt, riverArt, clueArt, causeArt } from './visuals.js';
-import { foodEvidence } from './learning.js';
 import { torchSvg } from './torch.js';
 import { readyToRecord, rolesTried, p06Step, p06Next } from './progress.js';
 import { orbEdges, orbState, orbEnded } from './orb.js';
-const htmlText=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 // P04 (2026-12-24): no bars. The forest itself changes when a role is gone (grass gone or spreading, animals hungry, leaves
 // piling up); the student holds the 「처음」 photo to see the start again and taps what changed. --k (0 → 1) is how far it went.
@@ -129,31 +127,6 @@ export function timeView(d,ui) {
 <div class="comparison-handle" style="--handle-position:${100-d.position}%" aria-hidden="true"><span>↔</span></div></div><label class="sr-only" for="time-range">전후 비교</label><div class="time-scrub-controls">\
 <input id="time-range" dir="rtl" aria-label="변화 후 장면 넓히기" type="range" min="0" max="100" value="${d.position}"></div><div class="time-observation sr-only"><b>배수구의 물 · 그루터기의 풀</b><span>확인한 장면 ${d.seen.length}/4</span></div>\
 </section><div class="time-reflection">${timeReflection(d,ui)}</div>`;
-}
-
-export function finalView(d, ui, tab) {
-  const {btn,choice,icon,webGraph,savedWeb}=ui,result=finalCheck(d);
-  const tabs=[['elements','1 요소','sun'],['connections','2 먹이 길','web'],['policies','3 보전 대책','leaf']];
-  const elementCard=e=>btn(`<span>${specimenArt(e.id)}</span><b>${e.name}</b>${d.elements.includes(e.id)?'<i>✓</i>':''}`,'element',e.id,`element ${d.elements.includes(e.id)?'selected':''}`,
-  `data-drag="element" data-item="${e.id}" aria-pressed="${d.elements.includes(e.id)}" aria-label="${e.name} ${d.elements.includes(e.id)?'거두기':'배치'}"`);
-  const foodGuide=`<p class="connection-how">먹히는 생물을 누른 뒤 먹는 생물을 눌러 이어.</p><details class="compact-food-guide" open><summary>먹이 수첩</summary><div>${organisms.map(o=>`<p><b>${specimenArt(o.id,'inline-art')} ${o.name}</b><span>${foodEvidence[o.id]}</span></p>`).join('')}</div></details>`;
-  const palette=tab==='elements'?
-    `${savedWeb&&!foodEdges.every(edge=>d.edges.includes(edge))?`<div class="saved-web-import">${btn('내 먹이그물 가져오기','final-import','',
-    'button secondary')}</div>`:''}<div class="element-grid organism-elements">${finalElements.slice(0,6).map(elementCard).join('')}</div><div class="element-grid environment-elements">${finalElements.slice(6).map(elementCard).join('')}</div>`:
-    tab==='connections'?`<div class="connection-tools"><b class="connection-count">연결 ${d.edges.length}/8</b>${btn(`${icon('reset')} 마지막 선 지우기`,'final-undo','','button',d.edges.length?'':'disabled')}</div>${foodGuide}`:
-    `<div class="choices policy-choices">${strategies.map(s=>choice(`${specimenArt(s.id,'inline-art')} ${s.name}`,'final-strategy',s.id,d.strategies.includes(s.id))).join('')}</div>`;
-  const feedback=d.tested?result.success?
-    `<b class="test-success">✓ ${d.shock?'메뚜기 없이도 먹이 길이 이어져!':'첫 시험 통과'}</b>`:
-    `<div class="diagnosis-chips" aria-label="시험 결과">${result.checks.map(c=>`<span class="${c.ok?'ok':'needs-work'}">${icon(c.ok?'check':'info')}<span class="sr-only">${c.ok?'통과: ':'다시 보기: '}</span>${c.name}</span>`).join('')}</div>`:'';
-  const environment=finalElements.slice(6).filter(e=>d.elements.includes(e.id));
-  return `<div class="design-tabs" role="group" aria-label="생태계 설계 단계">${tabs.map(([id,t,art])=>btn(`${icon(art)}${t}`,'design-tab',id,`button ${tab===id?'selected':''}`,`aria-pressed="${tab===id}"`)).join('')}</div>\
-<div class="final-layout"><aside class="element-palette" data-tab="${tab}" aria-label="${tabs.find(([id])=>id===tab)[1]}">${palette}</aside><section class="design-area">\
-<div class="final-habitat" data-drop="element" data-group="habitat"><div class="environment-tokens">\
-${d.shock?'<b class="design-stage-label">메뚜기 없이 시험</b>':''}${environment.map(e=>`<span>${specimenArt(e.id)} ${e.name}</span>`).join('')}</div>${d.elements.some(id=>organisms.some(o=>o.id===id))?webGraph(d.edges,{
-  active:d.elements,selected:d.selected,removed:d.shock?'grasshopper':'',action:'final-edge',graphId:'final'}):`<div class="empty-habitat">${specimenArt('plants')}<h3>나만의 생태계</h3>\
-</div>`}</div>${feedback?`<div class="design-feedback" aria-live="polite">${feedback}</div>`:''}</section></div><div class="work-footer final-footer"><details class="food-help">\
-<summary>시험 기록 · ${d.trials.length}회</summary><ol>${d.trials.map(t=>`<li>${htmlText(t)}</li>`).join('')}</ol></details><div class="run-controls">${d.tested&&result.success?(d.shock?btn(`${icon('trophy')} 복원 완료`,
-  'final-finish','','button golden'):btn('메뚜기 없이 시험','final-shock','','button golden')):btn(`${icon('play')} ${d.shock?'수정안 시험':'생태계 시험'}`,'final-run','','button primary')}</div></div>`;
 }
 
 // P07 +1: pick one human activity and see which food links it may reach, with the clue and the relation behind it.

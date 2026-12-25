@@ -1,7 +1,8 @@
 import { learningNotes } from './teaching-content.js';
 export { learningNotes, curriculum } from './teaching-content.js';
-import { finalCheck, placeReady, allBack } from './engine.js';
+import { gardenStep, placeReady, allBack } from './engine.js';
 import { nextMove } from './restore-day.js';
+import { gardenMove, gardenHints } from './glass-garden.js';
 import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
 import { rolesTried, p06Step, p06Next, p06Effects } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
@@ -42,7 +43,6 @@ export const hints = {
   p07: ['현장 단서를 읽고 맞는 카드를 눌러. 빈칸에 바로 놓여.', '단서에서 처음에 일어난 일과 그 뒤 달라진 것을 찾아봐.', '현장 단서와 빈칸 제목을 다시 읽어 봐. 고른 카드가 그 칸의 질문에 답하는지 비교해.'],
   p08: ['사진 위를 직접 쓸어 전후를 비교해 봐.', '위의 대책 카드를 누르면 시간이 흘러. 사진 위를 쓸어서 다시 볼 수도 있어.', '다른 대책을 눌러 같은 곳을 다시 봐. 배수구 아래와 그루터기 주변이 각각 어떻게 달라졌는지 비교해.'],
   p09: ['도와줄 곳을 하나 골라 봐. 물, 쓰레기, 언덕 어디든 좋아.', '더러운 물은 어디에서 나올까? 나오는 곳을 막아야 다시 더러워지지 않아.', '거름망은 배수구에, 쓰레기는 바구니에, 어린나무는 구멍에 놓아 봐.'],
-  p10: ['조사 기록을 참고해서 요소와 먹이 길, 보전 대책을 살펴봐.', '점검 기록에서 확인할 항목을 찾아 해당 탭을 눌러 봐.', '해당 탭에서 한 가지를 바꾸고 다시 시험해. 점검 기록에서 바꾸기 전과 뒤를 비교해 봐.'],
 };
 
 // Start with the current tool; deeper hints explain how to inspect the evidence.
@@ -65,6 +65,7 @@ export function activityHint(id, d, context = {}, level = 0) {
   if (id === 'p09' && level > 0 && !context.completed && placeReady(d)) return allBack(d)
     ? '맨 처음에 한 일을 떠올려 봐. 무엇을 막고, 무엇을 심었지?'
     : '동물은 먹이가 있어야 살 수 있어. 먹이가 되는 것부터 불러 봐.';
+  if (id === 'p10') return level && d.phase === 'design' && gardenHints[gardenStep(d).replace('shake', 'first')]?.[level - 1] || guidance.text;
   if (context.completed || !hint) return guidance.text || hint || '';
   if (level === 0) {
     const initial = (id === 'p01' && !d.current && !d.found.length) ||
@@ -77,16 +78,6 @@ export function activityHint(id, d, context = {}, level = 0) {
   if (level === 2) {
     if (id === 'p01' && (!d.current || d.found.includes(d.current))) return '아직 살펴보지 않은 돋보기 표시를 눌러. 무엇이 보이는지 자세히 봐.';
     if (id === 'p02' && guidance.selector?.includes('transfer')) return seawaterFeedback.hint;
-    if (id === 'p10') {
-      if (d.phase !== 'design' || guidance.selector?.includes('final-finish') || guidance.selector?.includes('final-shock')) return guidance.text;
-      if (!d.tested) {
-        if (guidance.selector?.includes('final-run')) return d.shock
-          ? '수정안 시험을 눌러. 바꾸기 전과 뒤에 어떤 먹이 길이 남았는지 시험 기록을 비교해.'
-          : '생태계 시험을 눌러. 결과를 읽고 다시 살펴볼 항목을 골라 봐.';
-        return guidance.text;
-      }
-      return finalCheck(d).checks.find(check=>!check.ok)?.hint || guidance.text;
-    }
   }
   return hint;
 }
@@ -154,25 +145,7 @@ export function activityGuidance(id, d, context = {}) {
         : '대책을 세웠을 때 같은 물가의 변화를 봐.',`[data-action="time-policy"][data-value="${next}"]`);
     }
     case 'p09': return nextMove(d);
-    case 'p10': {
-      if (d.phase==='report') return action('앞에서 모은 증거를 살펴보고 설계를 시작해.','[data-action="final-start"]');
-      const result = finalCheck(d);
-      const basicElements = ['light','water','soil','plants','fungi','frog','sparrow','snake'].every(value => d.elements.includes(value));
-      const hasPrey = d.shock ? d.elements.includes('caterpillar') : ['grasshopper','caterpillar'].some(value => d.elements.includes(value));
-      if (!basicElements || !hasPrey) return context.designTab==='elements'
-        ? options(d.shock&&!hasPrey?'빠진 생물 없이 이어질까? 모형과 카드를 비교해 봐.':'모형에 놓을 요소를 골라.','[data-action="element"]')
-        : action('「1 요소」에서 모형에 넣을 카드를 살펴봐.','[data-action="design-tab"][data-value="elements"]');
-      if (!result.checks[2].ok) return context.designTab==='connections'
-        ? options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node')
-        : action('2 먹이 길을 눌러 화살표가 어디까지 이어지는지 살펴봐.','[data-action="design-tab"][data-value="connections"]');
-      if (!result.checks[3].ok) return context.designTab==='policies'
-        ? options('물가를 돌볼 대책을 골라.','[data-action="final-strategy"]')
-        : action('3 보전 대책을 눌러 물가를 돌볼 방법을 골라.','[data-action="design-tab"][data-value="policies"]');
-      if (!d.tested) return action(d.shock?'수정안 시험을 눌러 바꾼 먹이 길을 확인해.':'생태계 시험을 눌러 설계를 확인해.','[data-action="final-run"]');
-      return d.shock
-        ? action('변화 시험 통과! 복원 완료를 눌러 탐험을 마무리해.','[data-action="final-finish"]')
-        : action('이번에는 메뚜기 없이 시험을 눌러 다른 먹이 길이 남는지 확인해.','[data-action="final-shock"]');
-    }
+    case 'p10': return d.phase === 'report' ? action('앞에서 모은 증거를 살펴보고 설계를 시작해.','[data-action="final-start"]') : gardenMove(d);
     default: return action('','');
   }
 }

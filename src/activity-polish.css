@@ -46,7 +46,6 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-findings .c
 /* 7. P09: the result reads as pictures and bars on the left, two questions on the right. */
 
 /* 8. P10: short element names stay on one line. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element b:not(#_){white-space:nowrap}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-controls .text-button:not(#_){align-self:flex-start;min-height:48px;padding:8px 16px;border-radius:12px;background:#fffdf4;box-shadow:0 3px 0 #1a352826;text-decoration:none;font-weight:800;color:#17382d}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .cause-findings .cause-plus>summary:not(#_){display:inline-flex;align-items:center;min-height:48px;padding:6px 16px;border-radius:12px;background:#fffdf4;box-shadow:0 3px 0 #1a352826;font-weight:800;color:#17382d}
 html body #app.activity-shell .stage-page .observation-layout.is-inspecting.note-left:not(#_){grid-template-columns:minmax(280px,min(34vw,420px)) minmax(0,1fr)}
@@ -183,7 +182,6 @@ html body #app.activity-shell .stage-page .time-reflection .completion-actions .
 html body #app.activity-shell .stage-page .time-reflection .completion-actions .button.primary:not(#_):not(#__){flex:1 1 100%}
 /* p09: the result card had no inner margin, so the bar names touched its edge. */
 /* p10: how to join two animals, above the food notebook that now stays open in the empty column. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .connection-how:not(#_):not(#__){margin:10px 0 4px;font-size:var(--support-size);line-height:1.4;word-break:keep-all}
 
 /* 2026-12-22 round 2: bars the student presses to read the graph (p04 most-moved bar, p09 bars short of the care line). */
 
@@ -292,18 +290,4 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .experiment-verdic
 .reduced-motion .tank-scene *{animation:none!important}
 
 /* 2026-12-24 (예리) P10: the parts are solid ringed discs like every other card, and as large as their cell allows. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element:not(#_):not(#__){position:relative;padding:6px 2px;overflow:visible}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element>span:not(#_):not(#__){position:relative;display:grid;place-items:center;width:min(100% - 14px,110px,max(44px,(100dvh - 330px)/5));aspect-ratio:1;margin:0 auto 6px;border-radius:50%;background:#fffdf1;
-  box-shadow:0 0 0 3px #fff,0 0 0 6px #17493a,0 8px 12px #0b241959}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element .specimen-art:not(#_):not(#__){width:82%;height:82%;object-fit:contain;filter:none}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element.selected>span:not(#_):not(#__){background:#fff3c4;box-shadow:0 0 0 4px #ffcf45,0 0 0 7px #17493a,0 0 16px 6px #ffe48f}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element.selected>b:not(#_):not(#__){grid-column:1/-1;text-align:center}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .element-grid .element i:not(#_):not(#__){display:none}
-html body #app .stage-page .element-grid .element.selected>span:not(#_)::after{content:"✓";position:absolute;top:-4px;right:-6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:#17493a;color:#fff;font-size:15px;font-weight:900}
 /* The four care cards: the same ringed pictures, sharing the empty height of their panel. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices:not(#_):not(#__){display:grid;gap:10px}
-html body #app.activity-shell .stage-page .policy-choices:not(#_):not(#__){flex:1;min-height:0;grid-auto-rows:minmax(48px,1fr)}
-html body #app.activity-flow .stage-page .policy-choices:not(#_):not(#__){grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices .choice:not(#_):not(#__){height:auto;min-height:72px;padding:8px 12px}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices .choice-label:not(#_):not(#__){display:flex;align-items:center;gap:16px;font-weight:700}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .policy-choices .specimen-art:not(#_):not(#__){flex:none;width:clamp(48px,11dvh,92px);height:auto;aspect-ratio:1;padding:5px;border-radius:50%;background:#fffdf1;object-fit:contain;filter:none;box-shadow:0 0 0 3px #17493a,0 5px 8px #0b241940}

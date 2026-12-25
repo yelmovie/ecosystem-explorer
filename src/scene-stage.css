@@ -322,7 +322,6 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .ending-report{pad
 html body #app:is(.activity-shell,.activity-flow) .stage-page .certificate>.eyebrow{color:#5a6747}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .certificate small{color:#5f6752}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .certificate-stats span{color:#56634a}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .final-footer>.food-help>summary{width:fit-content;padding:2px 14px;border-radius:999px;background:#fffdf4eb;box-shadow:0 2px 0 #6d654c22;color:#203f34}
 /* 2026-11-21 이야기 영상(처음·마무리): 화면 전체 영상, 자막은 영상 안에 있고 건너뛰기만 오른쪽 아래에 둔다. */
 html body dialog#modal.story-modal{position:fixed;inset:0;display:block;width:100dvw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#000!important;box-shadow:none;overflow:hidden}
 html body dialog#modal.story-modal::backdrop{background:#000}

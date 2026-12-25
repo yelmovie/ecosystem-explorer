@@ -27,7 +27,7 @@ function voiceControl(host, id, caption = false) {
 import { loadScreen, loadStyle, waitForScreen, mapAssetsReady } from './screen-loaders.js';
 import { createRecordStore } from './storage.js';
 import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, playStep, stopAudio, mediaPriority, filmOpen, startMusic, setMusic } from './audio.js';
-import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, predictions, organisms, foodEdges, strategies, finalElements, causes, practiceActions, stagePredictions } from './data.js';
+import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, predictions, organisms, foodEdges, strategies, causes, practiceActions, stagePredictions } from './data.js';
 import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, finalCheck } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
 import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, moveOrb, placeRoleTransfer, placeTransfer } from './app-actions.js';
@@ -92,12 +92,12 @@ function announceOpening() {
   };
   setTimeout(attempt, 450);
 }
-let restoreDay=null; // P09: the mounted river (restore-day.js)
+let stagePlay=null; // P09 the river (restore-day.js), P10 the glass (glass-garden.js): mounted once, changed in place
 let feedbackEvent;
 let timeSweep=false,sweepFrame=0;
 // P01 magnifier, this visit only: the mark it was left on (id) or a free place in the scene ([x,y] as fractions).
 let lensAt=null,lensPoint=null,lensTime=0;
-let selectedSpecimen='', selectedRole='', hintLevel=0, hintOpen=false, designTab='elements', chainedSource='';
+let selectedSpecimen='', selectedRole='', hintLevel=0, hintOpen=false, chainedSource='';
 let playback={running:false,speed:1,cursor:0,message:'',finished:false}, simulatedPlayback=false;
 let mapNote = '', route = '', mapView, mapWeb, mapQuest, mapChapter = 0, historyRoutes = [], goingBack = false, toastTimer, focusBeforeModal, experimentTimer;
 let mapScreen, mapAssets, activityScreen, activityView, interactions, failure;
@@ -144,7 +144,6 @@ export const UI = {
   get activityScreen() { return activityScreen; }, set activityScreen(v) { activityScreen = v; },
   get activityView() { return activityView; }, set activityView(v) { activityView = v; },
   get chainedSource() { return chainedSource; }, set chainedSource(v) { chainedSource = v; },
-  get designTab() { return designTab; }, set designTab(v) { designTab = v; },
   get experimentTimer() { return experimentTimer; }, set experimentTimer(v) { experimentTimer = v; },
   get failure() { return failure; }, set failure(v) { failure = v; },
   get feedbackEvent() { return feedbackEvent; }, set feedbackEvent(v) { feedbackEvent = v; },
@@ -171,7 +170,7 @@ export const UI = {
   get selectedSpecimen() { return selectedSpecimen; }, set selectedSpecimen(v) { selectedSpecimen = v; },
   get simulatedPlayback() { return simulatedPlayback; }, set simulatedPlayback(v) { simulatedPlayback = v; },
   get state() { return state; }, set state(v) { if (v !== state) { activityScreen?.reads.clear(); activityScreen?.orbReset(); } state = v; }, // another record: what was only seen on screen (p06) starts over
-  get restoreDay() { return restoreDay; },
+  get stagePlay() { return stagePlay; },
   get studentState() { return studentState; }, set studentState(v) { studentState = v; },
   get timeSweep() { return timeSweep; }, set timeSweep(v) { timeSweep = v; },
   get toastTimer() { return toastTimer; }, set toastTimer(v) { toastTimer = v; }
@@ -211,6 +210,7 @@ function loadRoute(isMap) {
     loadStyle('./mini-game.css').catch(() => {}),
     loadStyle('./orb.css').catch(() => {}),
     loadStyle('./restore-day.css').catch(() => {}),
+    loadStyle('./glass-garden.css').catch(() => {}),
     loadStyle('./time-wheel.css').catch(() => {}),
     loadStyle('./torch.css').catch(() => {}),
   ]).then(([module]) => module);
@@ -222,7 +222,6 @@ function loadRoute(isMap) {
         btn, choice, icon, tag, moa, esc, missionEntry, playback,
         get state() { return state; }, get route() { return route; },
         get studentState() { return studentState; }, get hintOpen() { return hintOpen; },
-        get designTab() { return designTab; },
         get selectedSpecimen() { return selectedSpecimen; }, set selectedSpecimen(value) { selectedSpecimen = value; },
         get selectedRole() { return selectedRole; }, set selectedRole(value) { selectedRole = value; },
       });
@@ -302,24 +301,23 @@ function render(focusHeading = false) {
     heading?.setAttribute('tabindex', '-1');heading?.focus({preventScroll:true});
   } else if(focusAction&&!modal.open) {
     const same=Array.from(app.querySelectorAll('[data-action]')).find(b=>!b.disabled&&b.dataset.action===focusAction&&b.dataset.value===focusValue);
-    const fallback=app.querySelector('.activity-complete [data-action="completion-next"], .hotspot:not(.found), .experiment-controls button:not(:disabled), [data-action="final-shock"], [data-action="final-finish"]');
+    const fallback=app.querySelector('.activity-complete [data-action="completion-next"], .hotspot:not(.found), .experiment-controls button:not(:disabled), [data-action="final-finish"]');
     (same||fallback)?.focus({preventScroll:true});
   }
   if (!waiting && a) markNextTargets();
-  placeObservationPins();mountRiver();
+  placeObservationPins();mountStagePlay();
   updatePlaybackControls();scheduleExperiment();
   activityScreen?.playFeedback(feedbackEvent,state.reduced);feedbackEvent=undefined;
   if(timeSweep){timeSweep=false;sweepTime();}
 }
-// P09: the river changes in place, so a tap there saves and moves the guide line on without drawing the page again.
-function mountRiver(){
-  restoreDay?.dispose();restoreDay=null;
-  if(route!=='p09'||!activityScreen)return;
-  const draft=state.drafts.p09;
-  restoreDay=activityScreen.mountRestoreDay(app.querySelector('.rd'),{draft,toast,nudge,reduced:state.reduced,done:state.completed.includes('p09')&&!replaying(state,'p09'),
-    sound:kind=>{configureAudio(state);playSound(kind);},
-    changed(){save();const[done,all]=activityScreen.activityProgress('p09',draft),chip=app.querySelector('.step-chip');if(chip)chip.lastChild.textContent=`${done}/${all}`;markNextTargets();},
-    finish(){autoRecord();save();render();}});
+// P09, P10: the scene changes in place, so a tap there saves and moves the guide line on without drawing the page again.
+function mountStagePlay(){
+  stagePlay?.dispose();stagePlay=null;
+  if(!['p09','p10'].includes(route)||!activityScreen)return;
+  const id=route,draft=state.drafts[id],ctx={draft,toast,nudge,reduced:state.reduced,sound:kind=>{configureAudio(state);playSound(kind);},
+    changed(){save();const[done,all]=activityScreen.activityProgress(id,draft),chip=app.querySelector('.step-chip');if(chip)chip.lastChild.textContent=`${done}/${all}`;markNextTargets();}};
+  stagePlay=id==='p09'?activityScreen.mountRestoreDay(app.querySelector('.rd'),{...ctx,done:state.completed.includes(id)&&!replaying(state,id),finish(){autoRecord();save();render();}})
+    :activityScreen.mountGarden(app.querySelector('.gg'),{...ctx,say:line=>{if(state.voice)narration.play(line);},guessed:!!studentState||!!state.predictions.p10,guess(key){state.predictions.p10=key;}});
 }
 // Choosing a policy lets time flow by itself: the photo wipes from before to after.
 function sweepTime(){
@@ -384,7 +382,6 @@ function routeChanged() {
   if(route==='map')mapChapter=nextChapter();
   if(route==='p10'){
     const d=state.drafts.p10;
-    if(!d.initialized){d.strategies=[...state.drafts.p09.selected];d.initialized=true;save();}
     if(['ending','certificate'].includes(d.phase)&&(!state.completed.includes('p10')||!d.shock||!finalCheck(d).success)){d.phase='design';save();}
   }
   if(route==='p04'&&state.drafts.p04.ran&&state.drafts.p04.step<2&&!state.drafts.p04.restored)playback.running=true;
@@ -416,6 +413,7 @@ function scheduleExperiment(){
   // The role experiment always advances on its own; other activities move only in teacher auto-play.
   const p04=state.drafts.p04,autoExperiment=route==='p04'&&p04?.ran&&p04.step<2&&!p04.restored;
   if(!activityScreen||!(playback.running||autoExperiment)||document.hidden||modal.open||app.querySelector('.hint-bubble')||!app.querySelector('.activity-page'))return;
+  if(stagePlay?.busy){experimentTimer=setTimeout(scheduleExperiment,300);return;} // what comes next is known when the scene has settled
   const next=activityScreen.playbackStep(route,state.drafts[route],playback.cursor);
   if(next.kind==='pause'){stopPlayback(next.message,true);updatePlaybackControls();return;}
   playback.message=next.message;updatePlaybackControls();
@@ -423,7 +421,7 @@ function scheduleExperiment(){
   experimentTimer=setTimeout(()=>{
     experimentTimer=undefined;
     if(!(playback.running||autoExperiment)||route!==expectedRoute||state.drafts[route]!==draft||document.hidden||modal.open||app.querySelector('.hint-bubble'))return;
-    if(route==='p09'&&restoreDay?.busy){scheduleExperiment();return;} // the river is still changing
+    if(stagePlay?.busy){scheduleExperiment();return;} // the scene is still changing
     playback.cursor++;
     if(next.action==='experiment-advance'){draft.step=Math.min(2,Number(next.value));save();render();return;}
     if(next.action==='time-jump'){
@@ -463,24 +461,23 @@ function groupFrame(targets){
 }
 installActions();
 const interactionHandlers = {app,
-  applyDrop(kind,item,group){
+  applyDrop(kind,item,group,point){
     const d=state.drafts[route];if(!d)return;
     if(kind==='orb'&&route==='p06'){if(moveOrb(d,group)){save();render();}return;}
-    if(kind==='rd'){restoreDay?.drop(item,group);return;}
+    if(kind==='rd'||kind==='gg'){stagePlay?.drop(item,group,point);return;}
     if(kind==='classify'&&route==='p02'&&item==='seawater'&&['living','nonliving'].includes(group)){if(!placeTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='role'&&route==='p03'&&item==='mold'&&roles.some(r=>r.id===group)){if(!placeRoleTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='classify'&&route==='p02'&&specimens.some(s=>s.id===item)&&['living','nonliving'].includes(group)){d.groups[item]=group;selectedSpecimen='';checkSort(d);}
     else if(kind==='role'&&route==='p03'&&roleCards.some(c=>c.id===item)&&roles.some(r=>r.id===group)){d.roles[item]=group;selectedRole='';checkRoles(d);}
-    else if(kind==='element'&&route==='p10'&&finalElements.some(e=>e.id===item)){if(!d.elements.includes(item))d.elements.push(item);d.tested=false;}
     else if(kind==='cause'&&route==='p07'){if(!placeCause(d,item,group))return;checkCause(d);}
     else if(kind==='stamp'&&route==='p03'&&roles.some(r=>r.id===item)&&roleCards.some(c=>c.id===group)){d.roles[group]=item;selectedRole=activityScreen.nextUnplaced(roleCards,d.roles);checkRoles(d);}
     else if(kind==='pull'&&route==='p04'&&!d.ran&&roles.some(r=>r.id===item)){d.removed=item;d.restored=false;d.step=0;d.answer='';d.prediction='';}
     else return;
     if(kind!=='cause')playSound('connect');autoRecord();save();render();
   },
-  connectDrop(from,to,final){
-    const d=state.drafts[route];if(!d||!(route==='p05'||route==='p10'))return;
-    d.selected=from;chainedSource='';connect(d,to,final);autoRecord();save();render();
+  connectDrop(from,to){
+    const d=state.drafts[route];if(!d||route!=='p05')return;
+    d.selected=from;chainedSource='';connect(d,to);autoRecord();save();render();
   },
   // The magnifier was put down (or tapped) at this point: look at the nearest mark in reach, else just leave it there.
   onLens(x,y,moved){

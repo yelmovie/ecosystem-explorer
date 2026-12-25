@@ -1,0 +1,142 @@
+/* P10 「유리 속 생태계」 (src/glass-garden.js, 2026-12-25). Everything in .gg-stand is sized from its width (cqw), so one shape fits every screen. */
+@property --w{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --s{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --e{syntax:'<percentage>';inherits:false;initial-value:100%}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area[data-stage="p10"]:has(>.gg):not(#_){padding:4px 8px 8px}
+#app.activity-shell .stage-page [data-stage="p10"]:has(>.gg){grid-template-rows:minmax(0,1fr)}
+.gg{isolation:isolate;display:grid;grid-template-columns:clamp(236px,25vw,330px) minmax(0,1fr);gap:clamp(8px,1.4vw,20px);min-width:0;min-height:0;height:100%;user-select:none;-webkit-user-select:none}
+.gg [hidden]{display:none!important}
+.gg i{font-style:normal}
+/* Left: only what can be done now. */
+.gg-side{display:flex;flex-direction:column;justify-content:center;gap:clamp(12px,2.2vh,20px);min-width:0;z-index:3}
+.gg-tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.8vh,18px)}
+.gg-guess{grid-template-columns:minmax(0,1fr)}
+.gg button{font:inherit;color:#12372b;cursor:pointer}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .gg :is(.gg-card,.gg-shake):not(#_):not(#__){position:relative;border:4px solid #fff;border-radius:26px;background:#fffdf1;box-shadow:0 0 0 4px #17493a,0 8px 0 4px #0b241966;outline:none;animation:none;color:#12372b}
+.gg-card{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;padding:10px 6px 8px;touch-action:none}
+.gg-card>:is(img,.specimen-art){width:auto;max-width:92%;height:clamp(60px,10.5vh,104px);object-fit:contain;border-radius:14px;filter:drop-shadow(0 4px 3px #10261c40);pointer-events:none}
+.gg-card b,.gg-shake b{font-size:clamp(18px,1.75vw,24px);font-weight:900;line-height:1.25;word-break:keep-all}
+.gg-guess .gg-card span{display:flex;justify-content:center;height:clamp(52px,9vh,84px)}.gg-guess .gg-card .specimen-art{width:auto;height:100%;margin-inline:-6px}
+.gg-care .gg-card b{font-size:clamp(17px,1.55vw,21px)}
+html body #app .stage-page .gg .gg-card.dragging:not(#_):not(#__){opacity:.4}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .gg .gg-shake:not(#_):not(#__){display:grid;justify-items:center;gap:0;width:100%;padding:12px;background:linear-gradient(#ffe48f,#ffc93f);touch-action:manipulation}
+.gg-shake svg{width:min(70%,170px)}.gg-shake path{fill:none;stroke:#17493a;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.gg-shake circle{fill:#bfe9ff;stroke:#17493a;stroke-width:5}
+.gg-shake b{font-size:clamp(22px,2.3vw,32px)}
+.gg-shake:not(:disabled) svg{animation:gg-hint 1.5s ease-in-out infinite}
+@keyframes gg-hint{0%,40%,100%{transform:none}50%,70%{transform:translateX(-10px) rotate(-5deg)}60%,80%{transform:translateX(10px) rotate(5deg)}}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .gg-end .button:not(#_):not(#__){width:100%;min-height:clamp(64px,13vh,104px);border:4px solid #fff;border-radius:26px;background:linear-gradient(#ffe48f,#ffc93f);box-shadow:0 0 0 4px #17493a,0 8px 0 4px #0b241966;color:#12372b;font-size:clamp(22px,2.3vw,32px);font-weight:900;animation:gg-nod 2.4s ease-in-out infinite}
+/* The glass */
+.gg-stage{position:relative;display:grid;place-items:center;min-width:0;min-height:0;container-type:size;touch-action:pan-y}
+.gg-stand{position:relative;width:min(97cqw,calc(100cqh/.81));aspect-ratio:1/.8;container-type:inline-size}
+.gg-tilt{position:absolute;inset:0;transform-origin:50% 90%;transition:transform 1s cubic-bezier(.3,1.7,.5,1)}
+.gg[data-legs="0"] .gg-tilt{transform:translateY(5cqw) rotate(-6deg)}.gg[data-legs="1"] .gg-tilt{transform:translateY(2.4cqw) rotate(4.5deg)}
+.gg-swing{position:absolute;inset:0;transform-origin:50% 88%;transition:transform .35s cubic-bezier(.3,1.8,.5,1)}.gg-swing.held{transition:none}
+.gg-base{position:absolute;left:0;top:53.6cqw;width:100%;height:19cqw;filter:drop-shadow(0 1.4cqw 1cqw #0b241955)}
+.gg-dome{position:absolute;left:4cqw;top:.6cqw;width:92cqw;height:61.33cqw}
+.gg-world,.gg-glass{position:absolute;inset:0;border-radius:50%/76% 76% 7% 7%;overflow:hidden}
+.gg-pic{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:filter 1.2s}
+.gg.light .gg-pic:first-child{filter:brightness(1.55) saturate(.8)}
+.gg-sky{--s:0%;-webkit-mask-image:linear-gradient(#000 36%,#0000 45%),radial-gradient(circle at 50% 15%,#000 calc(var(--s) - 20%),#0000 var(--s));mask-image:linear-gradient(#000 36%,#0000 45%),radial-gradient(circle at 50% 15%,#000 calc(var(--s) - 20%),#0000 var(--s));-webkit-mask-composite:source-in;mask-composite:intersect;transition:--s 1.4s ease-out}
+.light .gg-sky{--s:140%}
+.gg-earth{--e:100%;-webkit-mask-image:linear-gradient(#0000 var(--e),#000 calc(var(--e) + 8%)),radial-gradient(ellipse 22% 10% at 70.6% 76.6%,#0000 90%,#000 100%);mask-image:linear-gradient(#0000 var(--e),#000 calc(var(--e) + 8%)),radial-gradient(ellipse 22% 10% at 70.6% 76.6%,#0000 90%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect;transition:--e 1.3s cubic-bezier(.3,.8,.4,1),filter 1.2s}
+.soil .gg-earth{--e:32%}
+.gg-pond{--w:0%;-webkit-mask-image:radial-gradient(ellipse calc(var(--w)*.225) calc(var(--w)*.11) at 70.6% 76.6%,#000 88%,#0000 100%);mask-image:radial-gradient(ellipse calc(var(--w)*.225) calc(var(--w)*.11) at 70.6% 76.6%,#000 88%,#0000 100%);transition:--w 1.3s cubic-bezier(.3,.8,.4,1),filter 1.2s}
+.water .gg-pond{--w:100%}
+.gg:not(.light) :is(.gg-earth,.gg-pond){filter:brightness(.42) saturate(.7)}
+.gg-green{--s:0%;-webkit-mask-image:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--s) - 16%),#0000 var(--s));mask-image:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--s) - 16%),#0000 var(--s));transition:--s 2.2s cubic-bezier(.35,.1,.4,1),filter 1.2s}
+.green .gg-green{--s:150%}.rich .gg-green{filter:saturate(1.18) brightness(1.03)}
+.gg-rays{position:absolute;left:50%;top:-14%;width:46%;aspect-ratio:1;border-radius:50%;translate:-50% 0;background:radial-gradient(circle,#fffbe0 0 16%,#ffe676 17% 24%,#ffe67688 25%,#ffe67600 70%);opacity:0;scale:.3;transition:opacity .8s,scale 1.2s cubic-bezier(.2,.9,.3,1.3);pointer-events:none}
+.light .gg-rays{opacity:1;scale:1}
+.gg-murk{position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;background:radial-gradient(ellipse 50% 30% at 70% 77%,#6b4a14f2,#6b4a1499 60%,#5b4a2a88)}
+.gg:not([data-murk=""]) .gg-murk{opacity:1}.gg[data-murk="logging"] .gg-murk{background:#7d5a33b0}
+.gg:not([data-murk=""]) .gg-org{filter:grayscale(.5)}
+.gg-glass{pointer-events:none;z-index:200;border:.7cqw solid #f4fdffd9;box-shadow:0 0 0 .45cqw #17493a,inset 0 0 4cqw 1cqw #ffffff5c,inset 0 -2cqw 3cqw #ffffff40;background:radial-gradient(ellipse 9% 30% at 13% 42%,#ffffffa8,#fff0 70%),radial-gradient(ellipse 5% 14% at 20% 20%,#ffffffb0,#fff0 72%),radial-gradient(ellipse 7% 34% at 91% 50%,#ffffff66,#fff0 70%)}
+.gg-stand.drop-ready{outline:none!important;background:none!important;box-shadow:none!important}.gg-stand.drop-ready .gg-legs span[data-leg=""]{background:#ffd75eaa}.gg-stand.drop-ready .gg-glass{border-color:#ffd75e;box-shadow:0 0 0 .45cqw #17493a,0 0 3cqw 1cqw #fff3b0,inset 0 0 4cqw 1cqw #fff3b0aa}
+.gg.glow .gg-glass{animation:gg-glow 1.1s ease-in-out 3}
+@keyframes gg-glow{50%{box-shadow:0 0 0 .45cqw #17493a,0 0 6cqw 3cqw #ffe67e,inset 0 0 7cqw 2cqw #fff6c2}}
+/* Living things and food paths */
+.gg-life{position:absolute;inset:0;pointer-events:none}
+.gg-life svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.gg-life g{opacity:0;transition:opacity .35s}.gg-life g.on{opacity:1}
+.gg-life g path{fill:none;stroke:#17493a;stroke-width:1.9;stroke-linecap:round;transition:stroke-width .4s}
+.gg-life g path+path{stroke:#ffd75e;stroke-width:1.1;stroke-dasharray:2.4 1.4;animation:gg-food .9s linear infinite}
+.gg-life marker path{fill:#ffd75e;stroke:#17493a;stroke-width:1.1}
+.gg-life g.strong path{stroke-width:3.2}.gg-life g.strong path+path{stroke:#fff27a;stroke-width:2.2}
+@keyframes gg-food{to{stroke-dashoffset:-3.8}}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .gg .gg-org:not(#_):not(#__){position:absolute;width:13.4%;aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;translate:-50% -50%;opacity:0;pointer-events:none;touch-action:none;animation:none}
+html body #app .stage-page .gg .gg-org.here:not(#_):not(#__){opacity:1;pointer-events:auto}
+html body #app .stage-page .gg .gg-org.here.land:not(.away):not(#_):not(#__){animation:gg-land .7s cubic-bezier(.2,.8,.3,1.2)}
+/* When it is time to shake, a hand on an animal takes the glass too. */
+html body #app .stage-page .gg:is([data-view="first"],[data-view="shake"],[data-view="done"]) .gg-org.here:not(#_):not(#__){pointer-events:none}
+.gg-org>.specimen-art{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 96%;transition:scale .8s cubic-bezier(.2,.9,.3,1.5);filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 5px 4px #10261c80)}
+.gg-org.here>.specimen-art{animation:gg-breathe 3.2s ease-in-out infinite}
+.rich .gg-org[data-org="plants"]>.specimen-art{scale:1.24}
+@keyframes gg-land{0%{opacity:0;transform:translateY(-190%) scale(.8)}60%{opacity:1;transform:translateY(6%) scale(1.06,.92)}100%{transform:none}}
+@keyframes gg-breathe{50%{transform:scale(1.03,.97)}}
+html body #app .stage-page .gg .gg-org.away:not(#_):not(#__){pointer-events:none;opacity:0;transform:translate(70%,-60%) scale(.7);animation:gg-leave 1.3s ease-in both}
+html body #app .stage-page .gg .gg-org.away[data-org="grasshopper"]:not(#_):not(#__){animation:gg-hop 1.5s cubic-bezier(.35,0,.6,1) both;z-index:300!important}
+@keyframes gg-hop{0%{opacity:1;transform:none}14%{transform:scale(1.15,.7)}55%{opacity:1;transform:translate(190%,-420%) rotate(24deg) scale(1.25)}100%{opacity:0;transform:translate(470%,-250%) rotate(80deg)}}
+@keyframes gg-leave{0%{opacity:1;transform:none}30%{transform:translate(-12%,4%) scaleX(-1)}80%{opacity:1}100%{opacity:0;transform:translate(180%,40%) scale(.8)}}
+.gg-think{position:absolute;left:62%;bottom:82%;display:none;place-items:center;width:74%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 .4cqw #17493a;z-index:2}
+.gg-think::after{content:"";position:absolute;left:6%;bottom:-14%;width:20%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 0 .3cqw #17493a}
+.gg-org:is([data-mood="want"],[data-mood="lost"],[data-mood="other"]) .gg-think{display:grid;animation:gg-think .35s cubic-bezier(.2,.9,.3,1.5)}
+@keyframes gg-think{from{scale:0}}
+.gg-think .specimen-art{width:74%;height:74%;object-fit:contain}.gg-org[data-mood="want"] .gg-think .specimen-art{filter:brightness(0);opacity:.22}.gg-org[data-mood="lost"] .gg-think .specimen-art{filter:grayscale(1);opacity:.55}
+.gg-think b{position:absolute;font-size:6cqw;font-weight:900;line-height:1;color:#c4481d;-webkit-text-stroke:.5cqw #fff;paint-order:stroke fill}
+/* Shaking */
+.gg-pull{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;z-index:250}.gg-dome.ready .gg-pull{opacity:1}
+.gg-pull i{position:absolute;top:44%;display:grid;place-items:center;width:9cqw;aspect-ratio:1;border-radius:50%;background:#ffd75e;border:.5cqw solid #fff;box-shadow:0 0 0 .4cqw #17493a,0 1cqw 1.4cqw #0b241966;font-size:4.2cqw;color:#17493a;animation:gg-left 1.2s ease-in-out infinite}
+.gg-pull i:first-child{left:-1cqw}.gg-pull i:last-child{right:-1cqw;animation-name:gg-right}
+@keyframes gg-left{50%{transform:translateX(-18%)}}@keyframes gg-right{50%{transform:translateX(18%)}}
+.gg-dome.ready{cursor:grab}.gg-swing.held{cursor:grabbing}
+.gg.shaking .gg-swing{animation:gg-shake 1.25s ease-in-out both}
+@keyframes gg-shake{0%,100%{transform:none}12%,44%,76%{transform:translateX(-6%) rotate(-6deg)}28%,60%,90%{transform:translateX(6%) rotate(6deg)}}
+.gg.shaking .gg-org.here>.specimen-art{animation:gg-toss .42s ease-in-out infinite alternate}
+.gg.shaking .gg-org:nth-of-type(even)>.specimen-art{animation-delay:-.2s}
+.gg[data-view="quake"] .gg-side{visibility:hidden}
+@keyframes gg-toss{from{transform:translate(-14%,4%) rotate(-12deg)}to{transform:translate(14%,-20%) rotate(12deg)}}
+.gg-storm{position:absolute;inset:4%;pointer-events:none;z-index:150}
+.gg-storm i{position:absolute;left:calc(var(--i)*11%);top:calc(20% + var(--i)*7%);width:3.4cqw;height:2cqw;border-radius:0 100% 0 100%;background:#7fbf3a;box-shadow:0 0 0 .2cqw #17493a88;opacity:0}
+.gg-storm i:nth-child(1){--i:0}.gg-storm i:nth-child(2){--i:1}.gg-storm i:nth-child(3){--i:2;background:#e59a35}.gg-storm i:nth-child(4){--i:3}.gg-storm i:nth-child(5){--i:4;background:#ffd75e}.gg-storm i:nth-child(6){--i:5}.gg-storm i:nth-child(7){--i:6;background:#e59a35}.gg-storm i:nth-child(8){--i:7}.gg-storm i:nth-child(9){--i:8;background:#ffd75e}
+.gg.shaking .gg-storm i{animation:gg-storm 1.25s linear both;animation-delay:calc(var(--i)*-.05s)}
+@keyframes gg-storm{0%{opacity:0;transform:none}15%{opacity:1}40%{transform:translate(16cqw,-14cqw) rotate(200deg)}70%{transform:translate(-14cqw,8cqw) rotate(480deg)}90%{opacity:1}100%{opacity:0;transform:translate(8cqw,18cqw) rotate(700deg)}}
+.gg-swing.cough{animation:gg-cough .5s ease-in-out .3s both}
+@keyframes gg-cough{25%{transform:scale(.97,1.04)}55%{transform:scale(1.04,.95)}}
+.gg-spit{position:absolute;left:50%;top:50%;width:14cqw;z-index:260;pointer-events:none;translate:-50% -50%;animation:gg-spit 1.25s ease-in both}.gg-spit img{display:block;width:100%;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff)}
+@keyframes gg-spit{0%{opacity:0;transform:translateY(-190%)}22%{opacity:1;transform:none}38%{transform:scale(1.1,.85)}100%{opacity:0;transform:translate(-330%,-190%) rotate(-300deg)}}
+/* What people do holds it up */
+.gg-legs{position:absolute;left:0;right:0;top:69.5cqw;height:10cqw}
+.gg-legs span{position:absolute;left:14%;top:0;display:grid;place-items:center;width:17cqw;height:100%;border-radius:0 0 2cqw 2cqw;transition:translate .6s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+.gg-legs span+span{left:auto;right:14%}
+.gg-legs span[data-leg="plain"]{background:linear-gradient(90deg,#8a5423,#c98a45 40%,#a5682f);box-shadow:inset 0 0 0 .4cqw #5b3212}
+.gg-legs span[data-leg=""]{border:.6cqw dashed #fff;border-radius:2cqw;box-shadow:0 0 0 .3cqw #17493a88;background:#17493a33}
+.gg-legs span:is([data-leg="source"],[data-leg="habitat"]){background:#fffdf1;border:.6cqw solid #fff;border-radius:2cqw;box-shadow:0 0 0 .4cqw #17493a,0 1cqw 0 .3cqw #0b241966;animation:gg-land .6s cubic-bezier(.2,.8,.3,1.2)}
+.gg-legs :is(img,.specimen-art){width:auto;height:6.4cqw;object-fit:contain;align-self:end;margin-bottom:.4cqw}
+/* Guide marks and ghosts */
+html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .gg .next-target:not(#_):not(#__):not(:focus-visible){outline:none}
+html body #app .stage-page .gg .next-group .gg-card:not(#_):not(#__),html body #app .stage-page .gg .gg-card.next-target:not(#_):not(#__){animation:gg-nod 2.4s ease-in-out infinite}
+@keyframes gg-nod{0%,70%,100%{transform:none}80%{transform:translateY(-7px)}}
+html body #app:is(.activity-shell,.activity-flow) .stage-page .gg button:focus-visible:not(#_):not(#__){outline:5px solid #ffb020;outline-offset:6px}
+.drag-ghost.gg-ghost{display:block;width:clamp(88px,10vw,140px);height:auto;padding:0;border:0;background:none;box-shadow:none;transform:translate(-50%,-50%) rotate(-4deg);opacity:1}
+.drag-ghost.gg-ghost>:is(img,.specimen-art){display:block;width:100%;height:auto;border-radius:16px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 12px 9px #10261c66)}.drag-ghost.gg-ghost>:is(b,.gg-think){display:none}
+.gg-org.dragging{opacity:.35!important}
+/* Portrait: the glass on top, the cards in one or two rows under it. */
+@media(orientation:portrait){
+  .gg{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;height:auto;align-content:start;gap:22px}
+  .gg-stage{order:-1;aspect-ratio:1/.84;max-height:58dvh}
+  .gg-side{padding:0 6px 10px}.gg-tray{display:flex;flex-wrap:wrap;justify-content:center}.gg-tray .gg-card{flex:0 1 calc(33.3% - 14px);max-width:190px}
+  .gg-guess .gg-card{max-width:220px}.gg-care .gg-card{flex-basis:calc(25% - 14px)}
+  .gg-card>:is(img,.specimen-art){height:clamp(60px,11vh,150px)}.gg-guess .gg-card span{height:clamp(52px,8vh,110px)}.gg-card b,.gg-care .gg-card b{font-size:clamp(17px,2.9vw,26px)}.gg-shake b{font-size:clamp(22px,4vw,34px)}
+  html body #app:is(.activity-shell,.activity-flow) .stage-page .gg .gg-shake:not(#_):not(#__){width:min(320px,70%);margin-inline:auto}.gg-end{width:min(420px,90%);margin-inline:auto}
+}
+/* Phones on their side: the glass keeps the full height, the cards shrink beside it. */
+@media(orientation:landscape) and (max-height:520px){
+  .gg{grid-template-columns:minmax(230px,34%) minmax(0,1fr);height:max(250px,calc(100dvh - 116px))}
+  .gg-side{justify-content:start;padding:4px}.gg-tray{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}.gg-care{grid-template-columns:repeat(2,minmax(0,1fr))}.gg-guess{grid-template-columns:minmax(0,1fr)}
+  .gg-card>:is(img,.specimen-art){height:44px}.gg-card{padding:6px 2px 4px;gap:0}.gg-guess .gg-card span{height:34px;width:96px}.gg-guess .gg-card{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:4px 6px}
+  .gg-card b{font-size:16px}.gg-care .gg-card b{font-size:15px}.gg-shake b{font-size:20px}.gg-side{gap:12px}
+}
+@media(max-width:520px){.gg-care .gg-card{flex-basis:calc(50% - 14px)}.gg-card b,.gg-care .gg-card b{font-size:16px}}
+.gg-still,.gg-still *,html.reduced-motion .gg *,html.reduced-motion .gg *::after{transition:none!important}
+html.reduced-motion .gg *,html.reduced-motion .gg *::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){.gg *,.gg *::after{animation:none!important;transition:none!important}}

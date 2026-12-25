@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, restoreState, finalCheck } from '../src/engine.js';
+import { initialState, restoreState, garden, linkFood } from '../src/engine.js';
 import { activityGuidance, activityHint, learningNotes, curriculum, retryNotes } from '../src/learning.js';
-import { causes, foodEdges, organisms, practiceActions } from '../src/data.js';
+import { causes, practiceActions } from '../src/data.js';
 import { voiceLines } from '../src/voice-lines.js';
 
 test('every activity has a core concept, misconception clarification and discussion question', () => {
@@ -34,28 +34,26 @@ test('guidance points to correction and the next unvisited comparison instead of
   assert.equal(conclusion.group,true);
 });
 
-test('final design guidance follows construction, connections, care and testing', () => {
-  const d = initialState().drafts.p10;
+test('the glass guides one step at a time and its hints never name the missing piece', () => {
+  const d = initialState().drafts.p10, cue = () => activityGuidance('p10', d), deeper = () => [1, 2].map(level => activityHint('p10', d, {}, level));
   d.phase = 'design';
-  assert.match(activityGuidance('p10',d,{designTab:'elements'}).selector,/element/);
-  d.elements = [...organisms.map(o=>o.id),'light','water','soil','fungi'];
-  assert.match(activityGuidance('p10',d,{designTab:'elements'}).selector,/design-tab.*connections/);
-  d.edges = [...foodEdges];
-  assert.match(activityGuidance('p10',d,{designTab:'connections'}).selector,/design-tab.*policies/);
-  d.strategies = ['source','habitat'];
-  assert.match(activityGuidance('p10',d,{designTab:'policies'}).selector,/final-run/);
-  d.tested = true;
-  assert.match(activityGuidance('p10',d).selector,/final-shock/);
+  assert.match(cue().selector, /gg-card/); assert.match(cue().text, /무엇이 필요할까/);
+  for (const text of deeper()) assert.doesNotMatch(text, /햇빛|흙|연못/);
+  d.elements = [...garden.world, 'snake']; linkFood(d);
+  assert.match(cue().text, /배고픈 동물/); assert.match(deeper()[0], /배고파/);
+  d.elements = [...garden.world, ...garden.chain]; linkFood(d);
+  assert.equal(cue().selector, '.gg-shake');
+  d.trials = ['흔들기: 개구리, 뱀 떠남'];
+  assert.match(cue().text, /어떻게 할까/); assert.match(cue().selector, /gg-guess/);
+  for (const text of deeper()) assert.doesNotMatch(text, /애벌레/);
+  d.elements.push('caterpillar'); linkFood(d);
+  assert.match(cue().text, /먹이 길을 늘려/);
+  d.elements = [...garden.world, ...garden.chain, ...garden.friends]; linkFood(d);
+  assert.match(cue().text, /다시 흔들어/);
   d.shock = true;
-  assert.match(activityGuidance('p10',d).selector,/final-finish/);
-  d.elements = d.elements.filter(id=>id!=='caterpillar');
-  assert.match(activityGuidance('p10',d,{designTab:'connections'}).selector,/design-tab.*elements/);
-  const cue = activityGuidance('p10',d,{designTab:'elements'});
-  assert.match(cue.text,/카드.*비교/);
-  assert.doesNotMatch(cue.text,/애벌레/);
-  assert.match(finalCheck(d).checks[2].hint,/2 먹이 길.*비교/);
-  assert.doesNotMatch(finalCheck(d).checks[2].hint,/애벌레/);
-  assert.match(activityHint('p10',d,{designTab:'elements'},2),/2 먹이 길.*비교/);
+  assert.match(cue().selector, /gg-care/); assert.match(deeper()[1], /살 곳/);
+  d.strategies = [...garden.care];
+  assert.match(cue().selector, /final-finish/);
 });
 
 test('deep hints follow the available observation tool and keep both conclusions open', () => {

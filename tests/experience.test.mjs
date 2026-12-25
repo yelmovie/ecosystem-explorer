@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState,restoreState } from '../src/engine.js';
 import { nextCue,concepts,hints } from '../src/learning.js';
-import { finalView } from '../src/experiences.js';
+import { gardenView, gardenHints } from '../src/glass-garden.js';
 import { reads } from '../src/progress.js';
 
 test('old save records migrate to new comparison and strategy defaults',()=>{
@@ -19,15 +19,13 @@ test('learning cues follow current experiment conditions and ask for both remova
   d.p06.removed='frog';d.p06.tested.push('frog');assert.match(nextCue('p06',d.p06),/구슬/);reads.add('p06:frog');assert.match(nextCue('p06',d.p06),/왜 괜찮/);reads.clear();
 });
 test('every activity has its own concept and three progressively revealed hints',()=>{
-  for(const[id,c]of Object.entries(concepts)){assert.equal(c.lines.length,3);assert.equal(hints[id].length,3);assert.ok(c.title&&c.nodes.length>=3);}assert.equal(Object.keys(concepts).length,10);
+  for(const[id,c]of Object.entries(concepts)){assert.equal(c.lines.length,3);if(id!=='p10')assert.equal(hints[id].length,3);assert.ok(c.title&&c.nodes.length>=3);}assert.equal(Object.keys(concepts).length,10);
+  for(const lines of Object.values(gardenHints))assert.equal(lines.length,2); // p10: the guide line, then two hints for the step it is on
 });
-test('restored final trial text cannot insert HTML into the design board',()=>{
-  const d=initialState().drafts.p10;d.trials=['<img src=x onerror=alert(1)>'];
-  const html=finalView(d,{btn:()=>'',choice:()=>'',icon:()=>'',tag:()=>'',webGraph:()=>''},'elements');
-  // Learning illustrations are valid img tags; saved trial text must remain text.
-  assert.ok(!html.includes(d.trials[0]));
-  assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'));
-  assert.doesNotMatch(html, /<img\b[^>]*\bonerror\s*=/i);
+test('the glass page has every piece once and no saved text in it',()=>{
+  const html=gardenView('<b>finish</b>');
+  for(const id of ['light','water','soil','plants','grasshopper','frog','snake','caterpillar','sparrow','fungi'])assert.equal(html.split(`class="gg-card" data-action="garden" data-value="put:${id}"`).length,2,id);
+  assert.equal(html.split('data-edge="').length-1,8);assert.ok(html.includes('<b>finish</b>'));
 });
 test('P04 is read in the forest: what changed is tapped, never the organism that was pulled out',async()=>{
   const { experimentView } = await import('../src/experiences.js');

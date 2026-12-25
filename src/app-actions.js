@@ -42,30 +42,27 @@ export function validateComplete(id) {
     default:return false;
   }
 }
-export function connect(d,id,final=false) {
+export function connect(d,id) {
   if(!d.selected){d.selected=id;UI.chainedSource='';return;}
   if(d.selected===id){d.selected='';UI.chainedSource='';return;}
   const edge=`${d.selected}>${id}`;
   if(!foodEdges.includes(edge)){
-    const active=final?d.elements:organisms.map(o=>o.id);
-    const canStart=foodEdges.some(e=>e.startsWith(`${id}>`)&&!d.edges.includes(e)&&active.includes(e.split('>')[1]));
+    const canStart=foodEdges.some(e=>e.startsWith(`${id}>`)&&!d.edges.includes(e));
     if(UI.chainedSource===d.selected&&canStart){d.selected=id;UI.chainedSource='';return;}
-    const name=v=>organisms.find(o=>o.id===v).name,open=foodEdges.find(e=>e.startsWith(`${d.selected}>`)&&!d.edges.includes(e)&&active.includes(e.split('>')[1]));
+    const name=v=>organisms.find(o=>o.id===v).name,open=foodEdges.find(e=>e.startsWith(`${d.selected}>`)&&!d.edges.includes(e));
     nudge(`${UI.route}:edge`,[...UI.activityScreen.retryNotes.p05(foodEdges.includes(`${id}>${d.selected}`)),open?`${name(d.selected)}에서 시작한 건 좋아. 수첩에서 이 기록의 주인을 찾아봐: 「${UI.activityScreen.foodEvidence[open.split('>')[1]]}」`
       :`${name(d.selected)}에서 나가는 화살표는 더 없어. 다른 생물에서 시작해 봐.`]);d.selected='';UI.chainedSource='';return;
   }
   if(d.edges.includes(edge)){d.selected=id;UI.chainedSource='';return;}
   const from=d.selected;
-  d.edges.push(edge);if(final)d.tested=false;playSound('connect');delete misses[`${UI.route}:edge`];
-  if(!final){
-    // Vary the praise by what the new link did to the web; it describes only the link just made.
-    const name=v=>organisms.find(o=>o.id===v).name,eats=d.edges.filter(e=>e.endsWith(`>${id}`)).length,eaten=d.edges.filter(e=>e.startsWith(`${from}>`)).length;
-    const obj=n=>n+((n.charCodeAt(n.length-1)-0xAC00)%28?'을':'를'),few=['','한','두','세','네'];
-    toast(`이었어! ${name(from)} → ${name(id)}. ${eats>1?`${name(id)}의 먹이가 ${few[eats]||eats} 가지가 됐어. 한쪽이 줄어도 다른 먹이가 있어.`
-      :eaten>1?`${obj(name(from))} 먹는 생물이 ${few[eaten]||eaten} 종류야. 길이 여러 갈래로 갈라졌어.`:'양분이 먹히는 쪽에서 먹는 쪽으로 옮겨 가.'}`);
-  }
+  d.edges.push(edge);playSound('connect');delete misses[`${UI.route}:edge`];
+  // Vary the praise by what the new link did to the web; it describes only the link just made.
+  const name=v=>organisms.find(o=>o.id===v).name,eats=d.edges.filter(e=>e.endsWith(`>${id}`)).length,eaten=d.edges.filter(e=>e.startsWith(`${from}>`)).length;
+  const obj=n=>n+((n.charCodeAt(n.length-1)-0xAC00)%28?'을':'를'),few=['','한','두','세','네'];
+  toast(`이었어! ${name(from)} → ${name(id)}. ${eats>1?`${name(id)}의 먹이가 ${few[eats]||eats} 가지가 됐어. 한쪽이 줄어도 다른 먹이가 있어.`
+    :eaten>1?`${obj(name(from))} 먹는 생물이 ${few[eaten]||eaten} 종류야. 길이 여러 갈래로 갈라졌어.`:'양분이 먹히는 쪽에서 먹는 쪽으로 옮겨 가.'}`);
   UI.feedbackEvent={type:'connect',value:id};
-  d.selected=UI.activityScreen.nextConnection(d.edges,from,id,final?d.elements:undefined);
+  d.selected=UI.activityScreen.nextConnection(d.edges,from,id);
   UI.chainedSource=d.selected;
 }
 export function checkCause(d) {
@@ -82,19 +79,6 @@ export function checkCause(d) {
   if(d.solved.includes(row))return;
   d.solved.push(row);
   if(d.row===0){d.row=1;d.picks={};toast('물가의 원인을 찾았어! 이번에는 숲의 단서를 이어 봐.');playSound('discover');}
-}
-export function runFinal(d) {
-  const result=finalCheck(d);
-  if(d.tested&&result.success)return;
-  d.tested=true;
-  const record=`${d.shock?'변화 시험':'첫 시험'}: ${result.success?'통과':result.checks.filter(c=>!c.ok).map(c=>c.name).join(', ')}`;
-  if(d.trials.at(-1)!==record)d.trials.push(record);
-  if(d.trials.length>30)d.trials.shift();
-  if(result.success){sound(true);toast('이번 시험을 통과했어!');}
-  else{noteMiss('p10');toast('수정할 곳을 발견했어. 점검 기록을 읽어 봐.',true);}
-}
-export function toggleStrategy(ids,id) {
-  const i=ids.indexOf(id);if(i>=0)ids.splice(i,1);else ids.push(id);
 }
 export function recordTime(d) {
   const end=d.position<=5?'before':d.position>=95?'after':'';
@@ -267,7 +251,6 @@ document.addEventListener('click',e=>{
     openModal(`<div class="modal-heading"><h2>먹이 수첩</h2>${btn(icon('close'),'close','','icon-button','aria-label="수첩 닫기"')}</div><div class="food-guide-list">${organisms.map(o=>`<article>\
 ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${UI.activityScreen.foodEvidence[o.id]}</p></div></article>`).join('')}</div>`);return;
   }
-  if(action==='design-tab'){UI.designTab=value;playSound('pick');render();return;}
   if(action==='mute'){const on=UI.state.muted;setSound({music:on,sfx:on,voice:on});render();return;}
   if(action==='setting-music'||action==='setting-sfx'||action==='setting-voice'){const key=action.slice(8);setSound({[key]:!UI.state[key]});render();settings(action);return;}
   if(action==='reduced'){UI.state.reduced=!UI.state.reduced;save();render();settings(action);return;}
@@ -351,20 +334,11 @@ ${UI.activityScreen.specimenArt(o.id,'inline-art')}<div><h3>${o.name}</h3><p>${U
     case'time-policy':d.policy=value;d.position=0;recordTime(d);UI.timeSweep=true;playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;
     case'time-answer':if(value==='evidence'){d.answer=value;if(!UI.state.completed.includes('p08'))toast(UI.activityScreen.proofNotes.p08);}else{d.answer='';nudge('p08:why',UI.activityScreen.retryNotes.p08(value));}break;
-    case'restore':UI.restoreDay?.act(value);return; // the river changes in place (restore-day.js)
+    case'restore':case'garden':UI.stagePlay?.act(value);return; // the scene changes in place (restore-day.js, glass-garden.js)
     case'role-transfer':if(!placeRoleTransfer(d,value))return;break;
-    case'final-start':d.phase='design';UI.designTab='elements';
-      // The food web was already built in P05; bring it in so the final mission focuses on new ideas.
-      if(!d.edges.length&&UI.activityScreen.importFoodWeb(UI.state))toast('5단계에서 이은 먹이그물을 가져왔어! 이제 생물이 살아갈 조건을 더해 봐.');break;
-    case'final-import':if(!UI.activityScreen.importFoodWeb(UI.state))return;toast('먹이그물을 가져왔어! 요소 카드를 눌러 모형에 필요한 조건을 살펴봐.');playSound('connect');break;
-    case'element':if(d.elements.includes(value)){d.elements=d.elements.filter(v=>v!==value);d.edges=d.edges.filter(e=>!e.split('>').includes(value));if(d.selected===value)d.selected='';}else{d.elements.push(value);playSound('connect');}d.tested=false;break;
-    case'final-edge':connect(d,value,true);break;
-    case'final-undo':d.edges.pop();d.selected='';UI.chainedSource='';d.tested=false;break;
-    case'final-strategy':toggleStrategy(d.strategies,value);d.tested=false;playSound('connect');break;
-    case'final-run':runFinal(d);break;
-    case'final-shock':if(d.shock||!d.tested||!finalCheck(d).success)return;d.shock=true;d.tested=false;runFinal(d);break;
-    case'final-finish':if(!d.tested||!d.shock||!finalCheck(d).success)return;if(!d.doneOn)d.doneOn=dotDate();markComplete('p10');d.phase='ending';autoRecord();save();render();showStory('finale');return;
-    case'final-phase':if(['ending','certificate'].includes(value)&&(!d.tested||!d.shock||!finalCheck(d).success))return;d.phase=value;break;
+    case'final-start':d.phase='design';break;
+    case'final-finish':if(!d.shock||!finalCheck(d).success)return;if(!d.doneOn)d.doneOn=dotDate();markComplete('p10');d.phase='ending';autoRecord();save();render();showStory('finale');return;
+    case'final-phase':if(['ending','certificate'].includes(value)&&(!d.shock||!finalCheck(d).success))return;d.phase=value;break;
     default:return;
   }
   autoRecord();save();render();

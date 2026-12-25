@@ -22,8 +22,6 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.sort-zone,.ro
 
 /* Food webs: brighter dedicated boards, lighter veil so the scenery stays visible. */
 html body #app:is(.activity-shell,.activity-flow) .stage-page .web-layout .food-web,html body #app .web-layout .food-web{background:linear-gradient(#fffbea55,#fffbea40),url('../assets/learning-v3/foodweb-board.webp') center/cover;border:2px solid #fffffff0;border-radius:22px}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .final-habitat{background:linear-gradient(#fffbea40,#fffbea26),url('../assets/learning-v3/habitat-valley.webp') center/cover;border-radius:22px}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .final-habitat .food-web{background:transparent;border:0;box-shadow:none}
 html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.web-node,.web-node.static){background:#fffef8f2;box-shadow:0 6px 14px #2a4a352e}
 
 /* P04: the model runs on its own; show that clearly instead of extra buttons. */
@@ -166,24 +164,8 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .experi
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area :is(.compare-reflection,.time-reflection)>.inline-reflection{
   background:none!important;border:0;box-shadow:none;backdrop-filter:none;padding:0;
 }
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .design-tabs{
-  justify-self:start;width:min(100%,680px);
-}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .design-tabs .icon{
-  width:19px;height:19px;flex-basis:19px;
-}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .final-habitat .environment-tokens:empty{
-  display:none;
-}
-html body #app.activity-shell .stage-page .final-habitat>:is(.food-web,.empty-habitat){grid-row:2}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .element-palette:has(.element-grid){
-  background-color:#fffdf479!important;box-shadow:none;backdrop-filter:none;
-}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area :is(.design-feedback,.empty-habitat h3){
   background:#fffdf4eb;border-radius:12px;
-}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .empty-habitat h3{
-  width:fit-content;padding:4px 10px;
 }
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .report-grid{
   align-self:center;grid-template-rows:none;
@@ -195,7 +177,6 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .report
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area .cert-note{font-size:18px}
 
 @media(max-width:480px){
-  html body #app.activity-flow .stage-page .design-tabs .icon{display:none}
   html body #app.activity-flow .stage-page .work-area .food-web .web-node{
     width:68px;min-width:0;padding-inline:0;
   }

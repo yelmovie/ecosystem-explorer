@@ -88,11 +88,10 @@ async function main() {
     const select = async (action, value) => {
       if (await pick(action, value).getAttribute('aria-pressed') !== 'true') await click(action, value);
     };
-    const connect = async (edge, final = false) => {
+    const connect = async edge => {
       const [from, to] = edge.split('>');
-      const action = final ? 'final-edge' : 'edge';
-      await select(action, from);
-      await click(action, to);
+      await select('edge', from);
+      await click('edge', to);
     };
     const drag = async (from, to) => {
       await rested();
@@ -296,29 +295,26 @@ async function main() {
     await click('restore', 'why:source');
     await next('p09', 'p10');
 
-    await click('final-start'); await predict();
-    // Since 2026-11-17 「설계 시작」 brings in the p05 food web (6 organisms, 8 edges). Remove the caterpillar to build the
-    // first design that fails when the grasshopper is lost, then add the conditions (one by drag, the rest by tap).
-    assert.equal((await saved()).drafts.p10.edges.length, 8, 'design starts from the student\'s own food web');
-    await click('element', 'caterpillar');
-    assert.equal((await saved()).drafts.p10.edges.length, 5, 'removing a living thing also removes its food lines');
-    await drag(pick('element', 'light'), page.locator('.final-habitat'));
-    for (const id of ['water', 'soil', 'fungi']) await click('element', id);
-    { const els = (await saved()).drafts.p10.elements; assert.ok(['light', 'water', 'soil', 'fungi'].every(id => els.includes(id)) && !els.includes('caterpillar'), 'conditions added, caterpillar left out'); }
-    await click('design-tab', 'connections');
-    await click('final-run');
-    assert.ok(await pick('final-shock').count());
-    const trialsBeforeShock = (await saved()).drafts.p10.trials.length;
-    await click('final-shock');
-    assert.equal((await saved()).drafts.p10.shock, true);
-    assert.equal((await saved()).drafts.p10.tested, true, 'shock button performs the trial immediately');
-    assert.equal((await saved()).drafts.p10.trials.length, trialsBeforeShock + 1);
-    assert.equal(await pick('final-finish').count(), 0, 'first design fails grasshopper loss');
-    await click('design-tab', 'elements'); await click('element', 'caterpillar'); await click('design-tab', 'connections');
-    for (const edge of ['plants>caterpillar', 'caterpillar>frog', 'caterpillar>sparrow']) await connect(edge, true);
-    await click('final-run');
-    assert.ok(await pick('final-finish').count());
-    await page.screenshot({ path: path.join(output, 'p10-revised-success.png') });
+    await click('final-start');
+    // The glass (2026-12-25): fill it, shake it, bring friends, shake it again, then hold it up with what people can do.
+    const garden = async () => (await saved()).drafts.p10, view = name => page.locator(`.gg[data-view="${name}"]`).waitFor();
+    await click('garden', 'put:bag'); await page.waitForTimeout(1500);
+    assert.deepEqual((await garden()).elements, [], 'the glass spits rubbish out');
+    await drag(pick('garden', 'put:light'), page.locator('.gg-stand'));
+    for (const id of ['water', 'soil', 'plants', 'grasshopper', 'frog', 'snake']) await click('garden', 'put:' + id);
+    assert.equal((await garden()).edges.length, 3, 'the animals find their own food');
+    await click('garden', 'shake'); await view('guess');
+    assert.equal((await garden()).shock, false, 'a single food chain does not hold');
+    await page.locator('.gg-guess button').first().click(); await page.waitForTimeout(450);
+    for (const id of ['caterpillar', 'sparrow', 'fungi']) await click('garden', 'put:' + id);
+    assert.equal((await garden()).edges.length, 8);
+    await click('garden', 'shake'); await view('care');
+    assert.equal((await garden()).shock, true, 'the web holds without the grasshopper');
+    await click('garden', 'care:dump'); await page.waitForTimeout(2000);
+    assert.deepEqual((await garden()).strategies, [], 'harm holds nothing up');
+    for (const id of ['source', 'habitat']) await click('garden', 'care:' + id);
+    await view('done');
+    await page.screenshot({ path: path.join(output, 'p10-glass-done.png') });
     await click('final-finish');
     // Since 2026-11-21 the closing story film opens here; it is never mandatory: one tap on 건너뛰기 reaches the ending.
     await page.locator('#modal.story-modal [data-action="story-skip"]').click();
@@ -343,7 +339,7 @@ async function main() {
       assert.equal((await saved()).drafts.p10.practice,'waste','home continue preserves the earned certificate and practice');
       checks.push('home continue restores the earned certificate without teacher unlock');
     }
-    checks.push('p10: initial success, one-click shock failure, revised success, ending and certificate reload');
+    checks.push('p10: glass filled, first shake empties it, friends make it hold, care, ending and certificate reload');
     await page.screenshot({ path: path.join(output, 'certificate.png') });
 
     if(studentPathOnly){
@@ -419,30 +415,6 @@ async function main() {
     assert.equal((await savedOn(timerPage)).drafts.p04.log.length, 1, 'replay did not duplicate the previous restore record');
     await timerPage.close();
     checks.push('experiment timer cleanup on exit, resume, skip and reload');
-
-    // Importing an earlier investigated web is optional and still requires a real final trial.
-    const importPage = await context.newPage(); watch(importPage);
-    const importSave = structuredClone(finalSave);
-    importSave.completed = importSave.completed.filter(id => id !== 'p10');
-    // A save that has not finished p10 has no p10 record either (markComplete writes both); since F15 a record alone counts as done.
-    delete importSave.evidence.p10;
-    importSave.drafts.p10 = { phase: 'design', elements: [], edges: [], selected: '', strategies: ['source', 'habitat'], initialized: true, shock: false, tested: false, trials: [] };
-    await seed(importPage, importSave, 'p10');
-    await importPage.locator(selector('final-import')).click();
-    let imported = (await savedOn(importPage)).drafts.p10;
-    assert.equal(imported.edges.length, 8);
-    assert.ok(['plants', 'grasshopper', 'caterpillar', 'frog', 'sparrow', 'snake'].every(id => imported.elements.includes(id)));
-    assert.equal(imported.tested, false);
-    assert.ok(!(await savedOn(importPage)).completed.includes('p10'), 'import cannot mark final activity complete');
-    const importButton = importPage.locator(selector('final-import'));
-    if (await importButton.count() && await importButton.isEnabled()) await importButton.click();
-    imported = (await savedOn(importPage)).drafts.p10;
-    assert.equal(new Set(imported.edges).size, imported.edges.length, 'repeated import cannot duplicate edges');
-    assert.equal(new Set(imported.elements).size, imported.elements.length, 'repeated import cannot duplicate elements');
-    await importPage.locator(selector('final-run')).click();
-    assert.equal(await importPage.locator(selector('final-shock')).count(), 0, 'import alone lacks environmental and decomposer conditions');
-    await importPage.close();
-    checks.push('prior web import is idempotent and preserves final trial requirements');
 
     // Keep mobile emulation isolated from the desktop media/abort fixtures.
     touchBrowser = await chromium.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--disable-gpu', '--disable-crash-reporter', '--disk-cache-dir=' + path.join(root, 'artifacts/tmp/touch-cache')] });

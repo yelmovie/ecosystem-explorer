@@ -1,8 +1,8 @@
 import { observations } from './data.js';
-import { finalCheck } from './engine.js';
 import { p06Step, p06Next } from './progress.js';
 import { orbNext } from './orb.js';
 import { nextMove } from './restore-day.js';
+import { gardenMove } from './glass-garden.js';
 
 // Plans contain only observation and experiment controls, never answer actions.
 const pause=message=>({kind:'pause',message});
@@ -39,13 +39,11 @@ export function playbackStep(id,d,cursor=0){
       const next=nextMove(d);
       return next.play?action('restore',next.play,'물가를 돌보는 중'):pause(next.pause);
     }
-    case'p10':
-      if(d.phase!=='design')return pause('설계 화면에서 시험해');
-      if(!d.elements.length)return pause('생태계를 먼저 설계해');
-      if(!d.tested)return action('final-run','','내 생태계 시험 중');
-      if(!finalCheck(d).success)return pause('설계를 고칠 차례');
-      if(!d.shock)return action('final-shock','','메뚜기 부재 시험 중');
-      return pause('시험 완료 · 결과를 확인해');
+    case'p10':{
+      if(d.phase!=='design')return pause('유리 속 생태계에서 시험해');
+      const next=gardenMove(d);
+      return next.play?action('garden',next.play,'유리 속 생태계 시험 중'):pause(next.pause);
+    }
     default:return pause('직접 탐험해 봐');
   }
 }

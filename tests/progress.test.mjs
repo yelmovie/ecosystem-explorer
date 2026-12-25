@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, restoreState, finalCheck } from '../src/engine.js';
+import { initialState, restoreState } from '../src/engine.js';
 import { specimens, roles, roleCards, foodEdges } from '../src/data.js';
-import { readyToRecord, nextUnplaced, nextConnection, importFoodWeb } from '../src/progress.js';
+import { readyToRecord, nextUnplaced, nextConnection } from '../src/progress.js';
 
 test('automatic recording keeps the required learning evidence for every activity', () => {
   const {drafts:d}=initialState();
@@ -39,26 +39,13 @@ test('continuous connections prioritize remaining branches then the next source'
   assert.equal(nextConnection(['plants>grasshopper'],'plants','grasshopper',['plants','grasshopper','frog']),'grasshopper');
 });
 
-test('import reuses earned work while preserving environmental choices and invalidating stale tests', () => {
-  const s=initialState();assert.equal(importFoodWeb(s),false);
-  s.completed=['p05'];s.drafts.p05.edges=[foodEdges[0]];assert.equal(importFoodWeb(s),false);
-  s.drafts.p05.edges=[...foodEdges];
-  Object.assign(s.drafts.p10,{elements:['light'],strategies:['source'],tested:true,shock:true});
-  assert.equal(importFoodWeb(s),true);assert.equal(importFoodWeb(s),true);
-  assert.equal(s.drafts.p10.edges.length,8);assert.equal(s.drafts.p10.elements.length,7);
-  assert.equal(s.drafts.p10.tested,false);assert.equal(s.drafts.p10.shock,true);
-  assert.deepEqual(s.drafts.p10.strategies,['source']);assert.equal(finalCheck(s.drafts.p10).success,false);
-  s.drafts.p10.edges.pop();assert.equal(s.drafts.p05.edges.length,8);
-  assert.equal(readyToRecord('p05',restoreState(s).drafts.p05),true);
-});
-
 test('the 「n/m」 chip counts the steps a draft has done and never goes past the end', async () => {
   const { activityProgress } = await import('../src/progress.js');
   const { initialState } = await import('../src/engine.js');
   const fresh = initialState().drafts;
   for (const id of Object.keys(fresh)) { const [n, m] = activityProgress(id, fresh[id]); assert.ok(m >= 1 && n >= 0 && n <= m, id); }
   assert.deepEqual(activityProgress('p01', { found: ['plant', 'water'], current: '' }), [2, 4]);
-  assert.deepEqual(activityProgress('p10', fresh.p10), [1, 4]);
+  assert.deepEqual(activityProgress('p10', fresh.p10), [0, 6]);
   const { readFileSync } = await import('node:fs');
   const done = JSON.parse(readFileSync(new URL('./fixtures/completed-save-v1.json', import.meta.url), 'utf8')).drafts;
   for (const id of ['p01', 'p05', 'p07', 'p08']) { const [n, m] = activityProgress(id, done[id]); assert.equal(n, m, id); }

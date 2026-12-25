@@ -1,5 +1,5 @@
 import { specimens, roles, roleCards, foodEdges, organisms } from './data.js';
-import { placeReady, allBack } from './engine.js';
+import { placeReady, allBack, gardenStep } from './engine.js';
 
 // Readiness is shared by automatic recording and explicit review. It never mutates a draft.
 // 2026-12-11 (Q4): p04 asks for two roles taken out and explained. It reads what the save already keeps (p04 log: one
@@ -58,7 +58,7 @@ export function activityProgress(id, d) {
     case 'p07': return n(['0', '1'].map(row => d.solved.includes(row)));
     case 'p08': return n([...['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].map(k => d.seen.includes(k)), d.answer === 'evidence']);
     case 'p09': return n([...['source', 'clean', 'trees'].map(k => d.selected.includes(k)), allBack(d), readyToRecord('p09', d)]);
-    case 'p10': return [['report', 'design', 'ending', 'certificate'].indexOf(d.phase) + 1, 4];
+    case 'p10': return [['world', 'chain', 'first', 'friends', 'shake', 'care', 'done'].indexOf(gardenStep(d)), 6];
     default: return [0, 1];
   }
 }
@@ -70,15 +70,4 @@ export function nextUnplaced(items, placements) {
 export function nextConnection(edges, from, to, active = organisms.map(o => o.id)) {
   const hasNext = id => foodEdges.some(edge => edge.startsWith(`${id}>`) && active.includes(edge.split('>')[1]) && !edges.includes(edge));
   return hasNext(from) ? from : hasNext(to) ? to : '';
-}
-
-// Copy only a completed, still valid web; keep environmental choices and existing work.
-export function importFoodWeb(state) {
-  if (!state.completed.includes('p05') || !readyToRecord('p05', state.drafts.p05)) return false;
-  const d = state.drafts.p10;
-  d.elements = [...new Set([...d.elements, ...organisms.map(o => o.id)])];
-  d.edges = [...new Set([...d.edges, ...state.drafts.p05.edges.filter(e => foodEdges.includes(e))])];
-  d.selected = '';
-  d.tested = false;
-  return true;
 }

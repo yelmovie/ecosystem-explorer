@@ -50,8 +50,8 @@ export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
     if(kind==='scrub'||moved)suppressedUntil=Date.now()+400;
     if(kind==='lens'){onLens(e.clientX,e.clientY,moved);return;}
     if(!moved)return;
-    if(kind==='edge'&&target&&target!==source&&target.dataset.action===action)connectDrop(value,target.dataset.value,action==='final-edge');
-    else if(target?.dataset.drop===kind)applyDrop(kind,item,target.dataset.group);
+    if(kind==='edge'&&target&&target!==source&&target.dataset.action===action)connectDrop(value,target.dataset.value);
+    else if(target?.dataset.drop===kind)applyDrop(kind,item,target.dataset.group,[e.clientX,e.clientY]);
   });
   document.addEventListener('pointercancel',clear);
   window.addEventListener('hashchange',clear);

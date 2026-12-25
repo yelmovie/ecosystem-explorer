@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { initialState, finalCheck } from '../src/engine.js';
-import { foodEdges, organisms } from '../src/data.js';
+import { initialState, finalCheck, garden, linkFood } from '../src/engine.js';
 import { reads } from '../src/progress.js';
 import { playbackStep, playbackDelay } from '../src/playback.js';
 import { orbMove, orbReset } from '../src/orb.js';
@@ -50,14 +49,16 @@ test('river playback heals the places but leaves the food order and the reason t
   d.selected=['source','clean','trees'];assert.equal(playbackStep('p09',d,0).kind,'pause');
   d.back=['plants','grasshopper','frog','snake','mushroom'];assert.equal(playbackStep('p09',d,1).kind,'pause');assert.equal(d.reason,'');
 });
-test('final playback tests a learner design and never adds answers or claims completion',()=>{
-  const d=initialState().drafts.p10;d.phase='design';
-  assert.equal(playbackStep('p10',d,0).kind,'pause');
-  Object.assign(d,{elements:[...organisms.map(o=>o.id),'light','water','soil','fungi'],edges:[...foodEdges],strategies:['source','habitat']});
-  assert.equal(finalCheck(d).success,true);assert.equal(playbackStep('p10',d,0).action,'final-run');
-  d.tested=true;assert.equal(playbackStep('p10',d,1).action,'final-shock');
-  d.shock=true;assert.equal(playbackStep('p10',d,2).kind,'pause');
-  assert.deepEqual(d.edges,foodEdges);assert.deepEqual(d.strategies,['source','habitat']);
+test('glass playback places the living things and shakes, but every question is left to the class',()=>{
+  const d=initialState().drafts.p10,step=()=>playbackStep('p10',d,0);
+  assert.equal(step().kind,'pause');d.phase='design';assert.equal(step().kind,'pause');
+  d.elements=[...garden.world];assert.deepEqual([step().action,step().value],['garden','put:plants']);
+  d.elements.push(...garden.chain);linkFood(d);assert.equal(step().value,'shake');
+  d.trials=['흔들기: 개구리, 뱀 떠남'];assert.equal(step().kind,'pause');
+  d.elements.push('caterpillar');assert.equal(step().value,'put:sparrow');
+  d.elements.push('sparrow','fungi');linkFood(d);assert.equal(step().value,'shake');
+  d.shock=true;assert.equal(step().kind,'pause');assert.deepEqual(d.strategies,[]);
+  d.strategies=[...garden.care];assert.equal(finalCheck(d).success,true);assert.equal(step().kind,'pause');
 });
 test('speed selection changes only bounded pacing',()=>{
   assert.equal(playbackDelay(.5),1800);assert.equal(playbackDelay(1),900);assert.equal(playbackDelay(2),450);

@@ -11,7 +11,7 @@ export function initialState() {
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
     p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {}, effects: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
     p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], back: [], ran: false, reason: '', history: [], need: '' },
-    p10: { phase: 'report', elements: [], edges: [], selected: '', strategies: [], initialized: false, shock: false, tested: false, trials: [], practice: '', doneOn: '' }
+    p10: { phase: 'report', elements: [], edges: [], selected: '', spots: {}, strategies: [], initialized: false, shock: false, tested: false, trials: [], practice: '', doneOn: '' }
   } };
 }
 // Saved records are untrusted input. Accept only small JSON trees with safe property names.
@@ -105,6 +105,7 @@ export function restoreState(raw, record = false) {
   base.drafts.p10.edges = base.drafts.p10.edges.filter(e => foodEdges.includes(e));
   for(const draft of [base.drafts.p05,base.drafts.p10]){draft.edges=[...new Set(draft.edges)];if(!organisms.some(o=>o.id===draft.selected))draft.selected='';}
   base.drafts.p10.elements = [...new Set(base.drafts.p10.elements.filter(e => finalElements.some(x => x.id === e)))];
+  base.drafts.p10.spots = Object.fromEntries(Object.entries(raw.drafts?.p10?.spots || {}).filter(([id, at]) => finalElements.some(x => x.id === id) && Array.isArray(at) && at.length === 2 && at.every(n => typeof n === 'number' && n >= 0 && n <= 100)));
   for (const arr of [base.drafts.p09.selected, base.drafts.p10.strategies]) {
     const valid = [...new Set(arr.filter(id => strategies.some(s => s.id === id)))];
     arr.splice(0, arr.length, ...valid);
@@ -116,7 +117,12 @@ export function restoreState(raw, record = false) {
   if(!record){const{p04,p06,p09}=base.drafts,open=id=>!base.completed.includes(id);
     if(open('p04')&&p04.step<2)p04.restored=false;
     if(open('p06')&&p06.tested.length<2)p06.answer='';
-    if(open('p09')){if(!placeReady(p09))p09.back=[];if(!p09.selected.includes(p09.reason))p09.reason='';}}
+    if(open('p09')){if(!placeReady(p09))p09.back=[];if(!p09.selected.includes(p09.reason))p09.reason='';}
+    // 2026-12-25: a half-done design of the old workbench (it set `initialized`, and its web and plans came from p05/p09)
+    // keeps its light, water, soil and trials; the living things are put into the glass by hand.
+    const {p10}=base.drafts;
+    if(open('p10')&&p10.initialized)Object.assign(p10,{elements:p10.elements.filter(id=>garden.world.includes(id)),spots:{},strategies:[],shock:false,initialized:false});
+    if(open('p10'))linkFood(p10);}
   for (const id of base.completed) {
     const saved = raw.evidence?.[id];
     // Legacy records retain their last saved evidence, without inventing past answers.
@@ -158,13 +164,29 @@ export function reachable(edges, selected = organisms.map(o => o.id), removed = 
   }
   return reached;
 }
+// P10 the glass ecosystem (2026-12-25). What goes in, in the order the stage offers it.
+export const garden = { world: ['light', 'water', 'soil'], chain: ['plants', 'grasshopper', 'frog', 'snake'], friends: ['caterpillar', 'sparrow', 'fungi'], care: ['source', 'habitat'] };
 export function finalCheck(draft) {
   const reached = reachable(draft.edges, draft.elements, draft.shock ? 'grasshopper' : '');
-  const checks = [
-    { name: '환경 요소', ok: ['light', 'water', 'soil'].every(x => draft.elements.includes(x)), hint: '「1 요소」를 눌러. 그림에 놓은 환경 요소를 카드의 특징과 비교해 봐.' },
-    { name: '생물의 역할', ok: ['plants', 'fungi'].every(x => draft.elements.includes(x)), hint: '「1 요소」를 눌러. 지금 모형의 생물들이 어떤 역할을 하는지 비교해 봐.' },
-    { name: '먹이 길', ok: ['frog', 'sparrow', 'snake'].every(x => reached.has(x)), hint: draft.shock ? '「2 먹이 길」을 눌러. 끊긴 선과 남은 선을 비교하고 먹이 수첩에서 다른 길의 단서를 찾아봐.' : '「2 먹이 길」을 눌러. 화살표를 따라가며 어디에서 길이 끊기는지 찾아봐.' },
-    { name: '보전 대책', ok: draft.strategies.includes('source') && draft.strategies.includes('habitat'), hint: '「3 보전 대책」을 눌러. 시간의 습지에서 물가가 나아졌던 두 가지를 떠올려 봐. 새로 들어오는 오염을 막는 카드와 생물이 사는 곳을 지키는 카드가 있어?' },
-  ];
-  return { checks, success: checks.every(c => c.ok), reached: [...reached] };
+  return { success: [...garden.world, 'plants', 'fungi'].every(x => draft.elements.includes(x)) && ['frog', 'sparrow', 'snake'].every(x => reached.has(x)) && garden.care.every(x => draft.strategies.includes(x)) };
+}
+// d.shock: the web held without the grasshopper. A design finished in the old workbench is done too.
+export function gardenStep(d) {
+  const lacks = ids => ids.some(id => !d.elements.includes(id));
+  if (d.shock && finalCheck(d).success) return 'done';
+  if (lacks(garden.world)) return 'world';
+  if (lacks(garden.chain)) return 'chain';
+  if (lacks(garden.friends)) return d.trials.some(t => t.startsWith('흔들기')) ? 'friends' : 'first';
+  return d.shock ? 'care' : 'shake';
+}
+const foodsOf = id => foodEdges.filter(e => e.endsWith(`>${id}`)).map(e => e.split('>')[0]);
+// Living things find their food by themselves: every pair that is in the glass is joined.
+export function linkFood(d) { d.edges = foodEdges.filter(e => e.split('>').every(id => d.elements.includes(id))); }
+// Animals in the glass with nothing to eat there (gone: who has left).
+export const hungry = (d, gone = []) => d.elements.filter(id => !gone.includes(id) && foodsOf(id).length && !foodsOf(id).some(f => d.elements.includes(f) && !gone.includes(f)));
+// Who runs out of food after one is gone, wave by wave: [['frog'], ['snake']].
+export function leavesWithout(d, first) {
+  const gone = [first], waves = [];
+  for (let wave; (wave = hungry(d, gone)).length;) { waves.push(wave); gone.push(...wave); }
+  return waves;
 }
