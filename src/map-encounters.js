@@ -41,6 +41,8 @@ function layoutSpeech(host, entries){
 }
 
 const REPEAT=380;
+// A bubble stays until 0.2 s after its voice, six seconds at most. Hits, poses, the exit and a won card keep their own times.
+const SPEECH_TAIL=200,SPEECH_LIMIT=6000;
 // Appearance cues play once per villain per page visit, never on every map re-entry.
 const announced=new Set();let lastAppear=-Infinity;
 const CUES={
@@ -63,7 +65,7 @@ const CUES={
  */
 export function mountMapEncounters({
   host,controls=host,stages,progress={},onSave=()=>{},blocked=()=>false,reduced=()=>false,
-  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},say=()=>{},palette='#a855f7',reach=90,contact=22,effect='ring',
+  clearStage=()=>null,requiredFoes=0,art,tone=()=>{},say=()=>{},speaking=()=>false,palette='#a855f7',reach=90,contact=22,effect='ring',
 }) {
   const handles=new AbortController(),{signal}=handles;
   const doc=host.ownerDocument,view=doc.defaultView;
@@ -102,7 +104,7 @@ export function mountMapEncounters({
     path.setAttribute('d',CUES[s.prop]??CUES.gear);prop.append(path);
     el.append(actor,prop,fx,meter,bubble);layer.append(el);
     const say=s.lines?.filter(Boolean)??[];
-    return {s,i,point:s,lastPatrolAt:null,el,actor,fx,meter,bubble,say,hits:record[s.id]||0,facing:-1,poseUntil:0,saidUntil:0,sayIndex:0};
+    return {s,i,point:s,lastPatrolAt:null,el,actor,fx,meter,bubble,say,hits:record[s.id]||0,facing:-1,poseUntil:0,saidUntil:0,saidAt:0,voiceUntil:0,sayIndex:0};
   });
   const motion=view?.matchMedia?.('(prefers-reduced-motion: reduce)');
   const still=()=>reduced()||Boolean(motion?.matches);
@@ -117,7 +119,7 @@ export function mountMapEncounters({
     foe.bubble.textContent=text;
     foe.bubble.hidden=false;
     lastSpeechLayout=-Infinity;
-    foe.saidUntil=time;
+    foe.saidUntil=time;foe.saidAt=view?.performance.now()??performance.now();foe.voiceUntil=0;
     live.textContent=text;
     if(voiceDelay)(view??globalThis).setTimeout(()=>{if(!closed&&foe.bubble.textContent===text)say(text);},voiceDelay);else say(text);
   }
@@ -179,6 +181,7 @@ export function mountMapEncounters({
     let nearest=null,best=Infinity;
     const width=host.clientWidth,height=host.clientHeight;
     for(const foe of foes){
+      if(foe.saidUntil>0&&speaking(foe.bubble.textContent)){foe.voiceUntil=Math.min(now+SPEECH_TAIL,foe.saidAt+SPEECH_LIMIT);foe.saidUntil=Math.max(foe.saidUntil,foe.voiceUntil);}
       if(foe.hits>=HITS&&now>=Math.max(foe.poseUntil,foe.saidUntil)){foe.el.hidden=true;continue;}
       const dHome=distance(hero,foe.s),patrol=villainPatrol(now,foe.i);
       const animate=!stop&&!calm&&foe.hits<HITS&&now>=foe.poseUntil;
@@ -243,7 +246,7 @@ export function mountMapEncounters({
       el.dataset.facing=foe.facing<0?'left':'right';
       const marks='●'.repeat(HITS-foe.hits)+'○'.repeat(foe.hits);
       if(foe.meter.textContent!==marks)foe.meter.textContent=marks;
-      foe.bubble.hidden=now>=foe.saidUntil||stop;
+      foe.bubble.hidden=now>=foe.saidUntil||stop&&now>=foe.voiceUntil; // a won card holds the map (stop) while it waits for the last line
     }
     if(stop){
       clearReady=null;

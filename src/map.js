@@ -12,7 +12,7 @@ const SPEED = .12;
 const DOTO_OFFSET = { x: -33, y: 18 };
 let memory = { player: { ...PLAZA } };
 
-export function mountMap(root, state, { assets, save, preview=false, tone, say, reduced = false, selected = 0, restoredSites = [], onArrive, onTravel, onStep, onMove, onEncounterSave, cardTurn = () => false } = {}) {
+export function mountMap(root, state, { assets, save, preview=false, tone, say, speaking, reduced = false, selected = 0, restoredSites = [], onArrive, onTravel, onStep, onMove, onEncounterSave, cardTurn = () => false } = {}) {
   const viewport = root.querySelector('.map-viewport'), world = root.querySelector('.map-world'), canvas = root.querySelector('#map-canvas');
   const moa = root.querySelector('.map-moa'), doto = root.querySelector('.map-doto'), hint = root.querySelector('.map-companion');
   const ctx = canvas.getContext('2d'); canvas.width = W; canvas.height = H;
@@ -153,7 +153,7 @@ export function mountMap(root, state, { assets, save, preview=false, tone, say, 
     return complete[i]?[encounterStage(i,i,c.place,beforeDoor(i,58))]:[];
   });
   const encounters=mountMapEncounters({requiredFoes:0,clearStage:()=>restoredSites.at(-1),host:viewport,stages:encounterStages,progress:state.mapHits,onSave:patch=>{const before=state.mapHits;
-  state.mapHits={...state.mapHits,...patch};save?.();onEncounterSave?.(before,patch);},blocked:()=>blocked()||cardTurn(),reduced:()=>reduced,tone,say,reach:53,contact:13,...encounterLook});
+  state.mapHits={...state.mapHits,...patch};save?.();onEncounterSave?.(before,patch);},blocked:()=>blocked()||cardTurn(),reduced:()=>reduced,tone,say,speaking,reach:53,contact:13,...encounterLook});
   const heroPose=encounterStages.length?loadEncounterActor('hero'):null,allyPose=encounterStages.length?loadEncounterActor('ally'):null;
   const typing = e => !!e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
   function keydown(e){const d=mapKeyDirection(e);if(blocked()||typing(e)||!d||e.ctrlKey||e.altKey||e.metaKey)return;e.preventDefault();clearTravel();follow();keys.add(d);}

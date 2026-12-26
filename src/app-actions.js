@@ -1,6 +1,6 @@
 // Moved from app.js on 2026-12-05 (E2: file size). The code is the same; app.js variables are read and set through UI.
 import { UI } from './app.js';
-import { bounced } from './interactions.js';
+import { bounced, passFingerTaps } from './interactions.js';
 import { roleCards } from './data.js';
 import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
 import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport, talkWithResident } from './app-pages.js';
@@ -145,6 +145,7 @@ export function moveOrb(d,value){
   return true;
 }
 export function installActions() {
+passFingerTaps(window);
 // Capture: this sees each click first, so the action buttons and the dialog's outside-tap close agree on a bounce.
 // Every tap restarts the wait, so a run of quick taps on one spot counts once.
 document.addEventListener('click',e=>{if(bounced(e,lastTap))bounce=e;if(e.detail)lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};},true);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountInteractions } from '../src/interactions.js';
+import { mountInteractions, passFingerTaps } from '../src/interactions.js';
+import { bindMapCameraPointer } from '../src/map-camera.js';
 
 // 2026-12-26: children rest a palm on the tablet, so the finger that drags is often the second one down.
 const node = (dataset = {}) => ({
@@ -40,4 +41,44 @@ test('a card follows the finger that holds it while a palm rests, moves or leave
       assert.deepEqual(p.drops, ['tree>living']); assert.equal(p.left(), 0, 'nothing stays on the screen');
     }
   } finally { p.close(); }
+});
+
+// 2026-12-27: with a palm on the tablet the browser sends no click for the finger that presses.
+function tapPage() {
+  const win = Object.assign(new EventTarget(), { MouseEvent: class extends Event { constructor(type, init) { super(type, init); Object.assign(this, { sent: init }); } } });
+  passFingerTaps(win);
+  const button = Object.assign(new EventTarget(), { isConnected: true, off: false, clicks: 0, closest(sel) { return sel === ':disabled' && this.off ? this : null; } });
+  button.addEventListener('click', e => { button.clicks++; assert.equal(e.sent.detail, 1); });
+  const send = (type, pointerId, more = {}) => { const e = new Event(type, { cancelable: true }); Object.defineProperties(e, { target: { value: more.target ?? button }, timeStamp: { value: more.at ?? 0 }, isTrusted: { value: true } });
+    win.dispatchEvent(Object.assign(e, { pointerId, isPrimary: pointerId === 1, button: 0, detail: more.detail ?? 0, clientX: more.x ?? 50, clientY: 20 })); return e; };
+  const press = (id, { slip = 0, ms = 80, end = 'pointerup' } = {}) => { button.clicks = 0; send('pointerdown', id, { at: 1000 }); send(end, id, { at: 1000 + ms, x: 50 + slip }); return button.clicks; };
+  return { button, send, press };
+}
+
+test('a press beside a resting palm counts once; a slide, a long rest or a lost finger does not', () => {
+  const { button, send, press } = tapPage();
+  assert.equal(press(1), 0, 'the browser sends the first finger its own click');
+  assert.equal(press(2), 1);
+  assert.equal(send('click', 2, { at: 1090, detail: 1 }).defaultPrevented, true, 'a browser click for the same press is dropped');
+  press(2); assert.equal(send('click', 2, { at: 1090 }).defaultPrevented, false, 'Enter still works');
+  press(2); send('pointerdown', 1); assert.equal(send('click', 1, { at: 1090, detail: 1 }).defaultPrevented, false, 'and so does the next press');
+  assert.equal(press(2, { slip: 8 }), 1); assert.equal(press(2, { slip: 9 }), 0, 'a drag starts at 9px');
+  assert.equal(press(2, { ms: 1000 }), 1); assert.equal(press(2, { ms: 1001 }), 0, 'a second palm');
+  assert.equal(press(2, { end: 'pointercancel' }), 0);
+  button.off = true; assert.equal(press(2), 0);
+});
+
+test('on the map a passed-on press reaches the place, and two fingers that zoom do not', () => {
+  const real = { window: globalThis.window, document: globalThis.document }; Object.assign(globalThis, { window: new EventTarget(), document: new EventTarget() });
+  try {
+    const surface = Object.assign(new EventTarget(), { classList: { add() {}, remove() {} }, getBoundingClientRect: () => ({ left: 0, top: 0 }) });
+    bindMapCameraPointer(surface, { camera: { x: 0, y: 0, scale: 1, mode: 'follow', world: p => p, pan() {}, zoomAt() {} }, player: () => ({ x: 0, y: 0 }), blocked: () => false, onStart() {}, onMove() {} });
+    const send = (type, pointerId, clientX) => surface.dispatchEvent(Object.assign(new Event(type), { pointerId, button: 0, clientX, clientY: 0 }));
+    const click = trusted => { const e = Object.assign(new Event('click', { cancelable: true }), { detail: 1 }); Object.defineProperty(e, 'isTrusted', { value: trusted }); surface.dispatchEvent(e); return !e.defaultPrevented; };
+    for (const [slide, want] of [[16, true], [17, false]]) {
+      send('pointerdown', 1, 0); send('pointerdown', 2, 300); send('pointermove', 1, -slide);
+      assert.equal(click(false), want, `${slide}px`); assert.equal(click(true), !want, 'the map swallows one click after a gesture');
+      window.dispatchEvent(Object.assign(new Event('pointercancel'), { pointerId: 1 })); window.dispatchEvent(Object.assign(new Event('pointercancel'), { pointerId: 2 }));
+    }
+  } finally { Object.assign(globalThis, real); }
 });

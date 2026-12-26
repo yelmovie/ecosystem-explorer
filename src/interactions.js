@@ -4,6 +4,22 @@
 // or pressed a button in a dialog that had only just opened. A tap on another spot (the second organism of a link) is
 // never dropped, and neither are keyboard presses or the teacher's auto-play (detail 0).
 export const bounced = (e, last) => e.detail > 0 && e.timeStamp - last.t < 300 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
+// 2026-12-27: a browser sends a click only for the first finger on the screen. While a palm rests there, a short steady press of another
+// finger is passed on as one click. It listens at the very end, so whatever stops its own pointerdown (map attack, direction keys) is left alone.
+export function passFingerTaps(win){
+  const taps=new Map();let passedAt=-Infinity;
+  win.addEventListener('pointerdown',e=>{passedAt=-Infinity;if(!e.isPrimary&&!e.button)taps.set(e.pointerId,{on:e.target,x:e.clientX,y:e.clientY,at:e.timeStamp});});
+  win.addEventListener('pointercancel',e=>taps.delete(e.pointerId));
+  win.addEventListener('pointerup',e=>{
+    const tap=taps.get(e.pointerId);taps.delete(e.pointerId);
+    // 9px is where a drag starts; a longer rest is a palm.
+    if(!tap||Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=9||e.timeStamp-tap.at>1000||!tap.on.isConnected||tap.on.closest?.(':disabled'))return;
+    passedAt=e.timeStamp;
+    tap.on.dispatchEvent(new win.MouseEvent('click',{bubbles:true,cancelable:true,composed:true,view:win,detail:1,clientX:tap.x,clientY:tap.y}));
+  });
+  // Should a browser send its own click for that release after all, it is the same press.
+  win.addEventListener('click',e=>{if(e.isTrusted&&e.detail&&e.timeStamp-passedAt<500){passedAt=-Infinity;e.preventDefault();e.stopImmediatePropagation();}},true);
+}
 export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
   // 2026-12-26: each finger keeps its own drag. A palm resting on the tablet comes first, so the finger that drags is often not the primary one.
   const drags=new Map();let suppressedUntil=0;
