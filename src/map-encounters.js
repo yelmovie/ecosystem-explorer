@@ -42,7 +42,7 @@ function layoutSpeech(host, entries){
 
 const REPEAT=380;
 // A bubble stays until 0.2 s after its voice, six seconds at most. Hits, poses, the exit and a won card keep their own times.
-const SPEECH_TAIL=200,SPEECH_LIMIT=6000;
+const SPEECH_TAIL=200,SPEECH_LIMIT=6000,LEAVE_TIME=600;
 // Appearance cues play once per villain per page visit, never on every map re-entry.
 const announced=new Set();let lastAppear=-Infinity;
 const CUES={
@@ -182,7 +182,9 @@ export function mountMapEncounters({
     const width=host.clientWidth,height=host.clientHeight;
     for(const foe of foes){
       if(foe.saidUntil>0&&speaking(foe.bubble.textContent)){foe.voiceUntil=Math.min(now+SPEECH_TAIL,foe.saidAt+SPEECH_LIMIT);foe.saidUntil=Math.max(foe.saidUntil,foe.voiceUntil);}
-      if(foe.hits>=HITS&&now>=Math.max(foe.poseUntil,foe.saidUntil)){foe.el.hidden=true;continue;}
+      // The beaten villain stays until its goodbye is over (like 16번): without it the line hung over the child's own head.
+      const bye=foe.hits>=HITS?Math.max(foe.poseUntil,foe.saidUntil):Infinity;
+      if(now>=bye+(bye&&!calm?LEAVE_TIME:0)){foe.el.hidden=true;continue;}
       const dHome=distance(hero,foe.s),patrol=villainPatrol(now,foe.i);
       const animate=!stop&&!calm&&foe.hits<HITS&&now>=foe.poseUntil;
       const radius=Math.min(34,reach*.40);
@@ -242,7 +244,7 @@ export function mountMapEncounters({
       actor.style.rotate=`${tilt.toFixed(1)}deg`;
       el.dataset.pose=frame===5?'exit':frame>=3?'hit':frame===2?'contact':frame===1?'mischief':'idle';
       el.dataset.hit=String(foe.hits);
-      if(foe.hits===HITS)el.dataset.exited=String(now>=foe.poseUntil);
+      if(foe.hits===HITS)el.dataset.exited=String(now>=bye);
       el.dataset.facing=foe.facing<0?'left':'right';
       const marks='●'.repeat(HITS-foe.hits)+'○'.repeat(foe.hits);
       if(foe.meter.textContent!==marks)foe.meter.textContent=marks;
@@ -306,7 +308,6 @@ const STYLES=`
 background-size:contain;transform:scaleX(var(--encounter-face,1));transform-origin:50% 90%;filter:drop-shadow(0 2px 2px #17132985)}
 .map-encounter-meter{position:absolute;left:0;bottom:calc(var(--encounter-size) + 2px);transform:translateX(-50%);color:#fff;background:#251833ec;border:1px solid #ffffffa8;border-radius:10px;\
 padding:1px 6px;font:inherit;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:1px;white-space:nowrap}
-.map-encounter-foe[data-pose="exit"][data-exited="true"] > :not(.map-encounter-say){visibility:hidden}
 .map-encounter-clear{position:absolute;top:12px;left:50%;width:max-content;max-width:min(420px,calc(100% - 24px));transform:translateX(-50%);z-index:3;margin:0;padding:9px 14px;border:2px solid \
 var(--encounter-color);border-radius:12px;background:#282138;color:white;box-shadow:0 2px 8px #16102477;text-align:center;pointer-events:none;font:700 18px/1.45 NanumSquareNeo,system-ui;word-break:keep-all}
 .map-encounter-say{position:absolute;left:0;bottom:calc(var(--encounter-size) + 34px);transform:translateX(-50%);width:max-content;max-width:min(300px,calc(100vw - 32px));word-break:keep-all;\
@@ -318,7 +319,7 @@ fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoi
 .map-encounter-foe[data-pose="hit"] .map-encounter-body,.map-encounter-foe[data-pose="contact"] .map-encounter-body{animation:map-encounter-flinch .32s ease-out}
 .map-encounter-foe[data-pose="hit"] .map-encounter-fx,.map-encounter-foe[data-pose="contact"] .map-encounter-fx,.map-encounter-foe[data-pose="exit"] .map-encounter-fx{animation:map-encounter-ring .38s ease-out both}
 .map-encounter-foe[data-hit="2"] .map-encounter-fx{box-shadow:0 0 0 5px color-mix(in srgb,var(--encounter-color),transparent 50%)}
-.map-encounter-foe[data-pose="exit"] .map-encounter-body,.map-encounter-foe[data-pose="exit"] .map-encounter-prop{animation:map-encounter-exit .6s ease-in both}
+.map-encounter-foe[data-pose="exit"][data-exited="true"] :is(.map-encounter-body,.map-encounter-prop){animation:map-encounter-exit .6s ease-in both}
 .map-encounter-foe[data-pose="exit"] .map-encounter-meter{display:none}
 .map-encounter-attack{pointer-events:auto;min-width:132px;min-height:48px;padding:7px 14px;border:2px solid #fff;border-radius:14px;background:#352347;color:white;box-shadow:0 3px 0 #241a30;\
 font:inherit;font-size:18px;font-weight:800;line-height:1.2;cursor:pointer;touch-action:manipulation;white-space:nowrap}
