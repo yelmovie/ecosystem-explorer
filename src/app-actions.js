@@ -268,9 +268,10 @@ document.addEventListener('click',e=>{
   if(action==='preview-exit'){if(!UI.studentState)return;UI.state=UI.studentState;UI.studentState=null;clearTimeout(UI.experimentTimer);closeModal();UI.historyRoutes=[];go('map');return;}
   if(action==='reset-confirm'){openModal(`<div class="modal-heading"><h2>새 탐험을 시작할까?</h2></div><p>현재 원본을 초기화 전 백업 한 개로 남기고 새 탐험을 시작해. 이전 백업은 이번 기록으로 교체돼. 백업에 실패하면 초기화하지 않아.</p><div class="button-row">${btn('취소',
   'settings','','button primary')}${btn('기록 지우기','reset','','button danger')}</div>`);return;}
-  if(action==='reset'){if(UI.studentState)return;const fresh=recordStore.reset();if(!fresh){toast(recordStore.message,true);return;}UI.state=fresh;pendingRestoration.clear();forgetResidents();UI.saveError=false;closeModal();UI.historyRoutes=[];UI.goingBack=true;go('home');return;}
+  // The answers set aside by 「다시 도전」 belong to the record that goes away: leaving the activity must not write them into the new one.
+  if(action==='reset'){if(UI.studentState)return;const fresh=recordStore.reset();if(!fresh){toast(recordStore.message,true);return;}UI.replayKeep=null;UI.state=fresh;pendingRestoration.clear();forgetResidents();UI.saveError=false;closeModal();UI.historyRoutes=[];UI.goingBack=true;go('home');return;}
   if(action==='restore-confirm'){if(UI.studentState)return;openModal(`<h2>초기화 전 기록을 복구할까?</h2><p>현재 탐험 대신 마지막 초기화 전 백업을 불러와. 현재 작업이 필요하다면 취소해 줘.</p>${btn('취소','settings')}${btn('백업 복구','restore-backup')}`);return;}
-  if(action==='restore-backup'){if(UI.studentState)return;const restored=recordStore.restoreBackup();if(!restored){toast(recordStore.message,true);return;}UI.state=restored;UI.saveError=false;closeModal();UI.historyRoutes=[];go('home');return;}
+  if(action==='restore-backup'){if(UI.studentState)return;const restored=recordStore.restoreBackup();if(!restored){toast(recordStore.message,true);return;}UI.replayKeep=null;UI.state=restored;UI.saveError=false;closeModal();UI.historyRoutes=[];go('home');return;}
   if(action==='completion-next'){if(modal.open)closeModal();go(value);return;}
   if(action==='chapter'){
     const i=Number(value);if(!chapterTarget(i)){toast(i>0?`${chapters[i].place}: 아직 잠긴 곳이야. ${chapters[i-1].place}의 두 활동을 마치면 열려.`:'앞 장소의 두 활동을 먼저 마쳐 줘.',true);return;}
