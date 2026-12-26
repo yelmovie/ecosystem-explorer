@@ -1,5 +1,6 @@
 /* Full-size tablet stages use the viewport dimensions. Smaller viewports reflow. */
-body:has(#app.activity-shell){overflow:hidden;overscroll-behavior:none}
+/* Nothing scrolls here, so a resting palm that slides must not start a scroll: the browser would then drop every finger. */
+body:has(#app.activity-shell){overflow:hidden;overscroll-behavior:none;touch-action:pinch-zoom}
 #app.activity-shell{
   position:fixed;left:50%;top:50%;width:var(--stage-width);height:var(--stage-height);
   transform:translate(-50%,-50%) scale(var(--stage-scale,1));transform-origin:center;

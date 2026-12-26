@@ -160,12 +160,12 @@ export function mountTimeWheel({ groups, transfer, reduced = false, say = () => 
   const dragX = () => hold ? hold.dx : 0, dragY = () => hold ? hold.dy : 0;
   const sideAt = x => x < innerWidth * .36 ? 'living' : x > innerWidth * .64 ? 'nonliving' : '';
   stage.addEventListener('pointerdown', e => {
-    if (mini.early(e) || !e.isPrimary || grip || hold) return;
-    if (e.target.closest('.tw-dial')) { grip = { a: angle(e), moved: 0 }; wheel.setPointerCapture(e.pointerId); }
-    else if (e.target.closest('.tw-thing') && !busy && state !== 'end') { hold = { x: e.clientX, y: e.clientY, dx: 0, dy: 0, t: e.timeStamp }; thing.setPointerCapture(e.pointerId); }
+    if (mini.early(e) || grip || hold) return; // one finger at a time, and not always the first one down: a palm may be resting
+    if (e.target.closest('.tw-dial')) { grip = { id: e.pointerId, a: angle(e), moved: 0 }; wheel.setPointerCapture(e.pointerId); }
+    else if (e.target.closest('.tw-thing') && !busy && state !== 'end') { hold = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, t: e.timeStamp }; thing.setPointerCapture(e.pointerId); }
   });
   stage.addEventListener('pointermove', e => {
-    if (!e.isPrimary) return;
+    if (e.pointerId !== (grip || hold)?.id) return;
     if (grip) { const a = angle(e), to = wind(total, grip.a, a); grip.moved += to - total; grip.a = a; turn(to); }
     else if (hold && state === 'sort') {
       hold.dx = e.clientX - hold.x; hold.dy = e.clientY - hold.y; thing.style.transform = `translate(${hold.dx}px,${hold.dy}px) rotate(${hold.dx / 30}deg)`;
@@ -173,9 +173,8 @@ export function mountTimeWheel({ groups, transfer, reduced = false, say = () => 
     }
   });
   const release = e => {
-    if (!e.isPrimary) return;
+    if (e.pointerId !== (grip || hold)?.id) return;
     if (grip) { if (e.type === 'pointerup' && grip.moved < 12) turn(total + 90); grip = null; return; }
-    if (!hold) return;
     const { dx, t } = hold, flick = Math.abs(dx) > 40 && Math.abs(dx) / Math.max(1, e.timeStamp - t) > .5;
     const to = e.type === 'pointerup' ? (flick ? (dx < 0 ? 'living' : 'nonliving') : Math.abs(dx) > 40 ? sideAt(e.clientX) : '') : '';
     if (state === 'turn' && e.type === 'pointerup') nudge();

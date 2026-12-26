@@ -5,24 +5,26 @@
 // never dropped, and neither are keyboard presses or the teacher's auto-play (detail 0).
 export const bounced = (e, last) => e.detail > 0 && e.timeStamp - last.t < 300 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
 export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
-  let drag=null, suppressedUntil=0;
-  const clear=()=>{
+  // 2026-12-26: each finger keeps its own drag. A palm resting on the tablet comes first, so the finger that drags is often not the primary one.
+  const drags=new Map();let suppressedUntil=0;
+  const clear=drag=>{
     if(!drag)return;
     drag.ghost?.remove();drag.wire?.remove();drag.source.classList.remove('dragging');
     document.querySelectorAll('.drop-ready').forEach(e=>e.classList.remove('drop-ready'));
     try{if(drag.source.hasPointerCapture(drag.id))drag.source.releasePointerCapture(drag.id);}catch{}
-    drag=null;
+    drags.delete(drag.id);
   };
   document.addEventListener('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||document.querySelector('dialog[open]'))return;
+    if(e.button!==0||document.querySelector('dialog[open]'))return;
     const source=e.target.closest('[data-drag],button.web-node,.time-scene:not([data-reading])');
     if(!source||!app.contains(source)||source.getAttribute('aria-disabled')==='true')return; // shut until the clue is looked at again
-    drag={source,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,kind:source.dataset.drag|| (source.classList.contains('time-scene')?'scrub':'edge')};
-    source.setPointerCapture(e.pointerId);
+    if([...drags.values()].some(d=>d.source===source))return; // a second finger never moves what is already held
+    const drag={source,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,kind:source.dataset.drag|| (source.classList.contains('time-scene')?'scrub':'edge')};
+    drags.set(e.pointerId,drag);source.setPointerCapture(e.pointerId);
     if(drag.kind==='scrub'){e.preventDefault();onScrub(e.clientX,source);}
   });
   document.addEventListener('pointermove',e=>{
-    if(!drag||e.pointerId!==drag.id)return;
+    const drag=drags.get(e.pointerId);if(!drag)return;
     if(drag.kind==='scrub'){onScrub(e.clientX,drag.source);return;}
     if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;
     e.preventDefault();
@@ -42,18 +44,18 @@ export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
     if(target&&target!==drag.source&&(drag.kind==='edge'?target.dataset.action===drag.source.dataset.action:target.dataset.drop===drag.kind))target.classList.add('drop-ready');
   },{passive:false});
   document.addEventListener('pointerup',e=>{
-    if(!drag||e.pointerId!==drag.id)return;
+    const drag=drags.get(e.pointerId);if(!drag)return;
     const {source,kind,moved}=drag;
     const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop],button.web-node');
     const item=source.dataset.item,action=source.dataset.action,value=source.dataset.value;
-    clear();
+    clear(drag);
     if(kind==='scrub'||moved)suppressedUntil=Date.now()+400;
     if(kind==='lens'){onLens(e.clientX,e.clientY,moved);return;}
     if(!moved)return;
     if(kind==='edge'&&target&&target!==source&&target.dataset.action===action)connectDrop(value,target.dataset.value);
     else if(target?.dataset.drop===kind)applyDrop(kind,item,target.dataset.group,[e.clientX,e.clientY]);
   });
-  document.addEventListener('pointercancel',clear);
-  window.addEventListener('hashchange',clear);
+  document.addEventListener('pointercancel',e=>clear(drags.get(e.pointerId)));
+  window.addEventListener('hashchange',()=>drags.forEach(clear));
   return {isSuppressed:()=>Date.now()<suppressedUntil};
 }
