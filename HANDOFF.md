@@ -297,3 +297,8 @@
 
 - 교사 시연 **안에서** 끝낸 활동을 「다시 도전」하다가 그 활동 화면에서 「학생 탐험으로」를 누르면, 시연에서 끝낸 답이 학생 기록의 그 활동에 들어간다(끝낸 활동 수는 그대로). `preview-exit`가 시연의 `replayKeep`을 버리지 않아서다. 고친다면 `preview-exit`에서 `UI.replayKeep=null` 한 줄.
 - 지도를 한 번 끌고 나면 손 모드로 남아 땅이나 악당을 눌러도 모아가 걷지 않는다. 전부터 그랬다.
+
+## 한 손가락으로 지도를 끌면 끝까지 따라오게 (2026-12-26 밤, 예리 「같이 고쳐 줘」)
+
+- 까닭: 끌기 시작할 때 지도가 손가락을 넘겨받으면(`setPointerCapture`), 처음 닿은 안쪽 그림에서 `lostpointercapture`가 먼저 난다. `src/map-camera.js`의 `release`가 이것을 손을 뗀 것으로 읽어 첫 걸음(15~19px)에서 놓쳤다.
+- 지도(`surface`)가 아닌 곳에서 난 `lostpointercapture`는 무시한다. `pointerup`·`pointercancel`과 지도 자신이 손가락을 잃은 때는 전처럼 풀린다. 시험: `tests/map-camera.test.mjs` 네 번째.

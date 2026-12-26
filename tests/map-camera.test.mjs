@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createMapCamera} from '../src/map-camera.js';
+import {bindMapCameraPointer,createMapCamera} from '../src/map-camera.js';
 const player={x:840,y:470},bounds={width:1672,height:941},size=[1280,800];
 const see=(c,p)=>({x:c.x+p.x*c.scale,y:c.y+p.y*c.scale});
 const close=(a,b)=>assert.ok(Math.abs(a-b)<.05,`${a} versus ${b}`);
@@ -38,4 +38,23 @@ test('follow easing is frame-rate independent and reduced motion snaps immediate
  a.update(goal,.04);b.update(goal,.02);b.update(goal,.02);c.update(goal,.001);
  same(a,b);assert.ok(a.x<start&&a.x>c.x);
  a.update(goal,3);same(a,c);
+});
+
+// 2026-12-26: when the map takes a touch over, the picture it landed on loses it first. That is not the finger leaving.
+test('the map follows one finger to the end, and lets go when the finger is really lost',()=>{
+ class Item extends EventTarget{}
+ const real={window:globalThis.window,document:globalThis.document,Node:globalThis.Node},win=new EventTarget();
+ Object.assign(globalThis,{window:win,document:new EventTarget(),Node:Item});
+ try{
+  const inner=new Item(),surface=Object.assign(new Item(),{classList:{add(){},remove(){}},contains:()=>true,getBoundingClientRect:()=>({left:0,top:0}),setPointerCapture(id){surface.took=id;}});
+  const c=createMapCamera(bounds),taps=[];c.resize(...size,player);
+  bindMapCameraPointer(surface,{camera:c,player:()=>player,blocked:()=>false,onStart(){},onMove(){},onTap:e=>taps.push(e.clientX)});
+  const send=(type,target,x)=>{for(const at of [surface,win]){const e=new Event(type);Object.defineProperty(e,'target',{value:target});at.dispatchEvent(Object.assign(e,{pointerId:7,button:0,clientX:x,clientY:300}));}};
+  const drag=()=>{surface.took=0;const from=c.x;send('pointerdown',inner,600);send('pointermove',inner,585);assert.equal(surface.took,7);send('lostpointercapture',inner,585);return from;};
+  let from=drag();for(const x of [570,540,480,450])send('pointermove',surface,x);close(c.x,from-150);
+  send('pointerup',surface,450);send('lostpointercapture',surface,450);send('pointermove',surface,300);close(c.x,from-150);
+  for(const end of ['pointercancel','lostpointercapture']){from=drag();send(end,surface,585);send('pointermove',surface,500);close(c.x,from-15);}
+  assert.deepEqual(taps,[],'a drag never walks');
+  send('pointerdown',inner,600);send('pointerup',inner,602);assert.deepEqual(taps,[602],'a tap still does');
+ }finally{Object.assign(globalThis,real);}
 });

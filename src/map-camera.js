@@ -87,7 +87,8 @@ export function bindMapCameraPointer(surface,{camera,player,blocked,control=()=>
   camera.pan(drag.from,dx,dy,player());onMove();
  });
  function release(e){
-  if(!pointers.delete(e.pointerId))return;
+  // When the map takes a touch over, what the finger landed on loses it first: the finger is still down.
+  if(e.type==='lostpointercapture'&&e.target!==surface||!pointers.delete(e.pointerId))return;
   if(pinch){pinch=null;drag=null;}
   if(pointers.size)return;
   const tap=!moved&&e.type==='pointerup'&&e.target instanceof Node&&surface.contains(e.target);clear();
