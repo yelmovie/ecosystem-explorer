@@ -4,7 +4,7 @@ import { bounced } from './interactions.js';
 import { roleCards } from './data.js';
 import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
 import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport, talkWithResident } from './app-pages.js';
-import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, levelNames, loadScreen,
+import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, leaveReplay, levelNames, loadScreen,
  loadStyle, markNextTargets, misses, modal, mountNarrationControl, narration, noteDone, noteHint, noteMiss, notice, nudge, observations, openExtra, organisms, pendingRestoration,
  playSound, practiceActions, recordStore, render, replaying, resting, restoreState, roleTransfer, roles, save, saveCertificatePng, scheduleExperiment, seawaterFeedback, shut, sound, specimens,
  stagePredictions, startReplay, stopPlayback, tag, toast, updatePlaybackControls, voiceByText } from './app.js';
@@ -264,7 +264,8 @@ document.addEventListener('click',e=>{
   if(action==='mute'){const on=UI.state.muted;setSound({music:on,sfx:on,voice:on});render();return;}
   if(action==='setting-music'||action==='setting-sfx'||action==='setting-voice'){const key=action.slice(8);setSound({[key]:!UI.state[key]});render();settings(action);return;}
   if(action==='reduced'){UI.state.reduced=!UI.state.reduced;save();render();settings(action);return;}
-  if(action==='unlock'){UI.studentState=UI.state;UI.state=restoreState(JSON.parse(JSON.stringify(UI.state)));UI.state.unlocked=true;render();settings();toast('교사 시연을 시작했어. 학생 기록은 변경하지 않아.');return;}
+  // A try-again ends first, so its finished answers go back into the student's record and not into the demo copy.
+  if(action==='unlock'){leaveReplay();UI.studentState=UI.state;UI.state=restoreState(JSON.parse(JSON.stringify(UI.state)));UI.state.unlocked=true;render();settings();toast('교사 시연을 시작했어. 학생 기록은 변경하지 않아.');return;}
   if(action==='preview-exit'){if(!UI.studentState)return;UI.state=UI.studentState;UI.studentState=null;clearTimeout(UI.experimentTimer);closeModal();UI.historyRoutes=[];go('map');return;}
   if(action==='reset-confirm'){openModal(`<div class="modal-heading"><h2>새 탐험을 시작할까?</h2></div><p>현재 원본을 초기화 전 백업 한 개로 남기고 새 탐험을 시작해. 이전 백업은 이번 기록으로 교체돼. 백업에 실패하면 초기화하지 않아.</p><div class="button-row">${btn('취소',
   'settings','','button primary')}${btn('기록 지우기','reset','','button danger')}</div>`);return;}

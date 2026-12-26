@@ -48,3 +48,12 @@ test('the backup comes back as it was, also in the middle of a try-again', () =>
   press('restore-backup');
   assert.deepEqual(saved().drafts, initialState().drafts);
 });
+
+test('a teacher demo opened in the middle of a try-again gives the finished answers back first', () => {
+  for (const visit of ['p02', '']) { // another activity in between, or straight back
+    kept.set(BACKUP_KEY, JSON.stringify(finished)); press('restore-backup');
+    const before = saved(); tryAgain(); press('unlock'); if (visit) location.hash = visit; press('preview-exit');
+    const after = saved();
+    for (const part of ['drafts', 'completed', 'evidence']) assert.deepEqual(after[part], before[part], `${part}, visit "${visit}"`);
+  }
+});

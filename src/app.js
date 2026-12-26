@@ -179,7 +179,7 @@ export const UI = {
   get toastTimer() { return toastTimer; }, set toastTimer(v) { toastTimer = v; }
 };
 export { CREDIT, accessible, achievementHtml, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, esc, evidenceCount, finalCheck, finishReplay, foodEdges, go,
- icon, initialState, levelNames, loadScreen, loadStyle, markNextTargets, mediaPriority, filmOpen, misses, modal, mountNarrationControl, narration, noteDone, noteHint, noteMiss, notice, nudge,
+ icon, initialState, leaveReplay, levelNames, loadScreen, loadStyle, markNextTargets, mediaPriority, filmOpen, misses, modal, mountNarrationControl, narration, noteDone, noteHint, noteMiss, notice, nudge,
  observations, openExtra, organisms, pendingRestoration, playSound, practiceActions, predictions, recordStore, render, replaying, resting, restoreState, roleTransfer, roles, save, saveCertificatePng,
  scheduleExperiment, seawaterFeedback, shut, sound, specimens, stagePredictions, startReplay, stopPlayback, strategies, tag, toast, updatePlaybackControls, voiceByText, voiceLines };
 function noteMiss(id, step = 1) { if (simulatedPlayback) return; noteTry(state, id, step); save(); }
