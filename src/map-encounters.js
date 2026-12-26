@@ -189,7 +189,9 @@ export function mountMapEncounters({
       else if(animate){
         const alpha=foe.lastPatrolAt==null?.06:Math.min(.22,Math.max(.015,(now-foe.lastPatrolAt)/160));
         const target={x:foe.s.x+patrol.x*span,y:foe.s.y+patrol.y*span*.28};
-        foe.point={x:foe.point.x+(target.x-foe.point.x)*alpha,y:foe.point.y+(target.y-foe.point.y)*alpha};
+        const next={x:foe.point.x+(target.x-foe.point.x)*alpha,y:foe.point.y+(target.y-foe.point.y)*alpha};
+        // Within reach it stays within reach: a palm that slides on the map stops the walk at the very edge, and the attack must not slip away.
+        if(distance(hero,foe.point)>reach||distance(hero,next)<=reach)foe.point=next;
       }
       foe.lastPatrolAt=now;
       const point=project(foe.point);
