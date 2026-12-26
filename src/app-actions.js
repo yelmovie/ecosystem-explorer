@@ -266,7 +266,8 @@ document.addEventListener('click',e=>{
   if(action==='reduced'){UI.state.reduced=!UI.state.reduced;save();render();settings(action);return;}
   // A try-again ends first, so its finished answers go back into the student's record and not into the demo copy.
   if(action==='unlock'){leaveReplay();UI.studentState=UI.state;UI.state=restoreState(JSON.parse(JSON.stringify(UI.state)));UI.state.unlocked=true;render();settings();toast('교사 시연을 시작했어. 학생 기록은 변경하지 않아.');return;}
-  if(action==='preview-exit'){if(!UI.studentState)return;UI.state=UI.studentState;UI.studentState=null;clearTimeout(UI.experimentTimer);closeModal();UI.historyRoutes=[];go('map');return;}
+  // A try-again begun in the demo ends with it: its set-aside answers are the demo's, not the student's.
+  if(action==='preview-exit'){if(!UI.studentState)return;if(UI.replayKeep){UI.activityScreen?.forget(UI.replayKeep.id);UI.replayKeep=null;}UI.state=UI.studentState;UI.studentState=null;clearTimeout(UI.experimentTimer);closeModal();UI.historyRoutes=[];go('map');return;}
   if(action==='reset-confirm'){openModal(`<div class="modal-heading"><h2>새 탐험을 시작할까?</h2></div><p>현재 원본을 초기화 전 백업 한 개로 남기고 새 탐험을 시작해. 이전 백업은 이번 기록으로 교체돼. 백업에 실패하면 초기화하지 않아.</p><div class="button-row">${btn('취소',
   'settings','','button primary')}${btn('기록 지우기','reset','','button danger')}</div>`);return;}
   // The answers set aside by 「다시 도전」 belong to the record that goes away: leaving the activity must not write them into the new one.

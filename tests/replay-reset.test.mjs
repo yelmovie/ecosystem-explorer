@@ -23,7 +23,7 @@ for (const [k, value] of Object.entries(page)) Object.defineProperty(globalThis,
 
 const finished = JSON.parse(readFileSync(new URL('./fixtures/completed-save-v1.json', import.meta.url), 'utf8'));
 kept.set(SAVE_KEY, JSON.stringify(finished));
-await import('../src/app.js');
+const { UI } = await import('../src/app.js');
 const saved = () => JSON.parse(kept.get(SAVE_KEY));
 const press = (action, value = '') => {
   const el = { dataset: { action, value }, disabled: false, closest: s => s === '[data-action]' ? el : null }, e = new Event('click');
@@ -56,4 +56,13 @@ test('a teacher demo opened in the middle of a try-again gives the finished answ
     const after = saved();
     for (const part of ['drafts', 'completed', 'evidence']) assert.deepEqual(after[part], before[part], `${part}, visit "${visit}"`);
   }
+});
+
+test('leaving the teacher demo in the middle of its own try-again keeps the demo answers out of the record', () => {
+  const child = structuredClone(finished); child.completed = child.completed.filter(id => id !== 'p02'); delete child.evidence.p02; child.drafts.p02 = initialState().drafts.p02;
+  kept.set(BACKUP_KEY, JSON.stringify(child)); press('restore-backup'); location.hash = 'map';
+  const before = saved(); press('unlock'); location.hash = 'p02';
+  UI.state.drafts.p02 = structuredClone(finished.drafts.p02); UI.state.completed.push('p02'); // the teacher finishes it in the demo
+  press('replay-start', 'p02'); assert.equal(UI.replayKeep?.id, 'p02'); press('preview-exit');
+  assert.equal(location.hash, '#map'); assert.deepEqual(saved(), before);
 });
