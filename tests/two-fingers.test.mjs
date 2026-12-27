@@ -21,7 +21,7 @@ function page() {
   const send = (type, pointerId, target, x = 0, y = 0) => {
     const e = new Event(type, { cancelable: true });
     Object.defineProperty(e, 'target', { value: target });
-    Object.assign(e, { pointerId, isPrimary: pointerId === 1, button: 0, clientX: x, clientY: y }); doc.dispatchEvent(e);
+    Object.assign(e, { pointerId, isPrimary: pointerId === 1, pointerType: 'touch', button: 0, clientX: x, clientY: y }); doc.dispatchEvent(e);
   };
   return { drops, ghosts, send, over: n => { under = n; }, left: () => ghosts.filter(g => !g.gone).length, close: () => Object.assign(globalThis, real) };
 }
@@ -50,7 +50,7 @@ function tapPage() {
   const button = Object.assign(new EventTarget(), { isConnected: true, off: false, clicks: 0, closest(sel) { return sel === ':disabled' && this.off ? this : null; } });
   button.addEventListener('click', e => { button.clicks++; assert.equal(e.sent.detail, 1); });
   const send = (type, pointerId, more = {}) => { const e = new Event(type, { cancelable: true }); Object.defineProperties(e, { target: { value: more.target ?? button }, timeStamp: { value: more.at ?? 0 }, isTrusted: { value: true } });
-    win.dispatchEvent(Object.assign(e, { pointerId, isPrimary: pointerId === 1, button: 0, detail: more.detail ?? 0, clientX: more.x ?? 50, clientY: 20 })); return e; };
+    win.dispatchEvent(Object.assign(e, { pointerId, isPrimary: pointerId === 1, pointerType: more.pointerType ?? 'touch', button: 0, detail: more.detail ?? 0, clientX: more.x ?? 50, clientY: 20 })); return e; };
   const press = (id, { slip = 0, ms = 80, end = 'pointerup' } = {}) => { button.clicks = 0; send('pointerdown', id, { at: 1000 }); send(end, id, { at: 1000 + ms, x: 50 + slip }); return button.clicks; };
   return { button, send, press };
 }
@@ -81,4 +81,48 @@ test('on the map a passed-on press reaches the place, and two fingers that zoom 
       window.dispatchEvent(Object.assign(new Event('pointercancel'), { pointerId: 1 })); window.dispatchEvent(Object.assign(new Event('pointercancel'), { pointerId: 2 }));
     }
   } finally { Object.assign(globalThis, real); }
+});
+
+test('p08 ignores the native click of a resting first touch only on the river observation', () => {
+  const { button, send } = tapPage();
+  const river = { closest: selector => selector === '[data-action="time-read"]' ? river : null };
+  const press = (duration, { target = river, other = false, pointerType = 'touch', detail = 1, end = 'pointerup' } = {}) => {
+    send('pointerdown', 1, { at: 10, target, pointerType });
+    if (other) {
+      send('pointerdown', 2, { at: 40 });
+      send('pointerup', 2, { at: 100 });
+    }
+    send(end, 1, { at: duration + 10, target, pointerType });
+    return send('click', 1, { at: duration + 20, target, pointerType, detail }).defaultPrevented;
+  };
+  assert.equal(press(1200), true, 'a long press is not an answer');
+  assert.equal(press(1000), false, 'the next deliberate tap works');
+  assert.equal(press(750, { other: true }), true, 'a second finger took over');
+  assert.equal(button.clicks, 1, 'the second finger still clicked once');
+  assert.equal(press(50, { end: 'pointercancel' }), true);
+  assert.equal(press(1300, { target: button }), false, 'hold-to-compare and other buttons are unchanged');
+  assert.equal(press(1300, { pointerType: 'mouse' }), false);
+  assert.equal(press(1300, { detail: 0 }), false, 'keyboard activation');
+  assert.equal(press(80), false);
+});
+
+test('p04 and p08 compare only while the finger pressing the first photo is down', () => {
+  const p = page();
+  try {
+    const photo = node();
+    photo.closest = selector => selector === '.first-photo' ? photo : null;
+    const held = () => photo.dataset.comparing === 'true';
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      p.send('pointerdown', 2, photo);
+      assert.equal(held(), true, 'a second finger can compare');
+      p.send('pointerup', 1, node());
+      assert.equal(held(), true, 'a different finger cannot end the comparison');
+      p.send(end, 2, photo);
+      assert.equal(held(), false, end);
+    }
+    p.send('pointerdown', 1, photo);
+    window.dispatchEvent(new Event('blur'));
+    assert.equal(held(), false);
+    assert.deepEqual(p.drops, []);
+  } finally { p.close(); }
 });

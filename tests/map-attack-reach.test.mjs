@@ -35,7 +35,7 @@ test('a hero who stops at the first moment of reach keeps the attack button unti
 });
 
 // 2026-12-27: the words left before the voice did, and a won card (blocked) hid the last ones after 0.8 s.
-test('a villain bubble stays until 0.2 s after its voice, six seconds at most, and keeps its own time without a voice', () => {
+test('a villain bubble stays until 0.2 s after its voice, covers long taunts, and keeps its own time without a voice', () => {
   const play = () => {
     const { host, bubble } = page(), now = { talking: false, held: false }, start = performance.now();
     const map = mountMapEncounters({ host, stages: [{ id: 's0', name: 'x', x: 0, y: 0, lines: ['가자!'] }], reach: REACH, contact: 0, art: { left: '', right: '' }, blocked: () => now.held, speaking: text => now.talking && text === '가자!' });
@@ -44,7 +44,13 @@ test('a villain bubble stays until 0.2 s after its voice, six seconds at most, a
   };
   let { now, seen } = play(); assert.deepEqual([2150, 2250].map(seen), [true, false], 'no voice: 2.2 s as before');
   ({ now, seen } = play()); now.talking = true; assert.deepEqual([100, 2300, 4000].map(seen), [true, true, true]); now.talking = false; assert.deepEqual([4150, 4250].map(seen), [true, false]);
-  ({ now, seen } = play()); now.talking = true; assert.deepEqual([5900, 6100].map(seen), [true, false], 'a voice that never ends');
+  for (const end of [6008, 6087, 6400, 6850]) {
+    ({ now, seen } = play()); now.talking = true;
+    assert.deepEqual([5900, end].map(seen), [true, true], 'the first taunt can run past 6 s, including startup');
+    now.talking = false;
+    assert.deepEqual([end + 175, end + 225].map(seen), [true, false], 'tail follows the line, not a fixed display duration');
+  }
+  ({ now, seen } = play()); now.talking = true; assert.deepEqual([7900, 8100].map(seen), [true, false], 'a voice that never ends');
   ({ now, seen } = play()); now.talking = now.held = true; assert.deepEqual([800, 3000].map(seen), [true, true], 'a card that waits for the line'); now.talking = false; assert.deepEqual([3150, 3250].map(seen), [true, false]);
   ({ now, seen } = play()); now.held = true; assert.equal(seen(800), false, 'held without a voice: hidden as before');
 });

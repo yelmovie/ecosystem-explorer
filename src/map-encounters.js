@@ -41,8 +41,8 @@ function layoutSpeech(host, entries){
 }
 
 const REPEAT=380;
-// A bubble stays until 0.2 s after its voice, six seconds at most. Hits, poses, the exit and a won card keep their own times.
-const SPEECH_TAIL=200,SPEECH_LIMIT=6000,LEAVE_TIME=600;
+// The longest taunt is 6.4 s. Allow for startup and the 0.2 s tail, but keep a guard for stalled playback.
+const SPEECH_TAIL=200,SPEECH_LIMIT=8000,LEAVE_TIME=600;
 // Appearance cues play once per villain per page visit, never on every map re-entry.
 const announced=new Set();let lastAppear=-Infinity;
 const CUES={

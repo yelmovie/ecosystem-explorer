@@ -4,9 +4,37 @@
 // or pressed a button in a dialog that had only just opened. A tap on another spot (the second organism of a link) is
 // never dropped, and neither are keyboard presses or the teacher's auto-play (detail 0).
 export const bounced = (e, last) => e.detail > 0 && e.timeStamp - last.t < 300 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 40;
+// A resting primary touch can still produce a native click. Only the p08 picture
+// counts that click as an observation. Leave the hold-to-compare button alone.
+function guardRiverObservation(win){
+  let first=null, ignored=null;
+  const spot=e=>e.target.closest?.('[data-action="time-read"]');
+  win.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='touch')return;
+    if(!e.isPrimary){if(first)first.shared=true;return;}
+    ignored=null;
+    const target=spot(e);
+    first=target?{id:e.pointerId,target,at:e.timeStamp,shared:false}:null;
+  },true);
+  const finish=e=>{
+    if(!first||first.id!==e.pointerId)return;
+    if(first.shared||e.type==='pointercancel'||e.timeStamp-first.at>1000){
+      ignored={target:first.target,at:e.timeStamp};
+    }
+    first=null;
+  };
+  win.addEventListener('pointerup',finish,true);
+  win.addEventListener('pointercancel',finish,true);
+  win.addEventListener('click',e=>{
+    if(!ignored||!e.isTrusted||!e.detail||e.pointerType&&e.pointerType!=='touch')return;
+    if(e.timeStamp-ignored.at<500&&spot(e)===ignored.target){e.preventDefault();e.stopImmediatePropagation();}
+    ignored=null;
+  },true);
+}
 // 2026-12-27: a browser sends a click only for the first finger on the screen. While a palm rests there, a short steady press of another
 // finger is passed on as one click. It listens at the very end, so whatever stops its own pointerdown (map attack, direction keys) is left alone.
 export function passFingerTaps(win){
+  guardRiverObservation(win);
   const taps=new Map();let passedAt=-Infinity;
   win.addEventListener('pointerdown',e=>{passedAt=-Infinity;if(!e.isPrimary&&!e.button)taps.set(e.pointerId,{on:e.target,x:e.clientX,y:e.clientY,at:e.timeStamp});});
   win.addEventListener('pointercancel',e=>taps.delete(e.pointerId));
@@ -20,7 +48,29 @@ export function passFingerTaps(win){
   // Should a browser send its own click for that release after all, it is the same press.
   win.addEventListener('click',e=>{if(e.isTrusted&&e.detail&&e.timeStamp-passedAt<500){passedAt=-Infinity;e.preventDefault();e.stopImmediatePropagation();}},true);
 }
+// The p04 and p08 before-photo buttons do not reliably get :active on touch.
+function mountPhotoComparison(){
+  let held=null;
+  const release=()=>{
+    if(!held)return;
+    delete held.photo.dataset.comparing;
+    held=null;
+  };
+  document.addEventListener('pointerdown',e=>{
+    if(e.button!==0||e.pointerType!=='touch'||held)return;
+    const photo=e.target.closest('.first-photo');
+    if(!photo)return;
+    held={photo,id:e.pointerId};
+    photo.dataset.comparing='true';
+  },true);
+  for(const type of ['pointerup','pointercancel','lostpointercapture']){
+    document.addEventListener(type,e=>{if(held?.id===e.pointerId)release();},true);
+  }
+  window.addEventListener('blur',release);
+  window.addEventListener('hashchange',release);
+}
 export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
+  mountPhotoComparison();
   // 2026-12-26: each finger keeps its own drag. A palm resting on the tablet comes first, so the finger that drags is often not the primary one.
   const drags=new Map();let suppressedUntil=0;
   const clear=drag=>{

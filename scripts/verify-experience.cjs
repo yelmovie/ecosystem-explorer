@@ -118,6 +118,29 @@ async function main() {
       await page.mouse.up();
       await page.waitForTimeout(410); // Browser click suppression after a real drag.
     };
+    // A touch does not reliably set :active. The photo, caption and observation count must agree.
+    const holdFirst = async id => {
+      if (!studentPathOnly) return;
+      const photo = page.locator('.first-photo');
+      await photo.waitFor();
+      const r = await photo.boundingBox(), session = await context.newCDPSession(page);
+      const snapshot = () => page.evaluate(stage => {
+        if (stage === 'p04') return getComputedStyle(document.querySelector('.forest-after')).opacity === '0';
+        const labels = [...document.querySelectorAll('.time-scene-captions b')].filter(e => e.checkVisibility({ visibilityProperty:true }));
+        return [getComputedStyle(document.querySelector('.changed-scene')).visibility, labels.map(e => e.textContent), document.querySelectorAll('.time-find:not(.empty)').length];
+      }, id);
+      try {
+        await session.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ x:r.x+r.width/2, y:r.y+r.height/2, id:1 }] });
+        await page.waitForTimeout(1100);
+        assert.deepEqual(await snapshot(), id === 'p04' ? true : ['hidden', ['변화 전'], 0], id + ': before while held');
+        await page.screenshot({ path:path.join(output, id + '-held.png') });
+        await session.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+        await page.waitForTimeout(430);
+        assert.deepEqual(await snapshot(), id === 'p04' ? false : ['visible', ['변화 후'], 0], id + ': after once released');
+        checks.push(id + ': hold to compare');
+      } finally { await session.detach(); }
+    };
+
     const next = async (id, nextId) => {
       await page.waitForFunction(({ key, id }) => JSON.parse(localStorage.getItem(key)).completed.includes(id), { key, id });
       assert.equal(await page.locator('dialog[open]').count(), 0, id + ': completion does not interrupt with a modal');
@@ -219,6 +242,7 @@ async function main() {
       await page.screenshot({path:path.join(output,'p04-decomposer-hint.png'),fullPage:true});await click('hint-close');await auditFeedback('p04-decomposer');
     }
     // Since 2026-12-24 there are no bars and no text answers: what changed is tapped in the forest, and a second role is tried.
+    await holdFirst('p04');
     await click('experiment-read', 'decomposer:0');
     assert.equal((await saved()).drafts.p04.restored, false, 'a place that did not change explains nothing');
     await click('experiment-read', 'decomposer:2');
@@ -291,6 +315,7 @@ async function main() {
     assert.equal(await page.locator('.time-spots[data-action]').count(), 0, 'nothing can be tapped before the handle is pushed');
     await push();
     assert.equal((await saved()).drafts.p08.seen.length, 2, 'one push observes both endpoints');
+    await holdFirst('p08');
     await spot(.5, .1); assert.equal(await page.locator('.time-find:not(.empty)').count(), 0, 'the sky did not change');
     await spot(.62, .84); await spot(.62, .84); assert.equal(await page.locator('.time-find:not(.empty)').count(), 1, 'one place counts once');
     await spot(.1, .61);
