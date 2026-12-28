@@ -18,8 +18,16 @@ export const routeLine = i => routes[i];
 // A point on a place's walkway, `dist` map units back from its door towards the plaza (never past the walkway's middle).
 export function beforeDoor(i, dist) {
   const path=routes[i].slice().reverse(), total=path.slice(1).reduce((n,p,k)=>n+Math.hypot(p.x-path[k].x,p.y-path[k].y),0);
-  let left=Math.min(dist,total/2);
-  for(let k=1;k<path.length;k++){const a=path[k-1],b=path[k],len=Math.hypot(b.x-a.x,b.y-a.y);if(left<=len)return {x:a.x+(b.x-a.x)*left/len,y:a.y+(b.y-a.y)*left/len};left-=len;}
+  return alongPath(path, Math.min(dist,total/2));
+}
+// Stop on the actual walkway, not beside a moving sprite. The patrol moves
+// up to 40% of reach from its home, leaving half the reach for the approach.
+export function encounterApproach(home, from, reach) {
+  return alongPath(routeOnPaths(from,home).reverse(), reach/2);
+}
+function alongPath(path, dist) {
+  let left=dist;
+  for(let k=1;k<path.length;k++){const a=path[k-1],b=path[k],len=Math.hypot(b.x-a.x,b.y-a.y);if(len===0)continue;if(left<=len)return {x:a.x+(b.x-a.x)*left/len,y:a.y+(b.y-a.y)*left/len};left-=len;}
   return {...path.at(-1)};
 }
 const segments = routes.flatMap((path,branch)=>path.slice(1).map((b,i)=>({a:path[i],b,branch,i})));

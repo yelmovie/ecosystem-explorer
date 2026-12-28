@@ -1,3 +1,4 @@
+import {encounterApproach} from './map-path.js';
 import {villainPatrol} from './map-villain-patrol.js';
 import {dockMapAttack} from './map-attack-control.js';
 import {openMapFinale} from './map-finale.js';
@@ -289,7 +290,7 @@ export function mountMapEncounters({
   // A tap on a villain walks the hero to a spot beside it, so the swing and the villain both stay in view.
   function approach(target,from){
     const foe=foes.find(f=>f.hits<HITS&&Math.abs(target.x-f.point.x)<30&&target.y>f.point.y-56&&target.y<f.point.y+12);
-    return foe?{x:foe.point.x+(from.x<foe.point.x?-44:44),y:foe.point.y+2}:target;
+    return foe ? encounterApproach(foe.s, from, reach) : target;
   }
   return {update,approach,destroy(){closed=true;handles.abort();attack.remove();layer.remove();}};
 }
