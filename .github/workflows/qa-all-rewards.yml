@@ -31,7 +31,7 @@ jobs:
           export CARDS_URL="https://ecosystem-explorer.yelsam.workers.dev/"
           node scripts/qa-live-check.mjs
       - name: Play through the five reward encounters
-        if: success() || failure() && steps.manifest.outcome == 'success'
+        if: always() && steps.manifest.outcome == 'success'
         run: |
           node scripts/serve.mjs dist &
           server_pid=$!

@@ -13,7 +13,7 @@ const rows = files.map(file=>{
   const data=readFileSync('dist/'+file);
   const hash=Buffer.from(blake3(Buffer.from(data.toString('base64')+extname(file).slice(1)))).toString('hex').slice(0,32);
   assert.ok(data.length<=25*1024*1024);
-  if(['src/map-villain-patrol.js','src/map-encounters.js','sw.js','src/glass-garden.css','src/reward-cards.css','src/reward-cards.js'].includes(file)) console.log('CHECK',file,createHash('sha256').update(data).digest('hex'));
+  if(['src/map-path.js','src/map-encounters.js','sw.js','src/glass-garden.css','src/reward-cards.css','src/reward-cards.js'].includes(file)) console.log('CHECK',file,createHash('sha256').update(data).digest('hex'));
   return [file,hash,data.length];
 });
 for(let j=0;j<rows.length;j+=35) console.log('ASSETLIST',JSON.stringify(rows.slice(j,j+35)));

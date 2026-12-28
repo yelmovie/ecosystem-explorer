@@ -1,4 +1,5 @@
-import {villainPatrol, encounterApproach} from './map-villain-patrol.js';
+import {encounterApproach} from './map-path.js';
+import {villainPatrol} from './map-villain-patrol.js';
 import {dockMapAttack} from './map-attack-control.js';
 import {openMapFinale} from './map-finale.js';
 import { normalizeMapHits } from './map-encounter-progress.js';
