@@ -18,11 +18,12 @@ jobs:
       - name: Check and build
         run: |
           npm run check
-          npm test > test.log || { grep -A15 "not ok" test.log; exit 1; }
+          npm test > test.log || { grep -B20 -A12 "not ok" test.log; exit 1; }
           tail -10 test.log
           npm run build
           npm install --no-save --ignore-scripts --no-package-lock --no-fund --no-audit playwright-core@1.56.1 @noble/hashes@1.8.0
       - name: Verify public asset manifest
+        id: manifest
         run: node scripts/qa-card-assets.mjs
       - name: Confirm deployed card assets and media responses
         run: |
@@ -30,7 +31,7 @@ jobs:
           export CARDS_URL="https://ecosystem-explorer.yelsam.workers.dev/"
           node scripts/qa-live-check.mjs
       - name: Play through the five reward encounters
-        if: always()
+        if: success() || failure() && steps.manifest.outcome == 'success'
         run: |
           node scripts/serve.mjs dist &
           server_pid=$!

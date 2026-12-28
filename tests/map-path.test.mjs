@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encounterApproach } from '../src/map-encounters.js';
-import { villainPatrol } from '../src/map-villain-patrol.js';
+import { encounterApproach, villainPatrol } from '../src/map-villain-patrol.js';
 import { beforeDoor, door, PLAZA, routeOnPaths, walkable } from '../src/map-path.js';
 
 test('the painted path network connects the plaza and every location in both directions', () => {
