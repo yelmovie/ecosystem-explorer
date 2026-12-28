@@ -3,6 +3,16 @@ import {dockMapAttack} from './map-attack-control.js';
 import {openMapFinale} from './map-finale.js';
 import { normalizeMapHits } from './map-encounter-progress.js';
 const HITS=3;
+// A patrol can move off the path. Aim from the walkable home towards the
+// player, leaving room for the patrol's 40% of reach as well as the player.
+export function encounterApproach(home, from, reach) {
+  const dx = from.x - home.x, dy = from.y - home.y;
+  const distance = Math.hypot(dx, dy);
+  const step = Math.min(30, reach / 2);
+  if (distance <= step) return { x: from.x, y: from.y };
+  return { x: home.x + dx * step / distance, y: home.y + dy * step / distance };
+}
+
 // Place speech in map space without covering interactive signs, icons or other speech.
 function layoutSpeech(host, entries){
  const visible=entries.filter(({el})=>!el.hidden&&el.closest('[hidden]')===null);
@@ -289,7 +299,7 @@ export function mountMapEncounters({
   // A tap on a villain walks the hero to a spot beside it, so the swing and the villain both stay in view.
   function approach(target,from){
     const foe=foes.find(f=>f.hits<HITS&&Math.abs(target.x-f.point.x)<30&&target.y>f.point.y-56&&target.y<f.point.y+12);
-    return foe?{x:foe.point.x+(from.x<foe.point.x?-44:44),y:foe.point.y+2}:target;
+    return foe ? encounterApproach(foe.s, from, reach) : target;
   }
   return {update,approach,destroy(){closed=true;handles.abort();attack.remove();layer.remove();}};
 }

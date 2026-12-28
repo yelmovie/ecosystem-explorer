@@ -39,7 +39,7 @@ async function stage(i, viewport) {
     const last = 'p'+String(2*i+2).padStart(2, '0');
     const res = await page.goto(base, {waitUntil:'domcontentloaded'});
     assert.equal(res.status(), 200);
-    if (i===1) {
+    if (!i) {
       for (const file of ['src/reward-cards.css','src/glass-garden.css','src/reward-cards.js','sw.js']) {
         const r = await ctx.request.get(new URL(file,base).href);
         assert.equal(r.status(),200);
@@ -65,22 +65,8 @@ async function stage(i, viewport) {
     const foe = page.locator('.map-encounter-foe[data-encounter="'+i+'"]');
     await foe.waitFor({state:'attached'});
     const [x,y] = await foe.evaluate(el=>{const b=el.getBoundingClientRect();return [b.x,b.y-8]});
-    const inspect = () => page.evaluate(() => {
-      const pt = (e)=>{const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)};
-      const q=(s)=>document.querySelector(s);
-      const foe=q('.map-encounter-foe:not([hidden])'),b=foe.getBoundingClientRect();
-      return {foe:pt(foe),hero:pt(q('.map-moa')),world:pt(q('.map-world')),target:document.elementFromPoint(b.x,b.y-8)?.className,tool:q('[data-map-toggle="overview"]').getAttribute('aria-pressed')};
-    });
-    console.log('START',viewport.width,JSON.stringify(await inspect()));
     await page.touchscreen.tap(x,y);
     const attack = page.locator('.map-encounter-attack:not([hidden])[aria-label^="'+chapters[i].place+'"]');
-    for(let count=0;count<3;count++){
-      try {await attack.waitFor({timeout:2800});break;}catch{
-        console.log('RETRY', count,viewport.width,JSON.stringify(await inspect()));
-        const [x1,y1]=await foe.evaluate(el=>{const b=el.getBoundingClientRect();return [b.x,b.y-8]});
-        await page.touchscreen.tap(x1,y1);
-      }
-    }
     for(let hit=1;hit<=3;hit++){
       await attack.tap();
       await page.waitForTimeout(510);
@@ -126,6 +112,8 @@ async function stage(i, viewport) {
   } finally { await ctx.close(); }
 }
 try {
-  await Promise.all([{width:1280,height:720},{width:1024,height:768}].map(v=>stage(1,v)));
+  await Promise.all([{width:1280,height:720},{width:1024,height:768}].map(async viewport=>{
+    for(const i of [1,0,2,3,4]) await stage(i,viewport);
+  }));
 } finally {await browser.close()}
 assert.deepEqual(failures,[]);

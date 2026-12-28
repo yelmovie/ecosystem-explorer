@@ -18,11 +18,22 @@ jobs:
       - name: Check and build
         run: |
           npm run check
-          npm test | tail -10
+          npm test > test.log || { grep -A15 "not ok" test.log; exit 1; }
+          tail -10 test.log
           npm run build
           npm install --no-save --ignore-scripts --no-package-lock --no-fund --no-audit playwright-core@1.56.1 @noble/hashes@1.8.0
-      - name: Check the second reward on the Cloudflare version
+      - name: Verify public asset manifest
+        run: node scripts/qa-card-assets.mjs
+      - name: Confirm deployed card assets and media responses
         run: |
           export CHROME_BIN="$(command -v google-chrome)"
-          export CARDS_URL="https://71991d88-ecosystem-explorer.yelsam.workers.dev/"
+          export CARDS_URL="https://ecosystem-explorer.yelsam.workers.dev/"
+          node scripts/qa-live-check.mjs
+      - name: Play through the five reward encounters
+        if: always()
+        run: |
+          node scripts/serve.mjs dist &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          export CHROME_BIN="$(command -v google-chrome)"
           node scripts/qa-all-rewards.mjs
