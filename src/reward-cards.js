@@ -13,6 +13,40 @@ const RARITY = [
 
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+// A reveal is cosmetic, not a prerequisite for collecting the card. Some tablet
+// compositors may cancel/stall an animation; always clear its visual state.
+async function animatePhase(element, keyframes, options) {
+  let animation, timeout;
+  try {
+    animation = element.animate?.(keyframes, { ...options, fill: 'both' });
+    if (!animation) return;
+    await Promise.race([
+      animation.finished.catch(() => {}),
+      new Promise(resolve => { timeout = setTimeout(resolve, options.duration + 200); }),
+    ]);
+  } catch { /* Older or interrupted animations must not block the reveal. */ }
+  finally {
+    clearTimeout(timeout);
+    try { animation?.cancel(); } catch { /* The animation may already be gone. */ }
+  }
+}
+// The actual face is toggled at the narrow point, independently of whether
+// the browser's animation finished, was cancelled, or was unavailable.
+export async function revealCardFace(card, from, tier) {
+  card.classList.add('is-face-down');
+  await animatePhase(card, [
+    { transform: `translate(${from.x}px,${from.y}px) scale(.12) rotate(-25deg)`, opacity: 0 },
+    { offset: .72, transform: 'translate(0,0) scale(1.04) rotate(4deg)', opacity: 1 },
+    { transform: 'translate(0,0) scale(.06,1.04) rotate(0deg)', opacity: 1 },
+  ], { duration: 760 + tier * 55, easing: 'cubic-bezier(.25,.7,.3,1)' });
+  card.classList.remove('is-face-down');
+  await animatePhase(card, [
+    { transform: 'scale(.06,1.04)' },
+    { offset: .72, transform: 'scale(1.07)' },
+    { transform: 'scale(1)' },
+  ], { duration: 490 + tier * 35, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  card.style.transform = 'none';
+}
 const lockIcon = '<svg class="rc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const closeIcon = '<svg class="rc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const albumIcon = '<svg class="rc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="12" height="15" rx="2"/><path d="m8 3 11 1a2 2 0 0 1 1.8 2.2l-1 11M8 14l2 2 3-4"/></svg>';
@@ -188,23 +222,16 @@ export function createRewardCards(config) {
 
     requestAnimationFrame(() => layer.classList.add('is-open'));
     if (rm) {
-      card.animate([{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'ease-out', fill: 'both' });
+      // Reduced motion: render the artwork straight away.
       layer.classList.add('is-revealed');
       sound(tier >= 3 ? 'epic' : 'reveal');
     } else {
       const c = center();
       const from = origin ? { x: origin.x - c.x, y: origin.y - c.y } : { x: 0, y: innerHeight * .35 };
       sound('whoosh');
-      const turns = 1080 + 360 * Math.min(2, Math.floor(tier / 2));
-      const spin = card.animate([
-        { transform: `translate(${from.x}px,${from.y}px) scale(.12) rotateY(180deg) rotateZ(-25deg)`, opacity: 0 },
-        { offset: .12, opacity: 1 },
-        { offset: .78, transform: `translate(0,0) scale(1.14) rotateY(${turns - 40}deg) rotateZ(4deg)` },
-        { transform: `translate(0,0) scale(1) rotateY(${turns}deg) rotateZ(0deg)`, opacity: 1 },
-      ], { duration: 1250 + tier * 90, easing: 'cubic-bezier(.18,.7,.2,1)', fill: 'both' });
-      await spin.finished.catch(() => {});
-      card.style.transform = 'none';
-      spin.cancel();
+      // Simulate a flip with two 2D phases, switching actual faces at the
+      // narrow point. No preserve-3d/backface compositor state can stay stuck.
+      await revealCardFace(card, from, tier);
       layer.classList.add('is-revealed');
       const p = center();
       fx.burst(p.x, p.y, 46 + tier * 22, 1 + tier * .12);
@@ -214,15 +241,17 @@ export function createRewardCards(config) {
     }
     layer.querySelector('.rc-sr').textContent = `${cards[index].title} 카드를 얻었어요. 별 ${starsOf(index)}개 ${rarityOf(index).label} 카드.`;
 
-    // Gentle hover tilt while the student looks at the card.
+    // A small 2D hover response for mice only; touch never rotates the card.
     const onMove = event => {
-      if (rm) return;
+      if (rm || event.pointerType !== 'mouse') return;
       const r = card.getBoundingClientRect();
-      const dx = ((event.clientX - r.left) / r.width - .5) * 2, dy = ((event.clientY - r.top) / r.height - .5) * 2;
-      tilt.style.transform = `rotateY(${Math.max(-1, Math.min(1, dx)) * 14}deg) rotateX(${Math.max(-1, Math.min(1, -dy)) * 12}deg)`;
+      const dx = ((event.clientX - r.left) / r.width - .5) * 2;
+      tilt.style.transform = `rotate(${Math.max(-1, Math.min(1, dx)) * 1.5}deg)`;
       card.style.setProperty('--mx', `${(dx + 1) * 50}%`);
     };
+    const resetTilt = () => { tilt.style.transform = 'none'; };
     layer.addEventListener('pointermove', onMove);
+    layer.addEventListener('pointerleave', resetTilt);
 
     await wait(rm ? 200 : 650);
     take.classList.add('is-ready');
@@ -235,6 +264,7 @@ export function createRewardCards(config) {
       addEventListener('popstate', finish);
     });
     layer.removeEventListener('pointermove', onMove);
+    layer.removeEventListener('pointerleave', resetTilt);
     take.disabled = true;
     layer.classList.add('is-leaving');
 
@@ -245,15 +275,15 @@ export function createRewardCards(config) {
       const s = slot.getBoundingClientRect(), r = card.getBoundingClientRect();
       const scale = Math.max(.05, s.width / r.width);
       sound('whoosh');
-      const fly = card.animate([
+      await animatePhase(card, [
         { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
         { offset: .45, transform: `translate(${(s.left + s.width / 2 - (r.left + r.width / 2)) * .45}px,${(s.top - r.top) * .25 - 60}px) scale(.55) rotate(-8deg)`, opacity: 1 },
         { transform: `translate(${s.left + s.width / 2 - (r.left + r.width / 2)}px,${s.top + s.height / 2 - (r.top + r.height / 2)}px) scale(${scale}) rotate(360deg)`, opacity: .9 },
-      ], { duration: 640, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' });
-      await fly.finished.catch(() => {});
+      ], { duration: 640, easing: 'cubic-bezier(.5,0,.3,1)' });
     } else {
-      await card.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.9)' }], { duration: 220, fill: 'forwards' }).finished.catch(() => {});
+      await animatePhase(card, [{ opacity: 1 }, { opacity: 0, transform: 'scale(.9)' }], { duration: 220 });
     }
+    card.style.opacity = '0';
     syncAlbum(ownedAfter);
     sound('slot');
     if (slot && fx) { const s = slot.getBoundingClientRect(); fx.burst(s.left + s.width / 2, s.top + s.height / 2, 18, .45); }
@@ -351,14 +381,8 @@ export function createRewardCards(config) {
       layer.classList.remove('has-zoom');
       item?.focus({ preventScroll: true });
     };
-    const card = z.querySelector('.rc-card'), tilt = z.querySelector('.rc-tilt');
-    if (!reduced()) card.animate([{ transform: 'rotateY(180deg) scale(.6)' }, { transform: 'rotateY(360deg) scale(1)' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
-    z.addEventListener('pointermove', event => {
-      if (reduced()) return;
-      const r = card.getBoundingClientRect();
-      const dx = ((event.clientX - r.left) / r.width - .5) * 2, dy = ((event.clientY - r.top) / r.height - .5) * 2;
-      tilt.style.transform = `rotateY(${Math.max(-1, Math.min(1, dx)) * 14}deg) rotateX(${Math.max(-1, Math.min(1, -dy)) * 12}deg)`;
-    });
+    const card = z.querySelector('.rc-card');
+    if (!reduced()) void animatePhase(card, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
     z.addEventListener('click', event => {
       if (event.target instanceof Element && (event.target.closest('.rc-take') || !event.target.closest('.rc-card'))) {
         event.stopPropagation();
