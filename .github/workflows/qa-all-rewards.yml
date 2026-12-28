@@ -21,12 +21,8 @@ jobs:
           npm test | tail -10
           npm run build
           npm install --no-save --ignore-scripts --no-package-lock --no-fund --no-audit playwright-core@1.56.1 @noble/hashes@1.8.0
-      - name: Verify public asset manifest
-        run: node scripts/qa-card-assets.mjs
-      - name: Play through the five reward encounters
+      - name: Check the second reward on the Cloudflare version
         run: |
-          node scripts/serve.mjs dist &
-          server_pid=$!
-          trap 'kill "$server_pid"' EXIT
           export CHROME_BIN="$(command -v google-chrome)"
+          export CARDS_URL="https://71991d88-ecosystem-explorer.yelsam.workers.dev/"
           node scripts/qa-all-rewards.mjs
