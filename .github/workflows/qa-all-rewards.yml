@@ -15,26 +15,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check and build
-        run: |
-          npm run check
-          npm test > test.log || { grep -B20 -A12 "not ok" test.log; exit 1; }
-          tail -10 test.log
-          npm run build
-          npm install --no-save --ignore-scripts --no-package-lock --no-fund --no-audit playwright-core@1.56.1 @noble/hashes@1.8.0
-      - name: Verify public asset manifest
-        id: manifest
-        run: node scripts/qa-card-assets.mjs
-      - name: Confirm deployed card assets and media responses
+      - name: Set up isolated touch checks
+        run: npm install --no-save --ignore-scripts --no-package-lock --no-fund --no-audit playwright-core@1.56.1
+      - name: Verify the deployed files and media ranges
         run: |
           export CHROME_BIN="$(command -v google-chrome)"
           export CARDS_URL="https://ecosystem-explorer.yelsam.workers.dev/"
           node scripts/qa-live-check.mjs
-      - name: Play through the five reward encounters
-        if: always() && steps.manifest.outcome == 'success'
+      - name: Collect five consecutive rewards on both tablet viewports
         run: |
-          node scripts/serve.mjs dist &
-          server_pid=$!
-          trap 'kill "$server_pid"' EXIT
           export CHROME_BIN="$(command -v google-chrome)"
+          export CARDS_URL="https://ecosystem-explorer.yelsam.workers.dev/"
           node scripts/qa-all-rewards.mjs

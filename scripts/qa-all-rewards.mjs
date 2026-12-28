@@ -1,5 +1,5 @@
-// Run against a local build or an explicitly supplied public test URL. Each stage
-// starts with its own browser context and only earlier cards marked collected.
+// For each viewport start a fresh save. Supply completed activity records only.
+// Keep real map hits and cards between all five encounters and page reloads.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright-core';
@@ -29,8 +29,7 @@ async function measure(locator, index, mode) {
   return size.w+'x'+size.h;
 }
 
-async function stage(i, viewport) {
-  const ctx = await browser.newContext({viewport,hasTouch:true,serviceWorkers:'block'});
+async function stage(i, viewport, ctx) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(12000);
   const errors = [];
@@ -39,6 +38,7 @@ async function stage(i, viewport) {
     const last = 'p'+String(2*i+2).padStart(2, '0');
     const res = await page.goto(base, {waitUntil:'domcontentloaded'});
     assert.equal(res.status(), 200);
+    await page.waitForFunction(() => document.querySelector('#app button') !== null);
     if (!i) {
       for (const file of ['src/reward-cards.css','src/glass-garden.css','src/reward-cards.js','sw.js']) {
         const r = await ctx.request.get(new URL(file,base).href);
@@ -48,12 +48,14 @@ async function stage(i, viewport) {
     }
     await page.evaluate(({i, last, key}) => {
       const completed = Array.from({length:2*i+2},(_,j)=>'p'+String(j+1).padStart(2,'0'));
-      const mapHits = Object.fromEntries(Array.from({length:i},(_,j)=>[j,3]));
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      const mapHits = saved.mapHits || {};
+      if (Object.values(mapHits).filter(n=>n===3).length !== i) throw Error('Incorrect carried card count');
       const evidence = Object.fromEntries(completed.map(id=>[id,{}]));
-      localStorage.setItem(key, JSON.stringify({version:1,muted:true,completed,evidence,mapHits,last}));
+      localStorage.setItem(key, JSON.stringify({...saved,version:1,muted:true,completed,evidence,last}));
       localStorage.setItem('life-web-map:story-seen',JSON.stringify({intro:true}));
     }, {i,last,key});
-    await page.goto(base+'?test=reward-'+i+'#'+last, {waitUntil:'domcontentloaded'});
+    await page.goto(base+'?utm_source=chatgpt.com#'+last, {waitUntil:'domcontentloaded'});
     await page.waitForFunction(()=>[...document.styleSheets].some(s=>s.href?.endsWith('glass-garden.css')));
     await page.locator('[aria-label="탐험 지도로 가기"]').tap();
     const fit = page.locator('[data-map-toggle=overview]');
@@ -109,11 +111,14 @@ async function stage(i, viewport) {
     const info = await page.evaluate(()=>[location.hash,document.body.innerText.slice(-160),[...document.querySelectorAll('.rc-card')].map(c=>[c.offsetWidth,c.offsetHeight])]).catch(()=>[]);
     console.log('STAGE_FAILED',viewport.width,i+1,e.message.slice(0,430),JSON.stringify(info),errors);
     failures.push([viewport.width,i+1]);
-  } finally { await ctx.close(); }
+  } finally { await page.close(); }
 }
 try {
   await Promise.all([{width:1280,height:720},{width:1024,height:768}].map(async viewport=>{
-    for(const i of [1,0,2,3,4]) await stage(i,viewport);
+    const ctx = await browser.newContext({viewport,hasTouch:true,serviceWorkers:'block'});
+    try {
+      for(const i of [0,1,2,3,4]) await stage(i,viewport,ctx);
+    } finally { await ctx.close(); }
   }));
 } finally {await browser.close()}
 assert.deepEqual(failures,[]);
