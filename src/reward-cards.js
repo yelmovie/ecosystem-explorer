@@ -110,7 +110,7 @@ export function createRewardCards(config) {
   function cardHtml(index, extraClass = '') {
     const card = cards[index];
     const rarity = rarityOf(index);
-    const stars = Array.from({ length: starsOf(index) }, (_, s) => `<b style="--s:${s}">★</b>`).join('');
+    const stars = Array.from({ length: starsOf(index) }, (_, s) => `<b style="--rc-star-index:${s}">★</b>`).join('');
     return `<div class="rc-card ${extraClass}" data-rarity="${rarity.key}">
       <div class="rc-face rc-front">
         <div class="rc-art"><img src="${esc(card.art)}" alt="" draggable="false"></div>

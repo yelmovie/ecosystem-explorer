@@ -1,7 +1,8 @@
 /* P10 「유리 속 생태계」 (src/glass-garden.js, 2026-12-25). Everything in .gg-stand is sized from its width (cqw), so one shape fits every screen. */
-@property --w{syntax:'<percentage>';inherits:false;initial-value:0%}
-@property --s{syntax:'<percentage>';inherits:false;initial-value:0%}
-@property --e{syntax:'<percentage>';inherits:false;initial-value:100%}
+/* Registered properties are document-wide and remain active after returning to the map. */
+@property --gg-pond-size{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --gg-light-size{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --gg-earth-edge{syntax:'<percentage>';inherits:false;initial-value:100%}
 html body #app:is(.activity-shell,.activity-flow) .stage-page .work-area[data-stage="p10"]:has(>.gg):not(#_){padding:4px 8px 8px}
 #app.activity-shell .stage-page [data-stage="p10"]:has(>.gg){grid-template-rows:minmax(0,1fr)}
 .gg{isolation:isolate;display:grid;grid-template-columns:clamp(236px,25vw,330px) minmax(0,1fr);gap:clamp(8px,1.4vw,20px);min-width:0;min-height:0;height:100%;user-select:none;-webkit-user-select:none}
@@ -36,15 +37,15 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page .gg-end .button:no
 .gg-world,.gg-glass{position:absolute;inset:0;border-radius:50%/76% 76% 7% 7%;overflow:hidden}
 .gg-pic{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:filter 1.2s}
 .gg.light .gg-pic:first-child{filter:brightness(1.55) saturate(.8)}
-.gg-sky{--s:0%;-webkit-mask-image:linear-gradient(#000 36%,#0000 45%),radial-gradient(circle at 50% 15%,#000 calc(var(--s) - 20%),#0000 var(--s));mask-image:linear-gradient(#000 36%,#0000 45%),radial-gradient(circle at 50% 15%,#000 calc(var(--s) - 20%),#0000 var(--s));-webkit-mask-composite:source-in;mask-composite:intersect;transition:--s 1.4s ease-out}
-.light .gg-sky{--s:140%}
-.gg-earth{--e:100%;-webkit-mask-image:linear-gradient(#0000 var(--e),#000 calc(var(--e) + 8%)),radial-gradient(ellipse 22% 10% at 70.6% 76.6%,#0000 90%,#000 100%);mask-image:linear-gradient(#0000 var(--e),#000 calc(var(--e) + 8%)),radial-gradient(ellipse 22% 10% at 70.6% 76.6%,#0000 90%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect;transition:--e 1.3s cubic-bezier(.3,.8,.4,1),filter 1.2s}
-.soil .gg-earth{--e:32%}
-.gg-pond{--w:0%;-webkit-mask-image:radial-gradient(ellipse calc(var(--w)*.225) calc(var(--w)*.11) at 70.6% 76.6%,#000 88%,#0000 100%);mask-image:radial-gradient(ellipse calc(var(--w)*.225) calc(var(--w)*.11) at 70.6% 76.6%,#000 88%,#0000 100%);transition:--w 1.3s cubic-bezier(.3,.8,.4,1),filter 1.2s}
-.water .gg-pond{--w:100%}
+.gg-sky{--gg-light-size:0%;-webkit-mask-image:linear-gradient(#000 36%,#0000 45%),radial-gradient(circle at 50% 15%,#000 calc(var(--gg-light-size) - 20%),#0000 var(--gg-light-size));mask-image:linear-gradient(#000 36%,#0000 45%),radial-gradient(circle at 50% 15%,#000 calc(var(--gg-light-size) - 20%),#0000 var(--gg-light-size));-webkit-mask-composite:source-in;mask-composite:intersect;transition:--gg-light-size 1.4s ease-out}
+.light .gg-sky{--gg-light-size:140%}
+.gg-earth{--gg-earth-edge:100%;-webkit-mask-image:linear-gradient(#0000 var(--gg-earth-edge),#000 calc(var(--gg-earth-edge) + 8%)),radial-gradient(ellipse 22% 10% at 70.6% 76.6%,#0000 90%,#000 100%);mask-image:linear-gradient(#0000 var(--gg-earth-edge),#000 calc(var(--gg-earth-edge) + 8%)),radial-gradient(ellipse 22% 10% at 70.6% 76.6%,#0000 90%,#000 100%);-webkit-mask-composite:source-in;mask-composite:intersect;transition:--gg-earth-edge 1.3s cubic-bezier(.3,.8,.4,1),filter 1.2s}
+.soil .gg-earth{--gg-earth-edge:32%}
+.gg-pond{--gg-pond-size:0%;-webkit-mask-image:radial-gradient(ellipse calc(var(--gg-pond-size)*.225) calc(var(--gg-pond-size)*.11) at 70.6% 76.6%,#000 88%,#0000 100%);mask-image:radial-gradient(ellipse calc(var(--gg-pond-size)*.225) calc(var(--gg-pond-size)*.11) at 70.6% 76.6%,#000 88%,#0000 100%);transition:--gg-pond-size 1.3s cubic-bezier(.3,.8,.4,1),filter 1.2s}
+.water .gg-pond{--gg-pond-size:100%}
 .gg:not(.light) :is(.gg-earth,.gg-pond){filter:brightness(.42) saturate(.7)}
-.gg-green{--s:0%;-webkit-mask-image:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--s) - 16%),#0000 var(--s));mask-image:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--s) - 16%),#0000 var(--s));transition:--s 2.2s cubic-bezier(.35,.1,.4,1),filter 1.2s}
-.green .gg-green{--s:150%}.rich .gg-green{filter:saturate(1.18) brightness(1.03)}
+.gg-green{--gg-light-size:0%;-webkit-mask-image:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--gg-light-size) - 16%),#0000 var(--gg-light-size));mask-image:radial-gradient(circle at var(--px) var(--py),#000 calc(var(--gg-light-size) - 16%),#0000 var(--gg-light-size));transition:--gg-light-size 2.2s cubic-bezier(.35,.1,.4,1),filter 1.2s}
+.green .gg-green{--gg-light-size:150%}.rich .gg-green{filter:saturate(1.18) brightness(1.03)}
 .gg-rays{position:absolute;left:50%;top:-14%;width:46%;aspect-ratio:1;border-radius:50%;translate:-50% 0;background:radial-gradient(circle,#fffbe0 0 16%,#ffe676 17% 24%,#ffe67688 25%,#ffe67600 70%);opacity:0;scale:.3;transition:opacity .8s,scale 1.2s cubic-bezier(.2,.9,.3,1.3);pointer-events:none}
 .light .gg-rays{opacity:1;scale:1}
 .gg-murk{position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;background:radial-gradient(ellipse 50% 30% at 70% 77%,#6b4a14f2,#6b4a1499 60%,#5b4a2a88)}

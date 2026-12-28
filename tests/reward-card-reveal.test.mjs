@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { revealCardFace } from '../src/reward-cards.js';
 
 function fakeCard(finish = () => Promise.resolve()) {
@@ -66,4 +66,24 @@ test('front and back use explicit mutually exclusive visibility without 3D trans
   assert.match(css, /\.rc-card\.is-face-down\s+\.rc-front\s*\{\s*display:\s*none/);
   assert.match(css, /\.rc-card\.is-face-down\s+\.rc-back\s*\{\s*display:\s*grid/);
   assert.doesNotMatch(css, /rotateY\(|rotateX\(|preserve-3d|backface-visibility/);
+});
+
+test('activity styles cannot change the types of card variables after returning to the map', () => {
+  const read = path => readFileSync(new URL('../src/' + path, import.meta.url), 'utf8');
+  const cards = read('reward-cards.css') + read('reward-cards.js');
+  const cardVariables = new Set(cards.match(/--[\w-]+/g));
+  for (const file of readdirSync(new URL('../src/', import.meta.url)).filter(file => file.endsWith('.css') && file !== 'reward-cards.css')) {
+    for (const [, name] of read(file).matchAll(/@property\s+(--[\w-]+)/g)) {
+      assert.ok(!cardVariables.has(name), file + ' registers a document-wide type for ' + name);
+    }
+  }
+});
+
+test('regular, completion and album cards derive both dimensions from the same height', () => {
+  const css = readFileSync(new URL('../src/reward-cards.css', import.meta.url), 'utf8');
+  const rule = css.match(/\.rc-card\s*\{([^}]+)\}/)[1];
+  assert.match(rule, /width:\s*calc\(var\(--rc-height\)\s*\*\s*2\s*\/\s*3\)/);
+  assert.match(rule, /height:\s*var\(--rc-height\)/);
+  assert.match(css, /\.rc-card\.is-mini\s*\{\s*--rc-height:\s*min\(/);
+  assert.match(css, /\.rc-album-item \.rc-card\.is-mini\s*\{\s*--rc-height:\s*var\(--mh\)/);
 });
