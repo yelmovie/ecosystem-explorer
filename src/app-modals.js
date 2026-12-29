@@ -260,9 +260,9 @@ export function settings(focus = '') {
   <details><summary>앱 정보 · 배움과 보상</summary><p><b>탐험 목적</b> 숲의 이상 신호를 따라 생물과 환경, 먹이 관계를 조사해요.</p><p><b>미션 보상</b> 다섯 장소를 조사하고 모아의 생태 탐험 지도를 완성해요.</p><p><b>남는 배움</b> 한 생물이나 환경 조건이 바뀌면 다른 생물에도 어떤 일이 생기는지 증거로 설명해요.</p>\
 <p>${UI.state.completed.length}/10 활동 완료 · 증거 ${evidenceCount(UI.state)}/5. ${UI.saveError?esc(recordStore.message):'같은 기기와 브라우저에서 이어 할 수 있어요.'}</p><p>${CREDIT}</p></details>
   <details><summary>학생용 가이드</summary><p>장소를 골라 두 활동을 마치고, 관찰한 증거를 모아요. 마지막에 생태계를 설계하고 조건을 바꿔 다시 살펴봐요.</p><p>지도에서 먹이 관계를 어지럽히는 악당을 만나면 원형 버튼이나 스페이스바로 공격해요.</p></details>
-  <details><summary>교사용 가이드</summary><p>게임에서 기록한 설명은 수업에서 학생과 함께 확인해 주세요. 실제 생태계가 회복되는 시간을 예측하는 실험은 아니에요.</p><div class="setting-block">\
+  <details><summary>교사용 가이드</summary><details><summary>교사용 도구</summary>${btn(`시연 중 자동재생 버튼 표시 · ${UI.showPlayback?'켜짐':'꺼짐'}`,'teacher-playback','','button secondary',`role="switch" aria-checked="${UI.showPlayback}"`)}<p>아래에서 전체 해금을 켜면 시연 기록으로 자동재생을 사용할 수 있어요.</p><p>게임에서 기록한 설명은 수업에서 학생과 함께 확인해 주세요. 실제 생태계가 회복되는 시간을 예측하는 실험은 아니에요.</p><div class="setting-block">\
 <p>모든 장과 10개 활동을 한 번에 열어.<br>시연은 임시 공간에서 진행하며 학생 기록과 분리돼. 새로고침하면 학생 탐험으로 돌아와.</p>${btn(UI.state.unlocked?`${icon('check')} 모든 활동이 열렸어`:`${icon('lock')} 모든 장·활동 한 번에 열기`,'unlock','','button secondary',
-  UI.state.unlocked?'disabled':'')}</div>${btn('활동 목표·성취기준 보기','about','','button secondary')}${btn('학생 성취 기록 보기·인쇄','achievement','teacher','button secondary')}</details>
+  UI.state.unlocked?'disabled':'')}</div></details>${btn('활동 목표·성취기준 보기','about','','button secondary')}${btn('학생 성취 기록 보기·인쇄','achievement','teacher','button secondary')}</details>
   <details><summary>이미지·소리·저작권 고지</summary>\
 <p>배경·로고·캐릭터는 생성형 AI 이미지(GPT 이미지)이며, 모아와 도토의 안내는 ElevenLabs로 만든 AI 생성 음성이에요. 활동 효과음은 CC0 소리(Freesound·Kenney·VCSL)와 코드로 만든 소리, 지도 악당과 성취 카드 효과음은 Freesound의 CC0 소리, 성취 카드 그림은 생성형 AI 이미지, 배경 음악은 Suno로 \
 만든 곡이에요. 개념 영상 속 효과음은 Kenney Interface Sounds(CC0)예요. 처음·마무리 이야기 영상은 생성형 AI 그림을 Veo(Google Flow·Gemini)로 움직인 영상이에요.</p>${btn('자료 출처와 제작 정보',

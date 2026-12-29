@@ -116,7 +116,7 @@ subtle')}${btn(`${next?'다음 탐험':'지도에서 변화 보기'}${icon('next
   function stageTransport(a){
     const { state } = context;
     // Auto-play is a teacher demonstration tool; students only see the activity itself.
-    const canPlay=!!context.studentState&&['p01','p04','p06','p08','p09','p10'].includes(a.id)&&!(a.id==='p10'&&state.drafts.p10.phase!=='design');
+    const canPlay=!!context.studentState&&context.showPlayback===true&&['p01','p04','p06','p08','p09','p10'].includes(a.id)&&!(a.id==='p10'&&state.drafts.p10.phase!=='design');
     const controls=canPlay?`<div class="playback-controls">${btn(`${icon(context.playback.running?'pause':'play')}<span>${context.playback.running?'직접 해보기':'자동재생'}</span>`,'playback-toggle','','button playback-toggle',
     `aria-pressed="${context.playback.running}"`)}<div class="playback-speeds" role="group" aria-label="재생 속도">${[.5,1,2].map(speed=>btn(`${speed}배`,'playback-speed',speed,
     `button ${context.playback.speed===speed?'selected':''}`,`aria-pressed="${context.playback.speed===speed}"`)).join('')}</div><span class="playback-status" role="status">${context.playback.message}</span></div>`:'';

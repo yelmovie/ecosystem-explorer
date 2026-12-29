@@ -146,6 +146,7 @@ function applyThink() {
 // The achievement record (achievement.js): a wrong try and the help step it got. The teacher's auto-play is not the student.
 // E2 (2026-12-05): moved modules read and set these app.js variables through UI.
 export const UI = {
+  showPlayback:false,
   get activityScreen() { return activityScreen; }, set activityScreen(v) { activityScreen = v; },
   get activityView() { return activityView; }, set activityView(v) { activityView = v; },
   get chainedSource() { return chainedSource; }, set chainedSource(v) { chainedSource = v; },
@@ -225,7 +226,7 @@ function loadRoute(isMap) {
       activityView ||= module.createActivityView({
         btn, choice, icon, tag, moa, esc, missionEntry, playback,
         get state() { return state; }, get route() { return route; },
-        get studentState() { return studentState; }, get hintOpen() { return hintOpen; },
+        get studentState() { return studentState; }, get showPlayback() { return UI.showPlayback; }, get hintOpen() { return hintOpen; },
         get selectedSpecimen() { return selectedSpecimen; }, set selectedSpecimen(value) { selectedSpecimen = value; },
         get selectedRole() { return selectedRole; }, set selectedRole(value) { selectedRole = value; },
       });

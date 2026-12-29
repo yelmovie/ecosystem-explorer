@@ -204,12 +204,22 @@ document.addEventListener('click',e=>{
   if(action==='settings'){settings();return;}
   if(action==='about'){openExtra(el, () => import('./teaching-content.js'), about);return;}
   if(action==='concept'){showConcept(value);return;}
+  if(action==='teacher-playback'){
+    UI.showPlayback=!UI.showPlayback;
+    if(!UI.showPlayback)stopPlayback();
+    el.setAttribute('aria-checked',String(UI.showPlayback));
+    el.textContent='시연 중 자동재생 버튼 표시 · '+(UI.showPlayback?'켜짐':'꺼짐');
+    if(UI.studentState)render();
+    return;
+  }
   if(action==='playback-toggle'){
+    if(!UI.showPlayback||!UI.studentState)return;
     if(UI.playback.running)stopPlayback('일시정지');
     else{if(UI.playback.finished)UI.playback.cursor=0;UI.playback.running=true;UI.playback.message='';UI.playback.finished=false;}
     updatePlaybackControls();scheduleExperiment();return;
   }
   if(action==='playback-speed'){
+    if(!UI.showPlayback||!UI.studentState)return;
     const speed=Number(value);if(![.5,1,2].includes(speed))return;
     UI.playback.speed=speed;render();return;
   }
