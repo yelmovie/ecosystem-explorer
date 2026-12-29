@@ -65,11 +65,10 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('time playback visits both policies and all four endpoints without answering');
     await preview('p08');await click('playback-speed','2');await click('playback-toggle');
-    await page.waitForFunction(()=>document.querySelector('[data-action="time-policy"][data-value="protect"]')?.getAttribute('aria-pressed')==='true');await click('playback-toggle');
-    await page.evaluate(()=>{window.__resumedPolicies=[];document.querySelector('#time-range').addEventListener('input',()=>window.__resumedPolicies.push(document.querySelector('[data-action="time-policy"][aria-pressed="true"]')?.dataset.value));});
-    await click('playback-toggle');await page.waitForFunction(()=>window.__resumedPolicies?.length>0);
-    assert.equal(await page.evaluate(()=>window.__resumedPolicies[0]),'protect');await click('playback-toggle');
-    check('resume continues the current observation condition instead of restarting');
+    await page.waitForFunction(()=>Number(document.querySelector('#time-range')?.value)>0);await click('playback-toggle');
+    const progress=Number(await range());await click('playback-toggle');
+    await page.waitForFunction(at=>Number(document.querySelector('#time-range')?.value)>at,progress);
+    await click('playback-toggle');check('resume continues the shared clock');
     await preview('p08');await click('playback-speed','0.5');await click('playback-toggle');await page.waitForTimeout(150);await click('playback-toggle');
     const paused=await range();await page.waitForTimeout(2000);assert.equal(await range(),paused);
     assert.equal(await pick('playback-speed','0.5').getAttribute('aria-pressed'),'true');

@@ -40,12 +40,17 @@ test('comparison playback leaves prediction, effect order, prey and reasoning to
     assert.equal(d.answer,'');
   } finally { reads.clear(); }
 });
-test('time playback covers endpoints of both policies and leaves the explanation blank',()=>{
-  const d=initialState().drafts.p08,steps=Array.from({length:13},(_,i)=>playbackStep('p08',d,i));
-  assert.deepEqual(steps.filter(s=>s.action==='time-policy').map(s=>s.value),['neglect','protect']);
-  assert.equal(steps.filter(s=>s.action==='time-jump'&&s.value==='0').length,2);
-  assert.equal(steps.filter(s=>s.action==='time-jump'&&s.value==='100').length,2);
-  assert.equal(steps.at(-1).kind,'pause');assert.equal(d.answer,'');
+test('time playback prepares both changes, uses one clock and leaves the discoveries to the student',()=>{
+  const d=initialState().drafts.p08;
+  for(const id of ['water','trees']){
+    const step=playbackStep('p08',d,0);
+    assert.equal(step.action,'river-care');assert.equal(step.value,id);d.care.push(step.value);
+  }
+  for(const position of [25,50,75,100]){
+    const step=playbackStep('p08',d,1);
+    assert.equal(step.action,'time-jump');assert.equal(+step.value,position);d.position=position;
+  }
+  assert.equal(playbackStep('p08',d,2).kind,'pause');assert.equal(d.answer,'');assert.deepEqual(d.finds,{});
 });
 test('river playback heals the places but leaves the food order and the reason to the class',()=>{
   const d=initialState().drafts.p09;

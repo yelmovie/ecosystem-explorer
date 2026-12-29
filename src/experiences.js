@@ -1,7 +1,7 @@
-import { roles, predictions, decomposerExplanation, organisms, causes, foodEdges } from './data.js';
-import { specimenArt, riverArt, riverScenes, clueArt, causeArt } from './visuals.js';
+import { roles, predictions, decomposerExplanation, organisms, causes, foodEdges, riverSpots } from './data.js';
+import { specimenArt, riverArt, clueArt, causeArt } from './visuals.js';
 import { torchSvg } from './torch.js';
-import { again, readyToRecord, rolesTried, p06Step, riverChanges, riverFound, riverRead, riverReading } from './progress.js';
+import { again, readyToRecord, rolesTried, p06Step, riverReady, riverFound, riverReading } from './progress.js';
 import { orbEdges, orbRoute } from './orb.js';
 
 // P04 (2026-12-24): no bars. The forest itself changes when a role is gone (grass gone or spreading, animals hungry, leaves
@@ -126,48 +126,84 @@ export function compareView(d,ui) {
     <small class="orb-note">${note}</small></div>`;
 }
 
-// P08 (2026-12-25): the picture stays still until the student pushes the handle. At the end the student taps what changed; each
-// find keeps its 처음 → 지금 pictures, so the two rivers end up side by side. No text answers.
-const riverNames={neglect:'대책 없이 지낸 물가',protect:'오염원 줄이기 + 서식처 보호'},riverShort={neglect:'대책 없이',protect:'대책 세우고'};
-// A 16:11 window on the spot: a quarter of the picture's width, half of that for something as small as the bird.
-const crop=(scene,s)=>{const w=s.r<.05?.13:.26,at=(v,size)=>Math.max(0,Math.min(100,(v-size/2)/(1-size)*100));return `<i style="background:url('${riverScenes[scene]}') ${at(s.x,w)}% ${at(s.y,w*11/9)}%/${100/w}% auto"></i>`;};
-function timeFinds(d) {
-  return `<div class="time-finds">${Object.keys(riverNames).map(p=>{const kept=riverFound(p),got=kept.length||d.answer!=='evidence'?kept:riverChanges(p);
-    return `<section class="${d.policy===p?'now':''}" aria-label="${riverNames[p]}에서 달라진 곳"><h3>${riverShort[p]}</h3><div>${[0,1].map(i=>got[i]?`<p class="time-find">${crop('before',got[i])}<b aria-hidden="true">→</b>${crop(p,got[i])}<span>${got[i].text}</span></p>`:'<p class="time-find empty" aria-label="아직 못 찾은 곳">?</p>').join('')}</div></section>`;}).join('')}</div>`;
+// One clock for two copies of the same starting place. Only the second bank
+// receives care. Keep every observation in the source image's 16:9 space.
+const riverTools=[['water','오염 줄이기','clean'],['trees','나무 심기','sapling']];
+function riverPanel(d,policy,{btn,icon}) {
+  const care=policy==='protect',ready=riverReady(d),after=d.position===100;
+  const found=riverFound(d,policy),name=care?'돌본 물가':'그대로 둔 물가';
+  const tools=care&&!after?riverTools.map(([id,title,art])=>{
+    const on=d.care.includes(id);
+    return btn(`${specimenArt(art)}<span>${on?icon('check'):''}${title}</span>`,'river-care',id,`river-tool tool-${id}`,`aria-pressed="${on}" ${on?'disabled':''}`);
+  }).join(''):'';
+  const spots=riverReading(d,policy)?`<div class="river-search" data-action="time-read">${riverSpots[policy].map((spot,i,all)=>
+    all.findIndex(other=>other.id===spot.id)===i?`<button type="button" class="river-spot" data-action="time-read" data-value="${i}" aria-label="${name} 관찰 위치 ${i+1}" style="left:${spot.x*100}%;top:${spot.y*100}%"></button>`:'').join('')}</div>`:'';
+  const pin=found&&after?`<span class="river-pin" aria-hidden="true" style="left:${found.x*100}%;top:${found.y*100}%">${icon('check')}</span>`:'';
+  return `<article class="river-bank ${policy}" data-policy="${policy}">
+    <header><h2>${care&&!ready?'함께 돌볼 물가':name}</h2>
+      ${found&&after?`<strong class="river-discovery">${icon('check')}${found.text}</strong>`:
+        `<span>${care?(ready?'오염 줄이기 · 나무 심기':''):'오염 물질이 계속 흘러들어'}</span>`}
+    </header>
+    <div class="river-picture"${ready&&!after?' data-river-scrub':''}>
+      ${riverArt('before')}${riverArt(policy,'river-later')}
+      ${care?'<i class="river-restoring" aria-hidden="true"></i>':''}${tools}${spots}${pin}
+    </div>
+  </article>`;
 }
-// 2026-12-24: before on the left, after on the right. d.position is still how much of 「변화 후」 shows (0-100), so saves keep
-// their meaning; the boundary is drawn at 100-position. Nothing pushed yet: the picture starts as 「변화 전」.
 export function timeView(d,ui) {
-  const {btn,completedFooter}=ui,position=d.seen.length?d.position:0,reading=riverReading(d);
-  const policy=id=>btn(`<span class="time-policy-art">${id==='neglect'?'<img class="specimen-art" src="./assets/web/hourglass.webp" alt="" width="240" height="240" draggable="false">':specimenArt('sapling')}</span><span><b>${riverNames[id]}</b>${riverRead(d,id)?'<small>✓ 찾았어</small>':''}</span>`,'time-policy',id,
-  `time-policy-card ${d.policy===id?'selected':''} ${riverRead(d,id)?'seen':''}`,`aria-pressed="${d.policy===id}"`);
-  const pin=s=>`<span class="time-pin" style="--x:${s.x*100}%;top:${s.y*100}%">✓ ${s.text}</span>`;
-  // The spots have no names on them: a finger finds them by place, the keyboard by order.
-  const spots=reading?`<div class="time-spots" data-action="time-read">${riverChanges(d.policy).filter(s=>!riverFound(d.policy).includes(s)).map((s,i)=>`<button type="button" class="time-spot" data-action="time-read" data-value="${s.id}" style="left:${s.x*100}%;top:${s.y*100}%" aria-label="사진 속 자리 ${i+1}"></button>`).join('')}</div>`:'';
-  return `<div class="time-tools">${policy('neglect')}${policy('protect')}</div><section class="time-visual" aria-label="같은 물가의 전후 비교"><div class="time-scene-captions"><b>변화 전</b>\
-<b>변화 후</b></div><div class="time-scene scene${position>=95?' whole':''}"${reading?' data-reading':''}>${riverArt('before')}<div class="changed-scene ${d.policy}" style="clip-path:inset(0 0 0 ${100-position}%)">${riverArt(d.policy)}</div>\
-<div class="time-spots" aria-hidden="true">${riverFound(d.policy).map(pin).join('')}</div>${spots}\
-${reading?`<button type="button" class="first-photo" aria-label="누르고 있으면 처음 물가가 보여">${riverArt('before')}<b>처음</b></button>`:`<div class="comparison-handle" style="--handle-position:${100-position}%" aria-hidden="true"><span>↔</span></div>`}</div><label class="sr-only" for="time-range">전후 비교</label><div class="time-scrub-controls">\
-<input id="time-range" dir="rtl" aria-label="변화 후 장면 넓히기" type="range" min="0" max="100" value="${position}"${reading?' disabled':''}></div><div class="time-observation sr-only"><b>배수구의 물 · 그루터기의 풀</b><span>확인한 장면 ${d.seen.length}/4</span></div>\
-</section><div class="time-reflection">${timeFinds(d)}<details class="stage-note"><summary>그림 안내</summary><p>변화의 방향을 보여 주는 그림이야. 실제 회복 시간을 뜻하지 않아.</p></details>${completedFooter('p08',d.answer==='evidence','시간 변화 기록하기')}</div>`;
+  const {btn,icon,completedFooter}=ui,ready=riverReady(d),after=d.position===100;
+  const clock=`<div class="river-clock">
+    ${after?`<button type="button" class="first-photo river-first" aria-label="꾹 누르면 두 물가의 처음 모습이 보여">${riverArt('before')}<span>꾹 눌러 처음 보기</span></button>`
+      :btn(`${icon('play')} 시간 보내기`,'river-play','',ready?'button primary':'button',ready?'':'disabled')}
+    <label class="river-track"><span>처음</span><input type="range" id="time-range" dir="ltr" min="0" max="100" value="${d.position}" aria-label="두 물가의 시간" ${ready?'':'disabled'}><span>${icon('next')}나중</span></label>
+  </div>`;
+  return `<div class="river-lab ${ready?'prepared':''} ${after?'later':''}" style="--elapsed:${d.position/100}">
+    <div class="river-pair">${riverPanel(d,'neglect',ui)}${riverPanel(d,'protect',ui)}</div>${clock}</div>
+    ${completedFooter('p08',d.answer==='evidence','물가 비교 마치기')}`;
 }
 
-// P07 +1: pick one human activity and see which food links it may reach, with the clue and the relation behind it.
-// Text only, no motion and no numbers: it marks links that may be affected, not how many animals remain.
-function impactNote(d,ui) {
-  const picked=causes.find(c=>c.id===d.impact),name=id=>organisms.find(o=>o.id===id).name;
-  const pick=(c,on)=>ui.btn(`${on?ui.icon('check'):''}<span>${c.action[0]}</span>`,'cause-impact',c.id,`cause-token ${on?'selected':''}`,`aria-pressed="${on}"`);
-  return `<details class="stage-note cause-plus"${picked?' open':''}><summary>+1 사람의 활동과 먹이 연결</summary><div><p>사람의 활동 하나를 골라 봐. 어떤 먹이 연결이 영향을 받을 수 있을까?</p>\
-<div class="cause-plus-picks" role="group" aria-label="사람의 활동">${causes.map(c=>pick(c,c===picked)).join('')}</div>${picked?`<p><b>영향을 받을 수 있는 연결</b> <small>화살표: 먹히는 생물 → 먹는 생물</small></p>\
-<ul class="cause-links">${foodEdges.filter(e=>e.split('>').includes(picked.web.organism)).map(e=>`<li>${e.split('>').map(name).join(' → ')}</li>`).join('')}</ul>\
-<p><b>관찰한 근거</b> ${picked.clue}</p><p><b>관계로 본 근거</b> ${picked.web.reason}</p>\
-<p>표시한 것은 영향을 받을 수 있는 연결이야. 생물의 수가 얼마나 달라지는지는 이 모형으로 알 수 없어. 다른 조건에 따라 달라져.</p>`:''}</div></details>`;
+// P07 — action, environment, living thing. Each frame follows its focal
+// point on the same illustration the child investigated a moment ago.
+const recap = {
+  pollution: { place:'물가', lines:['오염 물질을<br>흘려보내자', '물이<br>오염되고', '물고기가 살기<br>어려워졌어'],
+    motion:'<i class="stream-wave"></i><i class="stream-wave"></i><img class="stream-fish" src="./assets/web/restore-fish.webp" alt="" draggable="false">' },
+  habitat: { place:'숲', lines:['나무를<br>베어 내자', '숲이<br>좁아지고', '새가 둥지 틀<br>곳이 줄었어'],
+    motion:'<i class="forest-bird"><img src="./assets/map-web/bird-up.webp" alt="" draggable="false"><img src="./assets/map-web/bird-down.webp" alt="" draggable="false"></i><img class="forest-leaf" src="./assets/map-web/leaf-gold.webp" alt="" draggable="false">' }
+};
+const speciesName=id=>organisms.find(o=>o.id===id).name;
+function impactNote(c) {
+  const links=foodEdges.filter(e=>e.split('>').includes(c.web.organism));
+  return `<div class="cause-plus" role="region" aria-label="${speciesName(c.web.organism)}의 먹이 관계">
+    <strong>어떤 먹이 관계에 영향을 줄까?</strong>
+    <ul class="cause-links">${links.map(e=>{
+      const [food,eater]=e.split('>');
+      return `<li><span class="sr-only">${speciesName(food)} → ${speciesName(eater)}</span>
+        <span aria-hidden="true">${specimenArt(food)}${speciesName(food)}</span><b aria-hidden="true">→</b>
+        <span aria-hidden="true">${specimenArt(eater)}${speciesName(eater)}</span></li>`;
+    }).join('')}</ul><small>먹히는 생물 → 먹는 생물</small>
+    <details><summary>왜 영향을 받을까?</summary><p>${c.clue}</p><p>${c.web.reason}</p>
+    <p>생물의 수가 얼마나 달라지는지는 이 모형으로 알 수 없어.</p></details></div>`;
+}
+function causeStory(c,expanded,{btn,icon}) {
+  const {place,lines,motion}=recap[c.id],animal=c.web.organism;
+  const frames=['action','change','impact'].map((key,i)=>
+    `<li>${causeArt(c[key][0])}<span>${lines[i]}</span></li>`).join('');
+  return `<article class="cause-story ${c.id}" aria-label="${place}에서 생긴 일">
+    <div class="cause-window">
+      <div class="cause-landscape">${clueArt(c.id)}
+        <span aria-hidden="true"><i class="story-focus"></i><i class="story-focus"></i><i class="story-focus"></i>${motion}</span>
+      </div>
+      <h2>${place}</h2>
+      ${expanded?impactNote(c):btn(`<span>${icon('reset')} 다시 보기</span>`,'cause-replay',c.id,'cause-replay',`aria-label="${place} 장면 다시 보기"`)}
+      ${btn(expanded?`${icon('close')} 장면으로`:`${specimenArt(animal)}${speciesName(animal)}의 먹이 관계 ${icon('next')}`,'cause-impact',c.id,'cause-more',`aria-expanded="${expanded}" aria-label="${place} ${expanded?'장면으로 돌아가기':speciesName(animal)+'의 먹이 관계 보기'}"`)}
+    </div>
+    <ol class="cause-trail" aria-label="${place}의 변화 순서">${frames}</ol>
+  </article>`;
 }
 
 export function causeView(d,ui) {
   const {btn,icon,completedFooter}=ui,c=causes[d.row];
-  if(d.solved.length===2)return `<div class="cause-findings">${causes.map(c=>`<article><h3>${icon('check')}${c.title}</h3><ol class="cause-finding-path">${[['사람의 행동',c.action[0]],['환경 변화',c.change[0]],['생물의 영향',
-  c.impact[0]]].map(([label,text])=>`<li><small>${label}</small><b>${text}</b></li>`).join('')}</ol></article>`).join('')}${impactNote(d,ui)}</div>${completedFooter('p07',true,'원인 추적 마치기')}`;
+  if(d.solved.length===2)return `<div class="cause-recap">${causes.map(item=>causeStory(item,d.impact===item.id,ui)).join('')}</div>${completedFooter('p07',true,'원인 추적 마치기')}`;
   const keys=['action','change','impact'];
   // I5 (12-12): one slot at a time. Only the slot to fill now shows its name and its two cards; filled slots stay
   // in view, later ones stay closed. Once all three are filled (a wrong chain), every card comes back to swap any slot.

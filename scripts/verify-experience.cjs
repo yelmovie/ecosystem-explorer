@@ -126,17 +126,16 @@ async function main() {
       const r = await photo.boundingBox(), session = await context.newCDPSession(page);
       const snapshot = () => page.evaluate(stage => {
         if (stage === 'p04') return getComputedStyle(document.querySelector('.forest-after')).opacity === '0';
-        const labels = [...document.querySelectorAll('.time-scene-captions b')].filter(e => e.checkVisibility({ visibilityProperty:true }));
-        return [getComputedStyle(document.querySelector('.changed-scene')).visibility, labels.map(e => e.textContent), document.querySelectorAll('.time-find:not(.empty)').length];
+        return [...document.querySelectorAll('.river-later')].map(e=>getComputedStyle(e).visibility);
       }, id);
       try {
         await session.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{ x:r.x+r.width/2, y:r.y+r.height/2, id:1 }] });
         await page.waitForTimeout(1100);
-        assert.deepEqual(await snapshot(), id === 'p04' ? true : ['hidden', ['변화 전'], 0], id + ': before while held');
+        assert.deepEqual(await snapshot(), id === 'p04' ? true : ['hidden','hidden'], id + ': before while held');
         await page.screenshot({ path:path.join(output, id + '-held.png') });
         await session.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
         await page.waitForTimeout(430);
-        assert.deepEqual(await snapshot(), id === 'p04' ? false : ['visible', ['변화 후'], 0], id + ': after once released');
+        assert.deepEqual(await snapshot(), id === 'p04' ? false : ['visible','visible'], id + ': after once released');
         checks.push(id + ': hold to compare');
       } finally { await session.detach(); }
     };
@@ -330,27 +329,26 @@ async function main() {
     await skipConcept('p07');
     await next('p07', 'p08');
 
-    // Since 2026-12-25 the picture stays still until the handle is pushed (right to left); then two changed places are tapped.
-    const push = async () => { const box = await page.locator('.time-scene').boundingBox();
-      await page.mouse.move(box.x + box.width - 30, box.y + box.height / 2); await page.mouse.down();
-      await page.mouse.move(box.x + 2, box.y + box.height / 2, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(410); };
-    const spot = async (x, y) => { await rested(); const box = await page.locator('.time-spots[data-action]').boundingBox(), at = [box.x + box.width * x, box.y + box.height * y];
-      await (studentPathOnly ? page.touchscreen.tap(...at) : page.mouse.click(...at)); await page.waitForTimeout(410); };
-    assert.equal(await page.locator('.time-spots[data-action]').count(), 0, 'nothing can be tapped before the handle is pushed');
-    await push();
-    assert.equal((await saved()).drafts.p08.seen.length, 2, 'one push observes both endpoints');
+    const spot = async (policy, x, y) => {
+      await rested();
+      const box=await page.locator('.river-bank.'+policy+' .river-picture').boundingBox();
+      const at=[box.x+box.width*x,box.y+box.height*y];
+      await (studentPathOnly?page.touchscreen.tap(...at):page.mouse.click(...at));
+      await page.waitForTimeout(430);
+    };
+    assert.equal(await page.locator('.river-search').count(),0);
+    await click('river-care','trees');await click('river-care','water');
+    const box=await page.locator('.river-bank.neglect .river-picture').boundingBox();
+    await page.mouse.move(box.x+2,box.y+box.height/2);await page.mouse.down();
+    await page.mouse.move(box.x+box.width-2,box.y+box.height/2,{steps:12});await page.mouse.up();await page.waitForTimeout(430);
+    assert.equal((await saved()).drafts.p08.seen.length,4);
     await holdFirst('p08');
-    await spot(.5, .1); assert.equal(await page.locator('.time-find:not(.empty)').count(), 0, 'the sky did not change');
-    await spot(.62, .84); await spot(.62, .84); assert.equal(await page.locator('.time-find:not(.empty)').count(), 1, 'one place counts once');
-    await spot(.1, .61);
-    await click('time-policy', 'protect'); await page.waitForTimeout(900);
-    assert.equal((await saved()).drafts.p08.position, 0, 'the picture does not move by itself');
-    await push();
-    assert.equal((await saved()).drafts.p08.seen.length, 4);
-    await spot(.3, .62); await reloadReady(); // taps are not saved by design: this river is read again, then the other one
-    await spot(.3, .62); await spot(.8, .47);
-    assert.ok(!(await saved()).completed.includes('p08'), 'one river alone does not complete the comparison');
-    await click('time-policy', 'neglect'); await push(); await spot(.94, .75); await spot(.62, .84);
+    await spot('neglect',.5,.1);assert.equal(await page.locator('.river-pin').count(),0);
+    await spot('neglect',.62,.84);await spot('neglect',.62,.84);
+    assert.equal(await page.locator('.river-pin').count(),1);
+    await reloadReady();assert.equal(await page.locator('.river-pin').count(),1);
+    assert.ok(!(await saved()).completed.includes('p08'));
+    await spot('protect',.8,.47);
     await skipConcept('p08');
     await next('p08', 'p09');
 
@@ -538,7 +536,7 @@ async function main() {
           scrollHeight: document.documentElement.scrollHeight,
           scrollWidth: document.documentElement.scrollWidth,
           below: [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().bottom > innerHeight + 2 && getComputedStyle(e).position !== 'fixed').slice(-3).map(e => e.tagName + '.' + [...e.classList].join('.') + ':' + Math.round(e.getBoundingClientRect().bottom)),
-          controls: [...document.querySelectorAll('.work-footer button, .experiment-controls button, .design-tabs button, .time-tools button')]
+          controls: [...document.querySelectorAll('.work-footer button, .experiment-controls button, .design-tabs button, .river-clock button')]
             .filter(button => button.getClientRects().length)
             .map(button => {
               if(document.querySelector('#app').classList.contains('activity-flow'))button.scrollIntoView({block:'center',behavior:'instant'});

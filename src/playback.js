@@ -25,10 +25,10 @@ export function playbackStep(id,d,cursor=0){
     case'p06': // Each experiment runs on its own. Never choose a prediction, animal or reason for the class.
       return pause(p06Step(d)==='predict'?'예상을 먼저 골라 줘':'그림을 보고 직접 골라 줘');
     case'p08':{
-      const positions=[0,25,50,75,100];
-      if(cursor>=12)return pause('달라진 곳을 누를 차례');
-      const step=cursor%6,policy=cursor<6?'neglect':'protect';
-      return step===0?action('time-policy',policy,'관찰 조건 바꾸는 중'):action('time-jump',positions[step-1],'물가의 전후 관찰 중');
+      const next=['water','trees'].find(k=>!d.care.includes(k));
+      if(next)return action('river-care',next,'한쪽 물가 돌보는 중');
+      if(d.position>=100)return pause('달라진 곳을 누를 차례');
+      return action('time-jump',Math.min(100,d.position+25),'두 물가의 시간 보내는 중');
     }
     case'p09':{
       const next=nextMove(d);

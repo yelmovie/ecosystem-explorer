@@ -62,8 +62,6 @@ function rewards() {
     theme: { accent: '#f2c14e', accent2: '#175c47', glow: '#ffe48f', ink: '#203f34' },
     particles: ['leaf', 'petal', 'drop', 'spark'],
     colors: ['#f2c14e', '#5d9d69', '#4b9aab', '#a386b8', '#dbe9b5', '#ffffff'],
-    // The leaf of the app's brand mark (app.js icon('leaf')).
-    emblem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C-1 7 9 2 21 3c1 12-5 20-16 16Zm0 0L16 8"/></svg>',
     sound: name => cue(name),
     inertRoot: () => document.querySelector('#app'),
     // 2026-11-30: the album opens as a guide book; the left page shows the count and the plaza decoration it unlocks.
@@ -98,6 +96,8 @@ export function awardRewardCards(before, patch, { hits, stage, speaking = () => 
   const calm = globalThis.document?.documentElement.classList.contains('reduced-motion')
     || typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const index of won) {
+    // Use the villain's exit time to load the illustration.
+    if (typeof Image !== 'undefined') new Image().src = REWARD_CARDS[index].art;
     const delay = calm ? 520 : 760;
     const won = performance.now();
     let quietSince = 0;

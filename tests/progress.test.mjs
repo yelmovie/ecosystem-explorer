@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, restoreState } from '../src/engine.js';
 import { specimens, roles, roleCards, foodEdges, riverSpots } from '../src/data.js';
-import { readyToRecord, reads, nextUnplaced, nextConnection, riverReading, riverRead } from '../src/progress.js';
+import { readyToRecord, reads, nextUnplaced, nextConnection, riverReading, riverRead, moveRiverClock, observeRiver } from '../src/progress.js';
 import { spotAt } from '../src/spot-read.js';
 
 test('automatic recording keeps the required learning evidence for every activity', () => {
@@ -123,16 +123,26 @@ test('a quick tap on the same spot is dropped; another spot, the keyboard and au
   assert.equal(bounced(tap(5), { t: -1e9, x: 0, y: 0 }), false, 'the first tap of a visit');
 });
 
-test('p08: a changed place counts only after the handle was pushed, and any two real changes are enough', () => {
-  const d = initialState().drafts.p08;
-  try {
-    assert.equal(riverReading(d), false); // 50 is the old starting place, nothing pushed yet
-    Object.assign(d, { seen: ['neglect:before', 'neglect:after'], position: 100 });
-    assert.equal(riverReading(d), true); d.position = 40; assert.equal(riverReading(d), false); d.position = 100;
-    reads.add('p08:neglect:water'); assert.equal(riverReading(d), true);
-    reads.add('p08:neglect:reeds'); assert.equal(riverReading(d), false); assert.equal(riverRead(d, 'neglect'), true); assert.equal(riverRead(d, 'protect'), false);
-    reads.clear(); d.answer = 'evidence'; assert.equal(riverReading(d), false); assert.equal(riverRead(d, 'protect'), true); // a finished save is not asked again
-  } finally { reads.clear(); }
+test('p08 records two independent observations on one timeline, even after reloading', () => {
+  const state=initialState(),d=state.drafts.p08;
+  const [left,right]=['neglect','protect'];
+  moveRiverClock(d,100);assert.equal(d.position,0);
+  d.care.push('trees');moveRiverClock(d,100);assert.equal(d.position,0);
+  d.care.push('water');moveRiverClock(d,66);assert.equal(riverReading(d,left),false);
+  moveRiverClock(d,100);assert.equal(d.seen.length,4);
+  assert.ok(riverReading(d,left)&&riverReading(d,right));
+  assert.equal(observeRiver(d,left,undefined),false);
+  assert.equal(observeRiver(d,left,riverSpots.protect[0]),false);
+  assert.ok(observeRiver(d,left,riverSpots.neglect[1]));
+  assert.equal(observeRiver(d,left,riverSpots.neglect[2]),false);
+  assert.equal(readyToRecord('p08',d),false);
+  const restored=restoreState(JSON.parse(JSON.stringify(state))).drafts.p08;
+  assert.equal(restored.finds.neglect,1);
+  moveRiverClock(restored,0);assert.equal(observeRiver(restored,right,riverSpots.protect[0]),false);
+  moveRiverClock(restored,100);assert.ok(observeRiver(restored,right,riverSpots.protect[0]));
+  assert.ok(readyToRecord('p08',restored));
+  const old=restoreState({version:1,drafts:{p08:{seen:d.seen,policy:'protect',answer:'evidence',position:0}}}).drafts.p08;
+  assert.ok(riverRead(old,right));assert.ok(readyToRecord('p08',old));assert.equal(old.position,100);
 });
 test('p08: a tap finds the change under the finger and nothing where the two pictures are the same', () => {
   const at = (policy, x, y) => spotAt(riverSpots[policy], x, y, 760, 428)?.id;

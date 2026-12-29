@@ -23,16 +23,14 @@ test('guidance points to correction and the next unvisited comparison instead of
   const correction=activityGuidance('p02',state.drafts.p02);
   assert.match(correction.selector,/specimen-pick/);
   assert.equal(correction.group,true);
-  // p08: push the handle → tap two changed places (their spots are never pointed at) → the other river.
   const river=state.drafts.p08,cue=()=>activityGuidance('p08',river);
-  try{
-    assert.match(cue().selector,/comparison-handle/);
-    Object.assign(river,{seen:['neglect:before','neglect:after'],position:100});
-    assert.equal(cue().selector,'');assert.match(cue().text,/두 곳/);
-    reads.add('p08:neglect:water');assert.equal(cue().selector,'');assert.match(cue().text,/하나 더/);
-    reads.add('p08:neglect:litter');assert.match(cue().selector,/time-policy.*protect/);
-    Object.assign(river,{policy:'protect',position:0});assert.match(cue().selector,/comparison-handle/);
-  }finally{reads.clear();}
+  assert.match(cue().selector,/river-care/);
+  river.care=['trees'];assert.match(cue().selector,/river-care/);
+  river.care.push('water');assert.match(cue().selector,/river-play/);
+  Object.assign(river,{seen:['neglect:before','neglect:after','protect:before','protect:after'],position:100});
+  assert.equal(cue().selector,'');assert.match(cue().text,/한 곳씩/);
+  river.finds.neglect=0;assert.equal(cue().selector,'');assert.match(cue().text,/다른 물가/);
+  assert.doesNotMatch([0,1,2].map(level=>activityHint('p08',river,{},level)).join(' '),/왼쪽 끝|다른 대책/);
 });
 
 test('the glass guides one step at a time and its hints never name the missing piece', () => {

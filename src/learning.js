@@ -4,7 +4,7 @@ import { gardenStep, placeReady, allBack } from './engine.js';
 import { nextMove } from './restore-day.js';
 import { asking, gardenMove, gardenHints } from './glass-garden.js';
 import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
-import { again, nextUnplaced, rolesTried, p06Step, riverFound, riverRead, riverReading } from './progress.js';
+import { again, nextUnplaced, rolesTried, p06Step, riverReady, riverRead } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
 // highlight and the scene buttons all read these numbers (see films/ and tests/concept-timing).
@@ -41,7 +41,7 @@ export const hints = {
   p05: ['생물에서 다른 생물로 끌어 연결해. 눌러 연결하면 다음 출발점이 선택돼.', '먹히는 생물에서 먹는 생물 쪽으로 이어. 수첩에서 먹이를 확인해.', '먹이 수첩을 눌러 내가 이으려는 두 생물의 기록을 찾아봐. 그 관계와 화살표 방향을 비교해.'],
   p06: ['양분 구슬을 끌거나 다음 생물을 눌러 옮겨 봐. 화살표를 따라가면 돼.', '같은 생물이 사라진 A와 B에서 구슬이 어디까지 가는지 견줘 봐.', '빈자리를 만나면 다른 화살표를 찾아봐. A와 B 가운데 어디에 다른 길이 있어?'],
   p07: ['현장 단서를 읽고 맞는 카드를 눌러. 빈칸에 바로 놓여.', '단서에서 처음에 일어난 일과 그 뒤 달라진 것을 찾아봐.', '현장 단서와 빈칸 제목을 다시 읽어 봐. 고른 카드가 그 칸의 질문에 답하는지 비교해.'],
-  p08: ['사진 위를 직접 쓸어 전후를 비교해 봐.', '손잡이를 왼쪽 끝까지 밀어 봐. 그다음 「처음」 사진을 꾹 눌러 보며 달라진 곳을 찾아.', '다른 대책을 눌러 같은 곳을 다시 봐. 배수구 아래와 그루터기 주변이 각각 어떻게 달라졌는지 비교해.'],
+  p08: ['사진 위를 직접 쓸어 전후를 비교해 봐.', '시간 막대를 오른쪽으로 밀면 두 그림이 함께 바뀌어.', '처음을 꾹 눌렀다가 놓고 달라지는 곳을 살펴봐.'],
   p09: ['도와줄 곳을 하나 골라 봐. 물, 쓰레기, 언덕 어디든 좋아.', '더러운 물은 어디에서 나올까? 나오는 곳을 막아야 다시 더러워지지 않아.', '거름망은 배수구에, 쓰레기는 바구니에, 어린나무는 구멍에 놓아 봐.'],
 };
 
@@ -56,6 +56,11 @@ export function activityHint(id, d, context = {}, level = 0) {
     if (d.step < 2) return '숲이 바뀌는 모습을 봐. 곧 마지막 모습이 나와.';
     if (level === 1) return '숲 그림에서 처음과 달라진 것을 찾아봐. 왼쪽 위에 처음 사진이 있어.';
     return '「처음」 사진을 꾹 누르면 처음 숲이 보여. 손을 뗄 때 달라지는 것을 찾아 눌러.';
+  }
+  if (id === 'p08' && !context.completed) {
+    if(!riverReady(d))return [guidance.text,'나무와 물가 그림을 하나씩 눌러 봐.','두 곳 모두 돌본 뒤 같은 시간 동안 비교해 보자.'][level];
+    if(d.position<100)return [guidance.text,hints.p08[0],'아래 시간 막대를 오른쪽 끝까지 밀어도 돼.'][level];
+    return [guidance.text,'「처음」을 꾹 눌렀다 놓아 봐. 어디가 달라져?', '물빛과 물가에 자라는 풀을 비교해 봐.'][level];
   }
   if (id === 'p06' && !context.completed) {
     const clues = {
@@ -96,6 +101,7 @@ export function activityGuidance(id, d, context = {}) {
     ? action('탐험 인증서를 받아 봐.','[data-action="final-phase"][data-value="certificate"]')
     : action('내일 해 볼 일을 하나 골라 봐.','[data-action="practice-show"]');
   if (id === 'p10' && d.phase === 'certificate') return action('내 탐험 인증서를 보관해.','[data-action="print"]');
+  if (id === 'p07' && context.completed) return action('물가와 숲이 어떻게 달라졌을까?', '[data-action="completion-next"]');
   // The completion line beside the buttons already says what was found; the cue only names the next button.
   const replayingExperiment = id === 'p04' && (!d.restored || d.answer !== roles.find(role => role.id === d.removed).prediction);
   if (context.completed && id !== 'p10' && !replayingExperiment) return action(activities.findIndex(a => a.id === id) % 2 === 1
@@ -151,12 +157,10 @@ export function activityGuidance(id, d, context = {}) {
         : options(left ? `단서와 견줘 봐. 바꿔 볼 곳이 ${left} 군데 남았어.` : '단서와 다시 비교해 볼 카드를 골라.','[data-action="cause-pick"]');
     }
     case 'p08': {
-      if (riverReading(d)) return action(riverFound(d.policy).length ? '하나 더 있어. 또 어디가 달라졌어?' : '어디가 달라졌어? 사진에서 두 곳을 눌러.', '');
-      if (!riverRead(d, d.policy)) return action('손잡이를 왼쪽 끝까지 밀어 봐. 시간이 흘러.', '.comparison-handle>span');
-      const next = d.policy === 'neglect' ? 'protect' : 'neglect';
-      return action(next==='neglect'
-        ? '이번에는 대책 없이 지낸 물가를 눌러 봐.'
-        : '이번에는 대책을 세운 물가를 눌러 봐.',`[data-action="time-policy"][data-value="${next}"]`);
+      if(!riverReady(d))return options(d.care?.length?'남은 곳도 돌봐 줘.':'한쪽 물가만 돌봐 줘. 그림 두 개를 눌러 봐.', '[data-action="river-care"]:not(:disabled)');
+      if(d.position<100)return action('시간을 보내며 두 물가를 비교해 봐.', '[data-action="river-play"]');
+      if(!riverRead(d,'protect')&&!riverRead(d,'neglect'))return action('두 그림에서 달라진 곳을 한 곳씩 눌러 봐.', '');
+      return action('다른 물가에서도 달라진 곳을 찾아봐.', '');
     }
     case 'p09': return nextMove(d);
     case 'p10': return d.phase === 'report' ? action('앞에서 모은 증거를 살펴보고 설계를 시작해.','[data-action="final-start"]') : gardenMove(d);
@@ -194,7 +198,7 @@ export const retryNotes = {
   p06effect: () => ['A에서 메뚜기를 먹던 동물부터 찾아봐.', '메뚜기에서 출발하는 화살표가 어디로 향하지?', 'A에서 메뚜기부터 뱀까지 손가락으로 한 칸씩 짚어 봐.'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
   p07: wrong => [`${wrong.length}칸이 달라. 단서를 눌러 다시 읽어 봐.`, '단서를 눌러 봐. 눈여겨볼 낱말 세 개를 알려 줄게.', '단서를 눌러 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
-  p08: policy => ['거기는 처음과 같아. 「처음」 사진을 꾹 눌러 견줘 봐.', '「처음」 사진을 꾹 눌렀다가 떼어 봐. 그때 달라지는 곳이 있어?',
+  p08: policy => ['「처음」을 꾹 눌렀다가 놓고 다시 찾아봐.', '두 그림에서 같은 자리를 번갈아 살펴봐.',
     policy === 'neglect' ? '물 색, 땅에 떨어진 것, 물가의 풀을 하나씩 견줘 봐.' : '배수구 아래와 그루터기 주변을 하나씩 견줘 봐.'],
 };
 // Said back after a right answer: the evidence the student just saw.

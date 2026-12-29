@@ -1,4 +1,4 @@
-import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, organisms, foodEdges, strategies, practiceActions, stagePredictions } from './data.js';
+import { activities, chapters, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, organisms, foodEdges, riverSpots, strategies, practiceActions, stagePredictions } from './data.js';
 import { evidenceCount, reachable } from './engine.js';
 import { experimentView, causeView, compareView, timeView } from './experiences.js';
 import { activityGuidance, activityHint, learningNotes } from './learning.js';
@@ -19,7 +19,7 @@ export { mountGarden } from './glass-garden.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { playbackStep, playbackDelay } from './playback.js';
 export { mountTorch } from './torch.js';
-export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, again, lookAgain, looked, forget, shutChoices, p06Unread, p06Effects, p06Step, comparePick, effectAnswers, riverReading, riverRead } from './progress.js';
+export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, again, lookAgain, looked, forget, shutChoices, p06Unread, p06Effects, p06Step, comparePick, effectAnswers, riverReady, riverReading, riverRead, moveRiverClock, observeRiver } from './progress.js';
 export { mountOrbTrial } from './orb.js';
 export { playFeedback } from './feedback.js';
 export { mountTimeWheel, wheelItems } from './time-wheel.js';
@@ -28,13 +28,18 @@ export { specimenArt } from './visuals.js';
 const ro = word => { const text=word.replace(/[^가-힣]+$/,''), code=text.charCodeAt(text.length-1)-0xAC00, last=code%28; return !(code>=0)||last===0||last===8?'로':'으로'; };
 // 2026-12-25: the report says one thing this student did in each place, read from the save. '' when the save does not hold it.
 const removedRole={producer:'풀을 없앴더니 동물이 배고파졌어.',consumer:'메뚜기와 개구리를 없앴더니 풀이 무성해졌어.',decomposer:'버섯을 없앴더니 낙엽이 쌓였어.'};
-const watchedFirst={'neglect:after':'대책 없이 지낸 물가부터 봤어. 물이 흐려졌어.','protect:after':'돌봐 준 물가부터 봤어. 물이 맑아졌어.'};
+const watchedFirst={'neglect:after':'그대로 둔 물가에서는 물이 더 흐려졌어.','protect:after':'돌본 물가에서는 물이 맑아졌어.'};
 function myRecord(state,i){
   const d=id=>state.evidence[id]||state.drafts[id],name=(list,id)=>list.find(x=>x.id===id)?.name;
   if(i===0){const first=name(observations,d('p01').found?.[0]);return first?`「${first}」부터 살펴봤어.`:'';}
   if(i===1){const [role,guess]=String(d('p04').log?.[0]||'').split(':'),fit=roles.find(r=>r.id===role)?.prediction;return fit?`${removedRole[role]}${guess?guess===fit?' 예상이 맞았어!':' 예상과 달랐어.':''}`:'';}
   if(i===2){const [from,to]=String(d('p05').edges?.[0]||'').split('>').map(id=>name(organisms,id));return from&&to?`먹이 길을 「${from} → ${to}」부터 이었어.`:'';}
-  if(i===3)return watchedFirst[d('p08').seen?.find(s=>s.endsWith(':after'))]||''; // the river pushed to the end first, not the card tapped first
+  if(i===3){
+    const river=d('p08'),spots=river.finds;
+    if(spots && riverSpots.neglect[spots.neglect] && riverSpots.protect[spots.protect])
+      return `그대로 두니 ${riverSpots.neglect[spots.neglect].text}. 돌보니 ${riverSpots.protect[spots.protect].text}.`;
+    return watchedFirst[river.seen?.find(s=>s.endsWith(':after'))]||'';
+  }
   const first=name(strategies,d('p09').selected?.[0]);return first?`「${first}」부터 해서 물가를 되살렸어.`:'';
 }
 const stageTitles = {
@@ -74,6 +79,7 @@ ${item.options.map(([key,text])=>choice(esc(text),'stage-predict',key)).join('')
     if(!mine)return '';
     // One short line: a matching guess says so; a different one says what the student guessed, then what happened.
     const same=pick===item.fit;
+    if(id==='p07'||id==='p08')return `<p class="stage-predict-review"><b class="${same?'match':'differ'}">${same?'예상과 같았어!':'예상과 달랐어.'}</b></p>`;
     return `<p class="stage-predict-review"><b class="${same?'match':'differ'}">${same?'예상과 같았어!':'예상과 달랐어.'}</b>\
 ${same?'':`<span>내 예상은 「${esc(mine.replace(/\.$/,''))}」</span>`}<span>${esc(item.result)}</span></p>`;
   }

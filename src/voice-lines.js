@@ -545,13 +545,13 @@ export const voiceLines = [
     "src": "./assets/audio/voices/el-hint-p07-3.mp3"
   },
   {
-    "id": "hint-p08-2",
+    "id": "hint-p08-2", "retired": true,
     "speaker": "도토",
     "text": "손잡이를 왼쪽 끝까지 밀어 봐. 그다음 「처음」 사진을 꾹 눌러 보며 달라진 곳을 찾아.",
     "src": "./assets/audio/voices/el-hint-p08-2-v2.mp3"
   },
   {
-    "id": "hint-p08-3",
+    "id": "hint-p08-3", "retired": true,
     "speaker": "도토",
     "text": "다른 대책을 눌러 같은 곳을 다시 봐. 배수구 아래와 그루터기 주변이 각각 어떻게 달라졌는지 비교해.",
     "src": "./assets/audio/voices/el-hint-p08-3.mp3"

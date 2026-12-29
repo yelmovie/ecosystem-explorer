@@ -82,10 +82,10 @@ export function mountInteractions({app,applyDrop,connectDrop,onScrub,onLens}) {
   };
   document.addEventListener('pointerdown',e=>{
     if(e.button!==0||document.querySelector('dialog[open]'))return;
-    const source=e.target.closest('[data-drag],button.web-node,.time-scene:not([data-reading])');
+    const source=e.target.closest('[data-drag],button.web-node,[data-river-scrub]');
     if(!source||!app.contains(source)||source.getAttribute('aria-disabled')==='true')return; // shut until the clue is looked at again
     if([...drags.values()].some(d=>d.source===source))return; // a second finger never moves what is already held
-    const drag={source,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,kind:source.dataset.drag|| (source.classList.contains('time-scene')?'scrub':'edge')};
+    const drag={source,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,kind:source.dataset.drag|| (source.dataset.riverScrub!==undefined?'scrub':'edge')};
     drags.set(e.pointerId,drag);source.setPointerCapture(e.pointerId);
     if(drag.kind==='scrub'){e.preventDefault();onScrub(e.clientX,source);}
   });

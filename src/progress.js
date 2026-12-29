@@ -64,12 +64,30 @@ export function comparePick(d, action, value) {
   return 'trial';
 }
 
-// P08 (2026-12-25): once the handle has been pushed to 「변화 후」, two changed places are tapped in the picture. What was tapped
-// is not saved (like p06); when both rivers are read, the answer the save has always kept is written.
-export const riverChanges = policy => riverSpots[policy].filter((s, i, all) => all.findIndex(o => o.id === s.id) === i);
-export const riverFound = policy => riverChanges(policy).filter(s => reads.has(`p08:${policy}:${s.id}`));
-export const riverRead = (d, policy) => d.answer === 'evidence' || riverFound(policy).length >= 2;
-export const riverReading = d => d.position >= 95 && d.seen.includes(`${d.policy}:after`) && !riverRead(d, d.policy);
+// Both scenes share one clock. One actual observation in each scene is enough.
+export const riverReady = d => d.care?.includes('water') && d.care.includes('trees');
+export const riverFound = (d,policy) => riverSpots[policy]?.[d.finds?.[policy]];
+export const riverRead = (d,policy) => d.answer === 'evidence' || !!riverFound(d,policy);
+export const riverReading = (d,policy=d.policy) => riverReady(d) && d.position===100 &&
+  d.seen.includes(policy+':after') && !riverRead(d,policy);
+export function moveRiverClock(d,value) {
+  if (!riverReady(d) || !Number.isFinite(value)) return;
+  d.position=value>=98?100:Math.max(0,Math.round(value));
+  for(const p of ['neglect','protect']){
+    for(const step of d.position===100?['before','after']:['before']){
+      const id=p+':'+step;
+      if(!d.seen.includes(id))d.seen.push(id);
+    }
+  }
+}
+export function observeRiver(d,policy,spot) {
+  if(!spot || !riverReading(d,policy))return false;
+  const index=riverSpots[policy].indexOf(spot);
+  if(index<0)return false;
+  d.finds[policy]=index;
+  if(['neglect','protect'].every(p=>riverRead(d,p)))d.answer='evidence';
+  return true;
+}
 export function readyToRecord(id, d) {
   if (!d) return false;
   switch (id) {
@@ -99,7 +117,8 @@ export function activityProgress(id, d) {
     case 'p05': return n(foodEdges.map(e => d.edges.includes(e)));
     case 'p06': return n([d.tested.includes('grasshopper'), d.tested.includes('grasshopper') && effectsCompared(d), d.tested.includes('frog'), d.answer === 'paths']);
     case 'p07': return n(['0', '1'].map(row => d.solved.includes(row)));
-    case 'p08': return n([...['neglect:before', 'neglect:after', 'protect:before', 'protect:after'].map(k => d.seen.includes(k)), d.answer === 'evidence']);
+    case 'p08': return d.answer==='evidence'?[5,5]:n([d.care?.includes('water'),d.care?.includes('trees'),
+      ['neglect','protect'].every(p=>d.seen.includes(p+':after')), riverRead(d,'neglect'),riverRead(d,'protect')]);
     case 'p09': return n([...['source', 'clean', 'trees'].map(k => d.selected.includes(k)), allBack(d), readyToRecord('p09', d)]);
     case 'p10': return [['world', 'chain', 'first', 'friends', 'shake', 'care', 'done'].indexOf(gardenStep(d)), 6];
     default: return [0, 1];

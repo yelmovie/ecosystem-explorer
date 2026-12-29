@@ -1,5 +1,5 @@
 import { normalizeMapHits } from './map-encounter-progress.js';
-import { activities, foodEdges, chainEdges, organisms, strategies, finalElements, practiceActions, stagePredictions, specimens, roleCards } from './data.js';
+import { riverSpots, activities, foodEdges, chainEdges, organisms, strategies, finalElements, practiceActions, stagePredictions, specimens, roleCards } from './data.js';
 import { restoreAchievement } from './achievement.js';
 export const SAVE_KEY = 'life-web-map:mvp:v1';
 export function initialState() {
@@ -10,7 +10,7 @@ export function initialState() {
     p01: { found: [], current: '' }, p02: { groups: {}, transfer: '' }, p03: { roles: {}, transfer: '' },
     p04: { removed: 'decomposer', prediction: '', step: 0, ran: false, answer: '', restored: false, log: [] },
     p05: { edges: [], selected: '' }, p06: { removed: '', answer: '', tested: [], predict: {}, effects: {} }, p07: { row: 0, picks: {}, solved: [], impact: '' },
-    p08: { policy: 'neglect', position: 50, seen: [], answer: '' }, p09: { selected: [], back: [], ran: false, reason: '', history: [], need: '' },
+    p08: { policy: 'neglect', position: 0, seen: [], answer: '', care: [], finds: {} }, p09: { selected: [], back: [], ran: false, reason: '', history: [], need: '' },
     p10: { phase: 'report', elements: [], edges: [], selected: '', spots: {}, strategies: [], initialized: false, shock: false, tested: false, trials: [], practice: '', doneOn: '' }
   } };
 }
@@ -98,7 +98,15 @@ export function restoreState(raw, record = false) {
   base.drafts.p07.picks=Object.fromEntries(Object.entries(base.drafts.p07.picks).filter(([k,v])=>['action','change','impact'].includes(k)&&[0,1].includes(v)));
   base.drafts.p08.position = Math.max(0, Math.min(100, base.drafts.p08.position));
   base.drafts.p08.seen=[...new Set(base.drafts.p08.seen.filter(x=>['neglect:before','neglect:after','protect:before','protect:after'].includes(x)))];
-  if (!['neglect', 'protect'].includes(base.drafts.p08.policy)) base.drafts.p08.policy = 'neglect';
+  const river=base.drafts.p08;
+  if (!['neglect', 'protect'].includes(river.policy)) river.policy = 'neglect';
+  if (river.answer !== 'evidence') river.answer='';
+  // Keep observations made with the former separate timelines, including completed saves.
+  const oldVisit = !Array.isArray(raw.drafts?.p08?.care) && river.seen.includes('protect:after');
+  river.care = ['water','trees'].filter(k => oldVisit || river.answer || river.care.includes(k));
+  if (river.answer) river.position=100;
+  if (river.care.length<2) river.position=0;
+  river.finds=Object.fromEntries(['neglect','protect'].filter(k=>river.seen.includes(k+':after') && Number.isInteger(river.finds[k]) && riverSpots[k][river.finds[k]]).map(k=>[k,river.finds[k]]));
   if (!['report', 'design', 'ending', 'certificate'].includes(base.drafts.p10.phase)) base.drafts.p10.phase = 'report';
   if (!practiceActions.some(action => action.id === base.drafts.p10.practice)) base.drafts.p10.practice = '';
   base.drafts.p05.edges = base.drafts.p05.edges.filter(e => foodEdges.includes(e));

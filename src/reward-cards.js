@@ -30,23 +30,45 @@ async function animatePhase(element, keyframes, options) {
     try { animation?.cancel(); } catch { /* The animation may already be gone. */ }
   }
 }
-// The actual face is toggled at the narrow point, independently of whether
-// the browser's animation finished, was cancelled, or was unavailable.
+// A single decoded illustration turns into view. No frame switches the artwork.
 export async function revealCardFace(card, from, tier) {
-  card.classList.add('is-face-down');
   await animatePhase(card, [
-    { transform: `translate(${from.x}px,${from.y}px) scale(.12) rotate(-25deg)`, opacity: 0 },
-    { offset: .72, transform: 'translate(0,0) scale(1.04) rotate(4deg)', opacity: 1 },
-    { transform: 'translate(0,0) scale(.06,1.04) rotate(0deg)', opacity: 1 },
-  ], { duration: 760 + tier * 55, easing: 'cubic-bezier(.25,.7,.3,1)' });
-  card.classList.remove('is-face-down');
-  await animatePhase(card, [
-    { transform: 'scale(.06,1.04)' },
-    { offset: .72, transform: 'scale(1.07)' },
-    { transform: 'scale(1)' },
-  ], { duration: 490 + tier * 35, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    { transform: `translate(${from.x}px,${from.y}px) scale(.03,.15) rotate(-26deg)`, opacity: 0 },
+    { offset: .38, transform: 'translate(0,0) scale(.08,.98) rotate(-5deg)', opacity: 1 },
+    { offset: .8, transform: 'translate(0,0) scale(1.045) rotate(1deg)', opacity: 1 },
+    { transform: 'scale(1)', opacity: 1 },
+  ], { duration: 820 + tier * 55, easing: 'cubic-bezier(.25,.63,.33,1)' });
   card.style.transform = 'none';
 }
+
+// Wait for the actual DOM image. A missing full-size file falls back to the
+// matching thumbnail. A failed connection must never block collection.
+export async function prepareCardArt(img) {
+  for (const src of [img.getAttribute('src'), img.dataset.fallback]) {
+    if (!src) continue;
+    let timer;
+    try {
+      if (img.getAttribute('src') !== src) img.src = src;
+      const ready = img.decode ? img.decode() : new Promise((resolve, reject) => {
+        if (img.complete) resolve();
+        else { img.onload = resolve; img.onerror = reject; }
+      });
+      const timeout = new Promise((_, reject) => { timer = setTimeout(reject, 1600); });
+      await Promise.race([ready, timeout]);
+      if (img.naturalWidth > 0) return true;
+    } catch { /* Try the other size. */ }
+    finally { clearTimeout(timer); img.onload = img.onerror = null; }
+  }
+  return false;
+}
+
+async function showArtwork(card) {
+  const ready = await prepareCardArt(card.querySelector('.rc-art img'));
+  if (!ready) card.classList.add('is-missing');
+  card.classList.remove('is-loading');
+  return ready;
+}
+
 const lockIcon = '<svg class="rc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 const closeIcon = '<svg class="rc-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
 const albumIcon = '<svg class="rc-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="12" height="15" rx="2"/><path d="m8 3 11 1a2 2 0 0 1 1.8 2.2l-1 11M8 14l2 2 3-4"/></svg>';
@@ -57,10 +79,9 @@ const setInert = (root, on) => { if (!root) return; root.inert = on; if (on) roo
  * @param {object} config
  * @param {string} config.setName      Collection name, e.g. '힘 실험실 성취 카드'
  * @param {{id:string,title:string,stage:string,art:string,thumb?:string,rarity?:number,bonus?:boolean}[]} config.cards  Cards in stage order (five; a sixth boss card sets `bonus`). `rarity` 0-4 defaults to the position.
- * @param {{accent:string,accent2:string,glow:string,ink?:string,back?:string}} config.theme
+ * @param {{accent:string,accent2:string,glow:string,ink?:string}} config.theme
  * @param {string[]} config.particles  Shapes: star, spark, circle, gear, bolt, drop, leaf, note, petal, snow, bubble, heart
  * @param {string[]} config.colors     Particle colours.
- * @param {string} [config.emblem]     Inline SVG for the card back.
  * @param {(name:'whoosh'|'reveal'|'epic'|'slot'|'complete')=>void} [config.sound]
  * @param {()=>HTMLElement|null} [config.inertRoot]  Made inert while a card is open (pauses the map).
  * @param {string} [config.albumTitle]  Album heading (default '성취 카드'). [config.albumClass] extra class on the album layer.
@@ -74,7 +95,7 @@ export function createRewardCards(config) {
   const sound = name => { try { config.sound?.(name); } catch { /* Sound must never break the reward. */ } };
   const themeStyle = () => {
     const t = config.theme;
-    return `--rc-accent:${t.accent};--rc-accent2:${t.accent2};--rc-glow:${t.glow};--rc-ink:${t.ink ?? '#1d2b33'};--rc-back:${t.back ?? t.accent2}`;
+    return `--rc-accent:${t.accent};--rc-accent2:${t.accent2};--rc-glow:${t.glow};--rc-ink:${t.ink ?? '#1d2b33'}`;
   };
   const rarityOf = index => RARITY[Math.max(0, Math.min(RARITY.length - 1, cards[index]?.rarity ?? index))];
   const starsOf = index => RARITY.indexOf(rarityOf(index)) + 1;
@@ -111,14 +132,13 @@ export function createRewardCards(config) {
     const card = cards[index];
     const rarity = rarityOf(index);
     const stars = Array.from({ length: starsOf(index) }, (_, s) => `<b style="--rc-star-index:${s}">★</b>`).join('');
-    return `<div class="rc-card ${extraClass}" data-rarity="${rarity.key}">
+    return `<div class="rc-card is-loading ${extraClass}" data-rarity="${rarity.key}">
       <div class="rc-face rc-front">
-        <div class="rc-art"><img src="${esc(card.art)}" alt="" draggable="false"></div>
+        <div class="rc-art"><img src="${esc(card.art)}" data-fallback="${esc(card.thumb || '')}" alt="" draggable="false"></div>
         <div class="rc-shine" aria-hidden="true"></div>
         <div class="rc-top"><span class="rc-stars" aria-label="별 ${starsOf(index)}개">${stars}</span><span class="rc-rarity">${card.bonus ? '보너스' : rarity.label}</span></div>
         <div class="rc-plate"><strong>${esc(card.title)}</strong>${extraClass==='is-mini'?'':`<span>${esc(card.stage)}</span>`}</div>
       </div>
-      <div class="rc-face rc-back" aria-hidden="true"><div class="rc-emblem">${config.emblem ?? '★'}</div></div>
     </div>`;
   }
 
@@ -221,16 +241,14 @@ export function createRewardCards(config) {
     const center = () => { const r = card.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 
     requestAnimationFrame(() => layer.classList.add('is-open'));
-    if (rm) {
-      // Reduced motion: render the artwork straight away.
+    const ready = await showArtwork(card);
+    if (rm || !ready) {
       layer.classList.add('is-revealed');
       sound(tier >= 3 ? 'epic' : 'reveal');
     } else {
       const c = center();
       const from = origin ? { x: origin.x - c.x, y: origin.y - c.y } : { x: 0, y: innerHeight * .35 };
       sound('whoosh');
-      // Simulate a flip with two 2D phases, switching actual faces at the
-      // narrow point. No preserve-3d/backface compositor state can stay stuck.
       await revealCardFace(card, from, tier);
       layer.classList.add('is-revealed');
       const p = center();
@@ -266,12 +284,13 @@ export function createRewardCards(config) {
     layer.removeEventListener('pointermove', onMove);
     layer.removeEventListener('pointerleave', resetTilt);
     take.disabled = true;
+    take.classList.remove('is-ready');
     layer.classList.add('is-leaving');
 
     // Fly into the album icon beside the sound button.
     const slot = collectionTarget();
     tilt.style.transform = 'none';
-    if (slot && !rm) {
+    if (slot && !rm && ready) {
       const s = slot.getBoundingClientRect(), r = card.getBoundingClientRect();
       const scale = Math.max(.05, s.width / r.width);
       sound('whoosh');
@@ -308,8 +327,9 @@ export function createRewardCards(config) {
     title.innerHTML = '<strong>모든 성취 카드를 모았어요!</strong>';
     const ok = document.createElement('button');
     ok.type = 'button';
-    ok.className = 'rc-take is-ready';
+    ok.className = 'rc-take';
     ok.textContent = '탐험으로 돌아가기';
+    await Promise.all([...fan.querySelectorAll('.rc-card')].map(showArtwork));
     layer.querySelector('.rc-stage').replaceWith(fan);
     layer.querySelector('.rc-caption')?.remove();
     layer.querySelector('.rc-take')?.remove();
@@ -318,6 +338,7 @@ export function createRewardCards(config) {
     sound('complete');
     if (fx) { fx.burst(innerWidth / 2, innerHeight * .45, 120, 1.6); fx.rain(110); setTimeout(() => fx.burst(innerWidth * .25, innerHeight * .5, 50, 1.1), 380); setTimeout(() => fx.burst(innerWidth * .75, innerHeight * .5, 50, 1.1), 620); }
     await wait(rm ? 100 : 700);
+    ok.classList.add('is-ready');
     ok.focus({ preventScroll: true });
     await new Promise(done => {
       const finish = () => { ok.removeEventListener('click', finish); layer.removeEventListener('keydown', onKey); removeEventListener('popstate', finish); done(); };
@@ -326,7 +347,7 @@ export function createRewardCards(config) {
       layer.addEventListener('keydown', onKey);
       addEventListener('popstate', finish);
     });
-    if (!rm) await layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }).finished.catch(() => {});
+    if (!rm) await animatePhase(layer, [{ opacity: 1 }, { opacity: 0 }], { duration: 240 });
   }
 
   // ---------- album ----------
@@ -351,6 +372,7 @@ export function createRewardCards(config) {
         ${count<total?'<p class="rc-album-note">지도에서 악당을 물리치면 열려요.</p>':''}
       </div>`;
     document.body.append(layer);
+    layer.querySelectorAll('.rc-card').forEach(showArtwork);
     try { config.onAlbumOpen?.(layer, owned.slice()); } catch { /* Decoration must never block the album. */ }
     setInert(root, true);
     const close = () => {
@@ -382,7 +404,9 @@ export function createRewardCards(config) {
       item?.focus({ preventScroll: true });
     };
     const card = z.querySelector('.rc-card');
-    if (!reduced()) void animatePhase(card, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+    void showArtwork(card).then(ready => {
+      if (ready && card.isConnected && !reduced()) void animatePhase(card, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' });
+    });
     z.addEventListener('click', event => {
       if (event.target instanceof Element && (event.target.closest('.rc-take') || !event.target.closest('.rc-card'))) {
         event.stopPropagation();

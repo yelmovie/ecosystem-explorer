@@ -101,18 +101,10 @@
 }
 .rc-plate strong { font-size: max(20px, calc(var(--rc-height) * .048)); line-height: 1.15; font-weight: 900; word-break: keep-all; }
 .rc-plate span { font-size: 18px; font-weight: 700; color: var(--rc-ink); line-height: 1.25; }
-.rc-back {
-  display: none; place-items: center;
-  background:
-    radial-gradient(circle at 50% 45%, #fff6 0 12%, #0000 40%),
-    repeating-conic-gradient(from 0deg at 50% 45%, #ffffff14 0 10deg, #0000 10deg 20deg),
-    linear-gradient(160deg, var(--rc-accent), var(--rc-back));
-  box-shadow: inset 0 0 0 calc(var(--rc-height) * .022) var(--frame-a), inset 0 0 0 calc(var(--rc-height) * .03) #fff8;
-}
-.rc-card.is-face-down .rc-front { display: none; }
-.rc-card.is-face-down .rc-back { display: grid; }
-.rc-emblem { width: 44%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--rc-accent2); box-shadow: 0 0 0 6px #fff6, 0 10px 24px #0004; font-size: calc(var(--rc-height) * .14); }
-.rc-emblem svg { width: 64%; height: 64%; }
+.rc-card.is-loading { visibility: hidden; }
+.rc-card.is-missing .rc-front { background: none; box-shadow: none; }
+.rc-card.is-missing :is(.rc-art, .rc-shine, .rc-top) { display: none; }
+.rc-card.is-missing .rc-plate { bottom: 45%; }
 
 /* ---------- captions and buttons ---------- */
 .rc-caption {

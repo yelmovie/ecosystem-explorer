@@ -102,6 +102,17 @@ test('predictions and the +1 choice survive a reload and reject unknown values',
   assert.deepEqual(restoreState(JSON.parse(JSON.stringify(s))).drafts.p06.effects, { frog: 'direct' });
 });
 
+test('the two P07 stories only appear after solving both cases, with no required replay', () => {
+  const d={row:1,picks:{},solved:['0'],impact:''};
+  assert.ok(!causeView(d,ui).includes('cause-recap'));
+  d.solved.push('1');
+  const html=causeView(d,ui);
+  assert.equal((html.match(/class="cause-art"/g)||[]).length,6);
+  assert.equal((html.match(/data-action="cause-replay"/g)||[]).length,2);
+  assert.match(html,/clue-drain\.webp/);assert.match(html,/clue-forest\.webp/);
+  assert.doesNotMatch(html,/cause-pick|cause-drop-chain/);
+});
+
 test('+1 shows the links one human activity may reach, with evidence and without counts', () => {
   const name = id => organisms.find(o => o.id === id).name;
   const d = { row: 0, picks: {}, solved: ['0', '1'], impact: '' };

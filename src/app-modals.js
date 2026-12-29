@@ -142,8 +142,19 @@ export function showConcept(id, {afterMission=false}={}) {
   modal.querySelector('.concept-dock').prepend(...modal.querySelectorAll(':scope>.concept-caption'));
   // The bar above and the dock below stand clear of the film: their measured heights frame the picture while it is not playing (scene-stage.css).
   const chrome=[modal.querySelector('.concept-top'),modal.querySelector('.concept-dock')];
-  const frameFilm=new ResizeObserver(()=>{modal.style.setProperty('--concept-top',chrome[0].offsetHeight+'px');modal.style.setProperty('--concept-bottom',chrome[1].offsetHeight+16+'px');});
-  chrome.forEach(el=>frameFilm.observe(el));modal.addEventListener('close',()=>{frameFilm.disconnect();modal.style.removeProperty('--concept-top');modal.style.removeProperty('--concept-bottom');},{once:true});
+  // Chrome height can change as the first frame starts. Write on the next
+  // animation frame so we never change the size in a ResizeObserver callback.
+  let sizing=0;
+  const measureFilm=()=>{
+    sizing=0;
+    if(!modal.open||!video.isConnected)return;
+    const top=chrome[0].offsetHeight+'px',bottom=chrome[1].offsetHeight+16+'px';
+    if(modal.style.getPropertyValue('--concept-top')!==top)modal.style.setProperty('--concept-top',top);
+    if(modal.style.getPropertyValue('--concept-bottom')!==bottom)modal.style.setProperty('--concept-bottom',bottom);
+  };
+  const frameFilm=new ResizeObserver(()=>{if(!sizing)sizing=requestAnimationFrame(measureFilm);});
+  measureFilm();chrome.forEach(el=>frameFilm.observe(el));
+  modal.addEventListener('close',()=>{frameFilm.disconnect();cancelAnimationFrame(sizing);modal.style.removeProperty('--concept-top');modal.style.removeProperty('--concept-bottom');},{once:true});
   // The DOM caption stays for screen readers but is hidden on screen once the film (with its own captions) plays.
   let awakeTimer;const ui=new AbortController();
   const playing=()=>modal.classList.toggle('concept-playing',!video.paused&&!video.ended);

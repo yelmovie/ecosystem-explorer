@@ -87,10 +87,35 @@ export function checkCause(d) {
   d.solved.push(row);
   if(d.row===0){d.row=1;d.picks={};toast('물가의 원인을 찾았어! 이번에는 숲의 단서를 이어 봐.');playSound('discover');}
 }
-export function recordTime(d) {
-  const end=d.position<=5?'before':d.position>=95?'after':'';
-  // The picture starts as 「변화 전」, so whoever pushes it to the end has seen both.
-  for(const seen of end==='after'?['before','after']:[end])if(end&&!d.seen.includes(`${d.policy}:${seen}`))d.seen.push(`${d.policy}:${seen}`);
+// The clock can be played, scrubbed, or stepped with the keyboard. A manual
+// change or a screen change invalidates the pending animation immediately.
+let clockFrame=0;
+function runRiverClock(){
+  const input=app.querySelector('#time-range');
+  if(!input||input.disabled)return;
+  cancelAnimationFrame(clockFrame);
+  const from=Number(input.value),start=performance.now();
+  const still=UI.state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tick=now=>{
+    if(!input.isConnected||UI.route!=='p08'||modal.open||UI.hintOpen||document.hidden)return;
+    const value=still?100:Math.min(100,from+(now-start)/24);
+    input.value=String(Math.floor(value));
+    drawRiverClock(input);
+    if(input.isConnected&&value<98)clockFrame=requestAnimationFrame(tick);
+  };
+  clockFrame=requestAnimationFrame(tick);
+}
+function drawRiverClock(input){
+  const d=UI.state.drafts.p08, wasAfter=d.position===100;
+  UI.activityScreen.moveRiverClock(d,Number(input.value));
+  input.value=String(d.position);
+  const lab=input.closest('.river-lab');
+  lab.style.setProperty('--elapsed',String(d.position/100));
+  if(wasAfter!==(d.position===100)){
+    const focused=document.activeElement===input;
+    save();render();
+    if(focused)app.querySelector('#time-range')?.focus({preventScroll:true});
+  }
 }
 // Settings: the music and the effects follow their size sliders while they move.
 export function checkSort(d){
@@ -329,7 +354,15 @@ document.addEventListener('click',e=>{
       d.removed=step==='effects'?'grasshopper':'frog';
       UI.activityScreen.reads.delete('p06:'+d.removed);
       render();return;}
-    case'cause-impact':if(d.solved.length<2)return;playSound('pick');d.impact=d.impact===value?'':value;break;
+    case'cause-replay':{
+      const story=el.closest('.cause-story');
+      if(story){story.classList.add('rewind');void story.offsetWidth;story.classList.remove('rewind');}
+      return;}
+    case'cause-impact':
+      if(UI.route!=='p07'||d.solved.length<2||!causes.some(c=>c.id===value))return;
+      playSound('pick');d.impact=d.impact===value?'':value;
+      save();render();
+      app.querySelector('.cause-more[data-value="'+value+'"]')?.focus({preventScroll:true});return;
     // 2026-12-24 [4과14-01] the time wheel. Each thing sent to its side writes the same draft fields the drag board writes
     // (groups/transfer), so saves and records keep their shape and the board stays usable.
     case'p02-wheel':{if(UI.route!=='p02'||document.querySelector('.mini-layer')||!UI.activityScreen.wheelItems(d.groups,d.transfer).length)return;
@@ -342,15 +375,21 @@ document.addEventListener('click',e=>{
       UI.activityScreen.mountTorch({row,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
         onDone:()=>{narration.stop?.();if(d.row===row){d.picks={action:0,change:0,impact:0};d.recheck=[];checkCause(d);}autoRecord();save();render();}});
       return;}
-    case'time-policy':d.policy=value;d.position=0;recordTime(d);playSound('experiment');break;
-    case'time-jump':d.position=Number(value);recordTime(d);break;
-    case'time-read':{const{reads,riverReading,riverRead,riverSpots,spotAt,retryNotes,proofNotes}=UI.activityScreen;if(!riverReading(d))return;
-      const r=el.closest('.time-spots').getBoundingClientRect(),spots=riverSpots[d.policy],spot=value?spots.find(s=>s.id===value):spotAt(spots,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r.width,r.height);
-      if(!spot){nudge('p08:read',retryNotes.p08(d.policy));break;}
-      if(reads.has(`p08:${d.policy}:${spot.id}`))return;
-      reads.add(`p08:${d.policy}:${spot.id}`);delete misses['p08:read'];playSound('discover');
-      if(riverRead(d,'neglect')&&riverRead(d,'protect')){d.answer='evidence';if(!UI.state.completed.includes('p08'))toast(proofNotes.p08);}
-      break;}
+    case'river-care':
+      if(UI.route!=='p08'||!['water','trees'].includes(value)||d.care.includes(value))return;
+      d.care.push(value);playSound('pick');break;
+    case'river-play':
+      if(UI.route==='p08'&&UI.activityScreen.riverReady(d)){playSound('experiment');runRiverClock();}
+      return;
+    case'time-read':{
+      const {riverReading,riverSpots,spotAt,retryNotes,observeRiver}=UI.activityScreen;
+      const area=el.closest('.river-search'),policy=area?.closest('.river-bank').dataset.policy;
+      if(!area||!riverReading(d,policy)||app.querySelector('.river-first:is(:active,[data-comparing])'))return;
+      const r=area.getBoundingClientRect(),spots=riverSpots[policy];
+      const spot=value&&e.detail===0?spots[Number(value)]:spotAt(spots,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r.width,r.height);
+      if(!spot){nudge('p08:read',retryNotes.p08(policy));return;}
+      if(!observeRiver(d,policy,spot))return;
+      delete misses['p08:read'];playSound('discover');break;}
     case'restore':case'garden':UI.stagePlay?.act(value);return; // the scene changes in place (restore-day.js, glass-garden.js)
     case'role-transfer':if(!placeRoleTransfer(d,value))return;break;
     case'final-start':d.phase='design';break;
@@ -370,18 +409,15 @@ modal.addEventListener('input',e=>{
   UI.state[key]=Number(e.target.value);modal.querySelector(`output[for="${e.target.id}"]`).textContent=`${UI.state[key]}%`;
   configureAudio(UI.state);save();
 });
+document.addEventListener('change',e=>{
+  if(e.target.id==='time-range'&&UI.route==='p08')save();
+});
 document.addEventListener('input',e=>{
   if(e.target.id!=='time-range'||UI.route!=='p08'||!UI.activityScreen)return;
   if(!UI.simulatedPlayback){stopPlayback();updatePlaybackControls();}
-  const d=UI.state.drafts.p08,keys=document.activeElement===e.target;d.position=Number(e.target.value);recordTime(d);
-  if(UI.activityScreen.riverReading(d)){ // the handle reached 「변화 후」: now the picture is read
-    d.position=100;save();playSound('discover');render();if(keys)document.querySelector('.time-spot')?.focus({preventScroll:true});return;
-  }
-  save();
-  document.querySelector('.time-scene').classList.toggle('whole',d.position>=95);
-  document.querySelector('.changed-scene').style.clipPath=`inset(0 0 0 ${100-d.position}%)`;
-  document.querySelector('.comparison-handle').style.setProperty('--handle-position',`${100-d.position}%`);
-  document.querySelector('.time-observation span').textContent=`확인한 장면 ${d.seen.length}/4`;
+  cancelAnimationFrame(clockFrame);
+  drawRiverClock(e.target);
+  if(UI.simulatedPlayback)save();
   markNextTargets();
 });
 }

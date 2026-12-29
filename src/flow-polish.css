@@ -30,31 +30,9 @@ html body #app:is(.activity-shell,.activity-flow) .stage-page :is(.web-node,.web
 .reduced-motion .experiment-spinner{animation:none}
 @keyframes flow-spin{to{transform:rotate(360deg)}}
 
-/* P08: two big policy cards replace toggle + before/after buttons; choosing one lets time flow. */
-html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p08"]{grid-template-rows:72px minmax(0,1fr)}
-html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p08"]>.time-tools,.work-area>.time-tools{display:flex;gap:10px;align-items:stretch}
-.time-policy-card{flex:1 1 0;display:flex;align-items:center;gap:12px;min-width:0;min-height:64px;padding:6px 14px 6px 8px;background:#fffef8;border:2px solid #d8cfa8;color:var(--ink,#203f34);text-align:left;cursor:pointer;font:inherit}
-.time-policy-card>span:last-child{display:flex;flex-direction:column;min-width:0}
-.time-policy-card b{font-size:18px;line-height:1.25}
-.time-policy-card small{font-size:18px;color:#5f6f52}
-.time-policy-card.selected{border-color:#2f7a52;background:#eaf4df;box-shadow:0 0 0 3px #2f7a5233}
-.time-policy-card.seen small{color:#2f7a52;font-weight:800}
-.time-policy-art{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:14px;background:#f2ecd6;color:#7a5b2e}
-.time-policy-art .icon{width:30px;height:30px}
-.time-policy-art .specimen-art{width:48px;height:48px;object-fit:contain}
-.time-progress{margin:4px 0 8px;font-weight:700}
-.time-progress b{color:#2f7a52}
-
 /* P07: each clue shows its own place. */
 .cause-banner .river-art{object-fit:cover}
 
-@media (max-width:999px),(max-height:561px){
-  html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p08"]{grid-template-rows:auto minmax(0,1fr) auto}
-}
-@media (max-width:650px){
-  html body #app:is(.activity-shell,.activity-flow) .stage-page [data-stage="p08"]>.time-tools,.work-area>.time-tools{flex-direction:column}
-}
-html body #app:is(.activity-shell,.activity-flow) .stage-page .time-scene .river-art{object-fit:cover}
 /* Small comparison webs: keep names on one line so they never split like "메뚜/기". */
 /* Map: the repair bench sat on top of the "연결의 초원" sign. Keep it in the empty top-left corner. */
 html body .map-repair{right:auto;left:16px}

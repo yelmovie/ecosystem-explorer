@@ -11,7 +11,7 @@ const narration = createNarration({ isMuted: () => !state.voice, duck: value => 
 narration.subscribe(s => { const who = s.status === 'playing' && s.audible === true && voiceLines.find(line => line.id === s.id)?.speaker; document.body.dataset.speaker = who ? (who === '모아' ? 'moa' : who === '도토' ? 'doto' : who === '매듭 악당' ? 'villain' : 'resident') : ''; });
 // Lines that follow another line when it finishes: home welcome → story bubble, ending scene → our strategy's change.
 const chainedVoice = { welcome: 'home-story' };
-const voiceByText = (text, prefix) => voiceLines.find(line => line.id.startsWith(prefix) && line.text === String(text).replace(/\s+/g, ' ').trim());
+const voiceByText = (text, prefix) => voiceLines.find(line => !line.retired && line.id.startsWith(prefix) && line.text === String(text).replace(/\s+/g, ' ').trim());
 let mapVoiceCleanup = () => {};
 // Map villain bubbles: the knot villain's voice for the same words. A guide or Doto line already playing is not cut off.
 function villainVoice(text) {
@@ -456,7 +456,7 @@ function scheduleExperiment(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPlayback('일시정지');updatePlaybackControls();}else{syncStageViewport();scheduleExperiment();}});
 document.addEventListener('pointerdown',event=>{if(playback.running&&
-event.target.closest('button,[data-drag],.time-scene,input,summary')&&!event.target.closest('.playback-controls')){stopPlayback();updatePlaybackControls();}});
+event.target.closest('button,[data-drag],[data-river-scrub],input,summary')&&!event.target.closest('.playback-controls')){stopPlayback();updatePlaybackControls();}});
 function markNextTargets(){
   if(!state.drafts[route])return;
   const guidance=activityView.currentGuidance();
@@ -514,7 +514,7 @@ const interactionHandlers = {app,
   },
   onScrub(x,scene){
     if(route!=='p08'||!scene.isConnected)return;const rect=scene.getBoundingClientRect(),input=document.querySelector('#time-range');
-    input.value=Math.round(Math.max(0,Math.min(100,(rect.right-x)/rect.width*100)));input.dispatchEvent(new Event('input',{bubbles:true}));
+    input.value=Math.round(Math.max(0,Math.min(100,(x-rect.left)/rect.width*100)));input.dispatchEvent(new Event('input',{bubbles:true}));
   }
 };
 modal.addEventListener('close',()=>{narration.stop();modalVoiceCleanup();modalVoiceCleanup=()=>{};modalMediaCleanup();modalMediaCleanup=()=>{};hintOpen=false;
