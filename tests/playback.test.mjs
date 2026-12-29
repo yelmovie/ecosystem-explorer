@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { initialState, finalCheck, garden, linkFood } from '../src/engine.js';
 import { reads } from '../src/progress.js';
 import { playbackStep, playbackDelay } from '../src/playback.js';
-import { orbMove, orbReset } from '../src/orb.js';
 import { session } from '../src/glass-garden.js';
 
 test('playback never classifies, connects a food web, or solves a causal question',()=>{
@@ -25,17 +24,21 @@ test('experiment playback requires a prediction and stops at reflection',()=>{
   d.step=2;assert.equal(playbackStep('p04',d,2).kind,'pause');
   d.restored=true;assert.equal(playbackStep('p04',d,3).kind,'pause');assert.equal(d.answer,'');
 });
-test('comparison playback carries the orb and takes the asked organism out, and leaves every answer to the class',()=>{
-  const d=initialState().drafts.p06;reads.clear();
-  try{
-    assert.deepEqual([playbackStep('p06',d).action,playbackStep('p06',d).value],['orb-move','A:grasshopper']);
-    orbReset();for(const id of ['grasshopper','frog','snake'])orbMove('','A',id);
-    assert.match(playbackStep('p06',d).message,/예상을 먼저/,'the first orb arrived: the prediction comes next');
-    reads.add('p06:intro');assert.equal(playbackStep('p06',d).kind,'pause','the prediction is the class\'s');
-    d.predict.grasshopper='A';assert.deepEqual([playbackStep('p06',d).action,playbackStep('p06',d).value],['compare-remove','grasshopper']);
-    d.removed='grasshopper';d.tested=['grasshopper'];assert.equal(playbackStep('p06',d).action,'orb-move');
-    reads.add('p06:grasshopper');assert.equal(playbackStep('p06',d).kind,'pause');assert.equal(d.answer,'');
-  }finally{reads.clear();}
+test('comparison playback leaves prediction, effect order, prey and reasoning to the learner',()=>{
+  const d=initialState().drafts.p06;
+  function paused(message) {
+    const before=structuredClone(d), step=playbackStep('p06',d);
+    assert.equal(step.kind,'pause');assert.match(step.message,message);assert.deepEqual(d,before);
+  }
+  reads.clear();
+  try {
+    paused(/예상을 먼저/);
+    d.predict.grasshopper='B';d.removed='grasshopper';d.tested=['grasshopper'];paused(/직접 골라/);
+    reads.add('p06:grasshopper');paused(/직접 골라/);
+    d.effects={frog:'direct',snake:'indirect'};paused(/직접 골라/);
+    d.removed='frog';d.tested.push('frog');reads.add('p06:frog');paused(/직접 골라/);
+    assert.equal(d.answer,'');
+  } finally { reads.clear(); }
 });
 test('time playback covers endpoints of both policies and leaves the explanation blank',()=>{
   const d=initialState().drafts.p08,steps=Array.from({length:13},(_,i)=>playbackStep('p08',d,i));

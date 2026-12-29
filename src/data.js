@@ -11,12 +11,12 @@ export const activities = [
   ['양분은 어디에서 올까?', '생물이 양분을 얻는 흔적을 읽고, 세 가지 역할을 찾아보자.', '조사'],
   ['한 역할이 사라진다면?', '먼저 예상하고, 한 가지 역할만 없애 본 뒤 변화를 비교해 봐.', '실험'],
   ['끊어진 먹이 관계를 이어 줘', '먹히는 생물, 먹는 생물 순서로 눌러. 화살표는 양분이 이동하는 방향이야.', '연결'],
-  ['다른 먹이 길이 남아 있을까?', '양분 구슬을 뱀까지 옮겨 봐. 한 생물이 사라지면 어떻게 될까?', '비교'],
+  ['다른 먹이 길이 남아 있을까?', '같은 생물이 사라진 A와 B에서 구슬이 어디까지 가는지 견줘 봐.', '비교', 'hint-p06-2'],
   ['변화의 원인을 추적해', '현장 단서를 읽고 인간의 활동부터 생물에게 생긴 영향까지 이어 봐.', '추론'],
   ['시간이 흐르면 어떻게 될까?', '같은 장소의 전후를 비교해. 우리의 행동에 따라 달라지는 것도 찾아보자.', '관찰'],
   ['물가 되살리기', '지금까지 배운 것으로 물가를 되살리자! 먼저 어디를 도와줄까?', '복원'],
   ['생명의 그물 지도를 완성해', '조사 기록을 바탕으로 새 생태계를 만들고, 변화를 견디는지 시험해 보자.', '최종 미션'],
-].map(([title, desc, verb], i) => ({ id: `p${String(i + 1).padStart(2, '0')}`, title, desc, verb, chapter: Math.floor(i / 2) }));
+].map(([title, desc, verb, guideId], i) => ({ id: `p${String(i + 1).padStart(2, '0')}`, title, desc, verb, guideId, chapter: Math.floor(i / 2) }));
 // x, y: where the thing sits in the pond picture itself (fractions of the picture, see .observe-scene in activity-polish.css).
 // look: what the magnifier shows. proof: the evidence said back after a right answer. retry: three steps that never give the answer.
 export const observations = [

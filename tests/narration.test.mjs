@@ -44,7 +44,7 @@ test('대사는 기존 안내·힌트·장 요약·개념과 일치하고 고유
  const { learningNotes } = await import('../src/teaching-content.js');
  assert.equal(new Set(voiceLines.map(line=>line.id)).size,voiceLines.length);
  for(const activity of activities){
-   assert.equal(voiceLines.find(line=>line.id===`guide-${activity.id}`).text,activity.desc);
+   assert.equal(voiceLines.find(line=>line.id===(activity.guideId||`guide-${activity.id}`)).text,activity.desc);
    if(activity.id!=='p10')assert.equal(voiceLines.find(line=>line.id===`hint-${activity.id}`).text,hints[activity.id][0]);
    for(const level of [1,2]){const line=voiceLines.find(item=>item.id===`hint-${activity.id}-${level+1}`);if(line)assert.equal(line.text,hints[activity.id][level]);}
    concepts[activity.id].lines.forEach((text,i)=>{const line=voiceLines.find(item=>item.id===`concept-${activity.id}-${i+1}`);if(line)assert.equal(line.text,text);});

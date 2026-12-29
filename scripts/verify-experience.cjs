@@ -293,18 +293,18 @@ async function main() {
     assert.equal((await saved()).drafts.p05.edges.length, 8, 'duplicate relation cannot inflate progress');
     await next('p05', 'p06');
 
-    // Since 2026-12-24 a nutrient orb is carried along the arrows: once with everyone there, then with one organism gone.
-    const orb = async (...moves) => { for (const move of moves) { await click('orb-move', move); await page.waitForTimeout(420); } };
-    await orb('A:grasshopper', 'A:frog', 'A:snake');
-    await click('compare-predict', 'grasshopper:A'); await click('compare-remove', 'grasshopper');
-    assert.equal(await pick('compare-answer', 'paths').count(), 0, 'question waits for both trials');
-    await orb('A:grasshopper', 'B:caterpillar', 'B:frog', 'B:snake');
-    await click('compare-effect', 'frog:indirect');
-    assert.deepEqual((await saved()).drafts.p06.effects, {}, 'a wrong effect is not kept');
-    await click('compare-effect', 'frog:direct'); await click('compare-effect', 'snake:indirect');
-    await click('compare-predict', 'frog:A'); await click('compare-remove', 'frog');
-    await reloadReady(); // how far an orb got is not saved by design (progress.js): it is carried again
-    await orb('A:grasshopper', 'A:frog', 'B:grasshopper', 'B:sparrow', 'B:snake');
+    // Both boards run together, and only the learner's four decisions advance the comparison.
+    await click('compare-predict', 'B');
+    await pick('compare-effect', 'snake').waitFor();
+    assert.equal(await pick('compare-answer', 'paths').count(), 0, 'the reason waits for both trials');
+    await click('compare-effect', 'snake');
+    assert.deepEqual((await saved()).drafts.p06.effects, {}, 'a wrong effect order is not kept');
+    await click('compare-effect', 'frog');
+    await click('compare-rescue', 'caterpillar');
+    assert.deepEqual((await saved()).drafts.p06.tested, ['grasshopper'], 'an indirect link cannot feed the snake directly');
+    await click('compare-rescue', 'sparrow');
+    await reloadReady();
+    await pick('compare-answer', 'always').waitFor();
     await click('compare-answer', 'always');
     assert.ok(!(await saved()).completed.includes('p06'), 'incorrect comparison is rejected');
     await click('compare-answer', 'paths');

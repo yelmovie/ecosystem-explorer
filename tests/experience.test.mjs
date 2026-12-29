@@ -15,8 +15,8 @@ test('restored experiment and strategy histories remain bounded and valid',()=>{
 });
 test('learning cues follow current experiment conditions and ask for both removal trials',()=>{
   const d=initialState().drafts;assert.match(nextCue('p04',d.p04),/예상/);d.p04.prediction='leaves';d.p04.ran=true;assert.match(nextCue('p04',d.p04),/숲이 어떻게/);d.p04.step=2;assert.match(nextCue('p04',d.p04),/달라진 것을 눌러/);
-  d.p06.removed='grasshopper';d.p06.tested=['grasshopper'];assert.match(nextCue('p06',d.p06),/구슬/);reads.add('p06:grasshopper');assert.match(nextCue('p06',d.p06),/바로 왔을까/);d.p06.effects={frog:'direct',snake:'indirect'};assert.match(nextCue('p06',d.p06),/개구리가 사라지면/);
-  d.p06.removed='frog';d.p06.tested.push('frog');assert.match(nextCue('p06',d.p06),/구슬/);reads.add('p06:frog');assert.match(nextCue('p06',d.p06),/왜 괜찮/);reads.clear();
+  d.p06.removed='grasshopper';d.p06.tested=['grasshopper'];assert.match(nextCue('p06',d.p06),/구슬/);reads.add('p06:grasshopper');assert.match(nextCue('p06',d.p06),/먹이가 줄어드는 순서/);d.p06.effects={frog:'direct',snake:'indirect'};assert.match(nextCue('p06',d.p06),/개구리가 사라지면/);
+  d.p06.removed='frog';d.p06.tested.push('frog');assert.match(nextCue('p06',d.p06),/구슬/);reads.add('p06:frog');assert.match(nextCue('p06',d.p06),/구슬이 간 까닭/);reads.clear();
 });
 test('every activity has its own concept and three progressively revealed hints',()=>{
   for(const[id,c]of Object.entries(concepts)){assert.equal(c.lines.length,3);if(id!=='p10')assert.equal(hints[id].length,3);assert.ok(c.title&&c.nodes.length>=3);}assert.equal(Object.keys(concepts).length,10);

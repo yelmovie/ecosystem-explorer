@@ -4,7 +4,7 @@ import { gardenStep, placeReady, allBack } from './engine.js';
 import { nextMove } from './restore-day.js';
 import { asking, gardenMove, gardenHints } from './glass-garden.js';
 import { activities, specimens, seawaterFeedback, roles, roleCards } from './data.js';
-import { again, nextUnplaced, rolesTried, p06Step, p06Next, p06Effects, riverFound, riverRead, riverReading } from './progress.js';
+import { again, nextUnplaced, rolesTried, p06Step, riverFound, riverRead, riverReading } from './progress.js';
 // Shared, activity-specific learning cues. Hints reveal reasoning in three steps.
 // One clock for each concept film: the film's scene cuts, the VTT captions, the caption
 // highlight and the scene buttons all read these numbers (see films/ and tests/concept-timing).
@@ -57,10 +57,15 @@ export function activityHint(id, d, context = {}, level = 0) {
     if (level === 1) return '숲 그림에서 처음과 달라진 것을 찾아봐. 왼쪽 위에 처음 사진이 있어.';
     return '「처음」 사진을 꾹 누르면 처음 숲이 보여. 손을 뗄 때 달라지는 것을 찾아 눌러.';
   }
-  // 2026-12-22: while the two effects are compared, the deeper hints are about counting arrows from 메뚜기.
-  if (id === 'p06' && level > 0 && !context.completed && p06Effects(d)) return level === 1
-    ? 'B에서 메뚜기부터 화살표를 따라가 봐. 개구리와 뱀까지 화살표를 몇 개 지나?'
-    : '화살표 하나로 닿으면 바로 받는 직접 영향, 다른 생물을 지나야 닿으면 간접 영향이야.';
+  if (id === 'p06' && !context.completed) {
+    const clues = {
+      predict: [hints.p06[1], '화살표는 먹히는 생물에서 먹는 생물로 향해.', '메뚜기를 손가락으로 가리고 두 그림의 화살표를 따라가 봐.'],
+      effects: ['A에서 메뚜기를 먹던 동물은 누구였지?', '메뚜기부터 화살표를 세어 봐. 개구리와 뱀까지 각각 몇 개일까?', '화살표 하나로 닿으면 직접 영향, 다른 생물을 거치면 간접 영향이야.'],
+      rescue: ['B에서 개구리가 있던 자리를 빼고 살펴봐.', '뱀 쪽으로 향하는 화살표를 찾아봐.', '화살표의 뾰족한 쪽에서 반대로 한 칸만 짚어 봐.'],
+      why: ['두 그림에서 구슬이 멈춘 곳을 견줘 봐.', '두 곳에서 똑같이 사라진 생물은 누구야?', '뱀에서 시작해 식물까지 선을 거꾸로 따라가 봐. 어디가 달라?'],
+    };
+    return clues[p06Step(d)]?.[level] || guidance.text;
+  }
   // 2026-12-24: once the river is ready, the deeper hints are about who eats what, then about what was done first.
   if (id === 'p09' && level > 0 && !context.completed && placeReady(d)) return allBack(d)
     ? '맨 처음에 한 일을 떠올려 봐. 무엇을 막고, 무엇을 심었지?'
@@ -72,7 +77,7 @@ export function activityHint(id, d, context = {}, level = 0) {
     const initial = (id === 'p01' && !d.current && !d.found.length) ||
       (id === 'p02' && !Object.keys(d.groups).length) || (id === 'p03' && !Object.keys(d.roles).length) ||
       (id === 'p04' && !d.ran) || (id === 'p05' && !d.selected && !d.edges.length) ||
-      (id === 'p06' && !d.tested.length) || (id === 'p07' && !d.row && !Object.keys(d.picks).length) ||
+      (id === 'p07' && !d.row && !Object.keys(d.picks).length) ||
       (id === 'p08' && !d.seen.length) || (id === 'p09' && !d.selected.length);
     return initial ? hint : guidance.text;
   }
@@ -129,13 +134,12 @@ export function activityGuidance(id, d, context = {}) {
       ? options('이 생물을 먹는 쪽을 골라.',`.web-node:not([data-value="${d.selected}"])`)
       : options('먹히는 생물에서 먹는 생물로 이어 봐.','.web-node');
     case 'p06': {
-      const step=p06Step(d),name={grasshopper:'메뚜기',frog:'개구리'}[p06Next(d)];
-      if(step==='intro')return options('A의 양분 구슬을 화살표 따라 뱀까지 옮겨 봐.','[data-action="orb-move"]');
-      if(step==='predict')return options(`${name}가 사라지면 어느 뱀이 배고플까?`,'[data-action="compare-predict"]');
-      if(step==='remove')return action(`${name}를 눌러 멀리 보내 봐.`,'[data-action="compare-remove"]');
-      if(step==='orb')return options('A와 B의 구슬을 다시 뱀까지 옮겨 봐.','[data-action="orb-move"]');
-      if(step==='effects')return options('메뚜기가 사라진 영향이 바로 왔을까, 거쳐서 왔을까?','[data-action="compare-effect"]');
-      return options('B의 뱀은 왜 괜찮았을까?','[data-action="compare-answer"]');
+      const step=p06Step(d);
+      if(step==='predict')return options('메뚜기가 사라지면 어느 뱀이 먹이를 못 구할까?','[data-action="compare-predict"]');
+      if(step==='orb')return action('양분 구슬이 어디까지 가는지 살펴봐.','.orb-boards');
+      if(step==='effects')return options('A에서 먹이가 줄어드는 순서를 골라 봐.','[data-action="compare-effect"]');
+      if(step==='rescue')return options('개구리가 사라지면 B의 뱀은 뭘 먹을까?','[data-action="compare-rescue"]');
+      return options('두 실험에서 B의 뱀까지 구슬이 간 까닭은?','[data-action="compare-answer"]');
     }
     case 'p07': {
       if (back.length) return action('단서를 눌러 다시 읽어 봐.','[data-action="cause-look"]');
@@ -177,8 +181,9 @@ export const retryNotes = {
   // reversed: the two do eat each other, the other way round; otherwise they are not linked at all.
   p05: reversed => [reversed ? '반대 방향이야. 누가 누구를 먹는지 먹이 수첩에서 찾아봐.' : '이 둘은 먹고 먹히는 사이가 아니야. 먹이 수첩을 열어 봐.',
     '먹이 수첩을 열어 방금 고른 두 생물을 봐. 누가 누구를 먹는다고 적혀 있어?'],
-  p06: pick => [{ always: '생물이 많아도 물이나 살 곳이 나빠지면 살기 어려워. 남은 먹이 길을 봐.', kept: 'A와 B에서 똑같이 개구리가 사라졌어. B의 뱀까지 가는 화살표를 따라가 봐.' }[pick] || 'A와 B에서 뱀까지 가는 선을 손가락으로 따라가 봐.',
-    'B에서는 개구리가 없어도 뱀까지 가는 길이 있어. 그 길은 어떤 생물을 지나가?', 'A에서도 풀부터 뱀까지 선을 따라가 봐. B와 달리 어디에서 막혀?'],
+  p06: pick => [pick==='kept'?'두 그림에 개구리가 지금 보이니?':'먹이가 닿으려면 어떤 조건이 필요할까?',
+    '식물에서 출발한 구슬이 어디를 지나갔지?', '구슬이 멈춘 곳과 지나간 곳의 화살표를 비교해 봐.'],
+  p06rescue: ['누른 동물에서 뱀으로 바로 이어지는 화살표가 있니?', '화살표의 뾰족한 쪽이 뱀을 향하는지 살펴봐.', '뱀에서 화살표를 거슬러 한 칸만 가 봐.'],
   // 2026-12-24: the pick is a thing in the forest (0 풀, 1 동물, 2 낙엽). The role that was pulled out is not the change it caused.
   p04read: (role, pick) => [
     (role === 'producer' && pick === 0) || (role === 'consumer' && pick === 1)
@@ -186,9 +191,7 @@ export const retryNotes = {
       : `${['풀은', '동물은', '낙엽은'][pick]} 처음과 같아. 「처음」 사진을 꾹 눌러 견줘 봐.`,
     '「처음」 사진을 꾹 눌렀다가 떼어 봐. 그때 달라지는 것이 있어?',
     { producer: '동물은 무엇을 먹고 살지? 지금 숲에 그 먹이가 있어?', consumer: '풀을 먹던 동물이 없어졌어. 그럼 풀은 어떻게 될까?', decomposer: '떨어진 낙엽을 분해하던 것이 없어졌어. 숲 바닥을 봐.' }[role]],
-  p06effect: who => who === 'frog'
-    ? ['B에서 메뚜기와 개구리 사이의 화살표를 찾아봐. 몇 개야?', '개구리는 무엇을 먹어? 그 먹이가 줄면 어떻게 될까?', '메뚜기에서 개구리까지 화살표를 손가락으로 짚어 봐. 사이에 다른 생물이 있어?']
-    : ['뱀이 메뚜기를 먹어? B에서 메뚜기부터 뱀까지 화살표를 따라가 봐.', '메뚜기와 뱀 사이에 어떤 생물이 있는지 찾아봐.', '메뚜기에서 뱀까지 화살표를 손가락으로 짚어 봐. 중간에 어떤 생물을 지나?'],
+  p06effect: () => ['A에서 메뚜기를 먹던 동물부터 찾아봐.', '메뚜기에서 출발하는 화살표가 어디로 향하지?', 'A에서 메뚜기부터 뱀까지 손가락으로 한 칸씩 짚어 봐.'],
   // 2026-12-11: says how many slots miss, not which: each slot has two cards, so naming it would give the answer.
   p07: wrong => [`${wrong.length}칸이 달라. 단서를 눌러 다시 읽어 봐.`, '단서를 눌러 봐. 눈여겨볼 낱말 세 개를 알려 줄게.', '단서를 눌러 「사람이 한 일 → 달라진 환경 → 생물에게 생긴 일」 순서로 나눠 읽어 봐.'],
   p08: policy => ['거기는 처음과 같아. 「처음」 사진을 꾹 눌러 견줘 봐.', '「처음」 사진을 꾹 눌렀다가 떼어 봐. 그때 달라지는 곳이 있어?',

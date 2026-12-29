@@ -57,9 +57,10 @@ const base=process.env.TEST_URL||'http://127.0.0.1:4194',key='life-web-map:mvp:v
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('experiment requires a learner prediction, advances, then waits for the learner to read the result');
     await preview('p06');await click('playback-speed','2');await click('playback-toggle');await stoppedAt('예상을 먼저 골라 줘');
-    await click('compare-predict','grasshopper:A');await click('playback-toggle');await stoppedAt('영향을 견주고 까닭을 고를 차례');
+    await click('compare-predict','A');await pick('compare-effect','frog').waitFor();
+    await click('playback-toggle');await stoppedAt('그림을 보고 직접 골라 줘');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
-    check('comparison carries the orb and removes the asked organism without predicting or choosing an effect');
+    check('simultaneous trials wait for the learner to choose the effect order');
     await preview('p08');await click('playback-speed','2');await click('playback-toggle');await stoppedAt('달라진 곳을 누를 차례');
     assert.equal(await page.locator('.activity-complete').count(),0);await untouched();
     check('time playback visits both policies and all four endpoints without answering');

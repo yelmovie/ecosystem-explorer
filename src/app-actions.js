@@ -127,29 +127,6 @@ export function placeCause(d,item,group){
 // Listeners registered once by app.js, where they stood before the move.
 let lastTap={t:-1e9,x:0,y:0},bounce=null;
 export const isBounce=e=>e===bounce;
-// Drawing the page again stops the voice, so a line waits until the page is drawn and the sound cue is over.
-const sayOrb=id=>setTimeout(()=>{if(UI.state.voice&&UI.route==='p06')narration.play(id);},350);
-// P06: the nutrient orb goes to the next organism (by tap or by drag). True when the screen changed.
-export function moveOrb(d,value){
-  const {orbMove,orbEnded,orbLines,p06Step,reads}=UI.activityScreen,[web,to]=value.split(':'),step=p06Step(d),removed=step==='intro'?'':d.removed;
-  if(!(step==='orb'||(step==='intro'&&web==='A')))return false;
-  const got=orbMove(removed,web,to);
-  if(got==='over')return false;
-  if(got==='no'){toast('화살표가 없는 곳이야. 화살표를 따라가 봐.',true);return false;}
-  if(got==='gone'){toast('거기는 비었어. 다른 화살표를 찾아봐.',true);return true;}
-  playSound(got==='moved'?'connect':got==='done'?'discover':'error');
-  if(got==='stuck'){toast(orbLines.stuck);sayOrb('orb-p06-stuck');}
-  if(got==='done'){toast(removed?orbLines.way:orbLines.fed);sayOrb(removed?'orb-p06-way':'orb-p06-fed');}
-  // The finished board stays until its line is over (at least a moment), so the arrival or the gap is seen before the next question.
-  if(removed?orbEnded(removed,'A')&&orbEnded(removed,'B'):got==='done'){
-    const latest=performance.now()+9000,next=()=>{
-      if(UI.state.drafts.p06!==d)return;
-      if(UI.route==='p06'&&String(narration.state.id).startsWith('orb-p06')&&narration.state.status==='playing'&&performance.now()<latest){setTimeout(next,200);return;}
-      reads.add('p06:'+(removed||'intro'));if(UI.route==='p06'){clearGuideNote();render();}};
-    setTimeout(next,UI.state.reduced?900:2600);
-  }
-  return true;
-}
 export function installActions() {
 passFingerTaps(window);
 // Capture: this sees each click first, so the action buttons and the dialog's outside-tap close agree on a bounce.
@@ -300,7 +277,6 @@ document.addEventListener('click',e=>{
     UI.replayKeep={id:value,drafts:JSON.parse(JSON.stringify(UI.state.drafts[value]))};startReplay(UI.state,value);
     UI.state.drafts[value]=initialState().drafts[value];for(const key of Object.keys(misses))if(key.startsWith(value+':'))delete misses[key];
     UI.activityScreen?.forget(value);
-    UI.activityScreen?.orbReset();
     UI.hintOpen=false;UI.hintLevel=0;UI.selectedSpecimen='';UI.selectedRole='';save();render();window.scrollTo(0,0);
     toast('다시 도전! 이번에는 도움을 덜 받고 해 볼까? 카드와 지도는 그대로야.');return;
   }
@@ -332,12 +308,28 @@ document.addEventListener('click',e=>{
       if(!d.restored){d.restored=true;UI.playback.message='';d.log.push(`${d.removed}:${d.prediction}`);d.log=d.log.slice(-30);}break;}
     case'edge':connect(d,value);break;
     case'undo-edge':d.edges.pop();d.selected='';UI.chainedSource='';break;
-    case'compare-predict':{playSound('pick');const[target,guess]=value.split(':');if(!['grasshopper','frog'].includes(target)||d.tested.includes(target))return;d.predict[target]=guess;break;}
+    case'compare-predict':case'compare-effect':case'compare-rescue':case'compare-answer':{
+      if(UI.route!=='p06'||UI.simulatedPlayback)return;
+      const {comparePick,retryNotes}=UI.activityScreen,result=comparePick(d,action,value);
+      if(result==='ignore')return;
+      const key='p06:'+action;
+      if(result==='retry'){
+        const notes=action==='compare-effect'?retryNotes.p06effect(value):action==='compare-rescue'?retryNotes.p06rescue:retryNotes.p06(value);
+        nudge(key,notes);
+      }else{
+        delete misses[key];
+        playSound(result==='trial'?'experiment':'discover');
+      }
+      break;}
+    case'compare-watch':{
+      if(UI.route!=='p06')return;
+      const step=UI.activityScreen.p06Step(d);
+      if(!['effects','why'].includes(step))return;
+      // Older saves can have tested both cases without having kept the last removal.
+      d.removed=step==='effects'?'grasshopper':'frog';
+      UI.activityScreen.reads.delete('p06:'+d.removed);
+      render();return;}
     case'cause-impact':if(d.solved.length<2)return;playSound('pick');d.impact=d.impact===value?'':value;break;
-    // The organism that is asked about leaves both webs; the steps before it (prediction, orb, effects) come first.
-    case'compare-remove':{const {p06Step,p06Next}=UI.activityScreen;if(p06Step(d)!=='remove'||value!==p06Next(d))return;
-      d.removed=value;d.tested.push(value);playSound('experiment');sayOrb('orb-p06-again');break;}
-    case'orb-move':if(!moveOrb(d,value))return;break;
     // 2026-12-24 [4과14-01] the time wheel. Each thing sent to its side writes the same draft fields the drag board writes
     // (groups/transfer), so saves and records keep their shape and the board stays usable.
     case'p02-wheel':{if(UI.route!=='p02'||document.querySelector('.mini-layer')||!UI.activityScreen.wheelItems(d.groups,d.transfer).length)return;
@@ -350,9 +342,6 @@ document.addEventListener('click',e=>{
       UI.activityScreen.mountTorch({row,reduced:UI.state.reduced,sound:kind=>playSound(kind),say:id=>{if(UI.state.voice)narration.play(id);},
         onDone:()=>{narration.stop?.();if(d.row===row){d.picks={action:0,change:0,impact:0};d.recheck=[];checkCause(d);}autoRecord();save();render();}});
       return;}
-    case'compare-effect':{const[who,pick]=value.split(':'),{p06Effects,effectAnswers,retryNotes}=UI.activityScreen;if(!p06Effects(d)||!Object.hasOwn(effectAnswers,who))return;
-      if(effectAnswers[who]===pick){(d.effects||={})[who]=pick;delete misses['p06:effect'];playSound('discover');}else nudge('p06:effect',retryNotes.p06effect(who));break;}
-    case'compare-answer':if(value==='paths')d.answer=value;else{d.answer='';nudge('p06:why',UI.activityScreen.retryNotes.p06(value));}break;
     case'time-policy':d.policy=value;d.position=0;recordTime(d);playSound('experiment');break;
     case'time-jump':d.position=Number(value);recordTime(d);break;
     case'time-read':{const{reads,riverReading,riverRead,riverSpots,spotAt,retryNotes,proofNotes}=UI.activityScreen;if(!riverReading(d))return;

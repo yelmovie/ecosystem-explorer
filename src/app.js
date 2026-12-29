@@ -31,7 +31,7 @@ import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, pl
 import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, predictions, organisms, foodEdges, strategies, causes, practiceActions, stagePredictions } from './data.js';
 import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, finalCheck } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
-import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, moveOrb, placeRoleTransfer, placeTransfer } from './app-actions.js';
+import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, placeRoleTransfer, placeTransfer } from './app-actions.js';
 import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showConcept, showStory, storySeen } from './app-modals.js';
 import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter, thankFromResident } from './app-pages.js';
 import { installActions, isBounce } from './app-actions.js';
@@ -174,7 +174,7 @@ export const UI = {
   get selectedRole() { return selectedRole; }, set selectedRole(v) { selectedRole = v; },
   get selectedSpecimen() { return selectedSpecimen; }, set selectedSpecimen(v) { selectedSpecimen = v; },
   get simulatedPlayback() { return simulatedPlayback; }, set simulatedPlayback(v) { simulatedPlayback = v; },
-  get state() { return state; }, set state(v) { if (v !== state) { activityScreen?.reads.clear(); activityScreen?.orbReset(); } state = v; }, // another record: what was only seen on screen (p06) starts over
+  get state() { return state; }, set state(v) { if (v !== state) { activityScreen?.reads.clear(); } state = v; }, // another record: what was only seen on screen (p06) starts over
   get stagePlay() { return stagePlay; },
   get studentState() { return studentState; }, set studentState(v) { studentState = v; },
   get toastTimer() { return toastTimer; }, set toastTimer(v) { toastTimer = v; }
@@ -257,7 +257,9 @@ function redrawLoadedScreen() {
 function render(focusHeading = false) {
   narration.stop(); voiceControls.forEach(cleanup => cleanup()); voiceControls = [];
   hintVoiceCleanup(); hintVoiceCleanup = () => {}; mapVoiceCleanup(); mapVoiceCleanup = () => {}; hintOpen = false;
-  const active=document.activeElement;const focusAction=active?.dataset?.action,focusValue=active?.dataset?.value;
+  const active=document.activeElement;
+  const compareKeyboard=active?.matches('[data-action^="compare-"]:focus-visible');
+  const focusAction=active?.dataset?.action,focusValue=active?.dataset?.value;
   mapView?.dispose();mapView=null;mapWeb?.dispose();mapWeb=null;mapQuest?.dispose();mapQuest=null;
   // A map-only note (flowers) must not stay on top of the activity the explorer just walked into.
   if(route!=='map'&&mapNote){if(notice.textContent===mapNote)notice.classList.remove('show');mapNote='';}
@@ -305,8 +307,11 @@ function render(focusHeading = false) {
     heading?.setAttribute('tabindex', '-1');heading?.focus({preventScroll:true});
   } else if(focusAction&&!modal.open) {
     const same=Array.from(app.querySelectorAll('[data-action]')).find(b=>!b.disabled&&b.dataset.action===focusAction&&b.dataset.value===focusValue);
-    const fallback=app.querySelector('.activity-complete [data-action="completion-next"], .hotspot:not(.found), .experiment-controls button:not(:disabled), [data-action="cause-pick"], [data-action="role-transfer"], [data-action="final-finish"]');
-    (same||fallback)?.focus({preventScroll:true});
+    const fallback=app.querySelector('.activity-complete [data-action="completion-next"], .hotspot:not(.found), .experiment-controls button:not(:disabled), .orb-ask .choice, .orb-node.pick, [data-action="cause-pick"], [data-action="role-transfer"], [data-action="final-finish"]');
+    if(compareKeyboard&&!same&&app.querySelector('.orb-boards[data-step="orb"]')){
+      const target=app.querySelector('.next-cue');
+      target.tabIndex=-1;target.focus({preventScroll:true});
+    }else (same||fallback)?.focus({preventScroll:true});
   }
   if (!waiting && a) markNextTargets();
   placeObservationPins();mountStagePlay();
@@ -322,6 +327,22 @@ function render(focusHeading = false) {
 // P09, P10: the scene changes in place, so a tap there saves and moves the guide line on without drawing the page again.
 function mountStagePlay(){
   stagePlay?.dispose();stagePlay=null;
+  const board=app.querySelector('.orb-boards[data-step="orb"]');
+  if(route==='p06'&&board){
+    const d=state.drafts.p06;
+    stagePlay=activityScreen.mountOrbTrial({
+      reduced:state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches,
+      sound:kind=>{if(board.isConnected&&!modal.open&&!document.hidden)playSound(kind);},
+      finish(){
+        if(!board.isConnected||route!=='p06'||d!==state.drafts.p06)return;
+        activityScreen.reads.add('p06:'+d.removed);
+        const keyboard=!modal.open&&document.activeElement.matches('.next-cue');
+        clearGuideNote();render();
+        if(keyboard&&document.activeElement===document.body)app.querySelector('.orb-ask .choice')?.focus({preventScroll:true});
+      },
+    });
+    return;
+  }
   if(!['p09','p10'].includes(route)||!activityScreen)return;
   const id=route,draft=state.drafts[id],ctx={draft,toast,nudge,reduced:state.reduced,sound:kind=>{configureAudio(state);playSound(kind);},
     changed(){save();const[done,all]=activityScreen.activityProgress(id,draft),chip=app.querySelector('.step-chip');if(chip)chip.lastChild.textContent=`${done}/${all}`;markNextTargets();}};
@@ -464,7 +485,6 @@ function readCard(id){if(!activityScreen.looked('p03',id))return false;selectedR
 const interactionHandlers = {app,
   applyDrop(kind,item,group,point){
     const d=state.drafts[route];if(!d)return;
-    if(kind==='orb'&&route==='p06'){if(moveOrb(d,group)){save();render();}return;}
     if(kind==='rd'||kind==='gg'){stagePlay?.drop(item,group,point);return;}
     if(kind==='classify'&&route==='p02'&&item==='seawater'&&['living','nonliving'].includes(group)){if(!placeTransfer(d,group))return;autoRecord();save();render();return;}
     if(kind==='role'&&route==='p03'&&item==='mold'&&roles.some(r=>r.id===group)){if(!placeRoleTransfer(d,group))return;autoRecord();save();render();return;}

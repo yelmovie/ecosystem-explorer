@@ -19,8 +19,8 @@ export { mountGarden } from './glass-garden.js';
 export { concepts, foodEvidence, learningNotes, retryNotes, proofNotes } from './learning.js';
 export { playbackStep, playbackDelay } from './playback.js';
 export { mountTorch } from './torch.js';
-export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, again, lookAgain, looked, forget, shutChoices, p06Unread, p06Effects, p06Step, p06Next, effectAnswers, riverReading, riverRead } from './progress.js';
-export { orbMove, orbReset, orbEnded, orbLines } from './orb.js';
+export { readyToRecord, activityProgress, nextUnplaced, nextConnection, reads, again, lookAgain, looked, forget, shutChoices, p06Unread, p06Effects, p06Step, comparePick, effectAnswers, riverReading, riverRead } from './progress.js';
+export { mountOrbTrial } from './orb.js';
 export { playFeedback } from './feedback.js';
 export { mountTimeWheel, wheelItems } from './time-wheel.js';
 export { specimenArt } from './visuals.js';
@@ -192,7 +192,11 @@ ${roles.map(r=>choice(r.name,'role-transfer',r.id,d.transfer===r.id)).join('')}<
     selected:d.selected})}<div class="web-toolbar">${btn(`${icon('reset')} 마지막 선 지우기`,'undo-edge','','button',d.edges.length?'':'disabled')}<span class="link-ways">끌어도, 차례로 눌러도 돼.</span></div></section></div>${completedFooter('p05',
     foodEdges.every(e=>d.edges.includes(e)),'먹이그물 기록하기')}`;
   }
-  function renderCompare(){return compareView(context.state.drafts.p06,{btn,choice,icon,completedFooter});}
+  function renderCompare(){
+    const {state}=context;
+    return compareView(state.drafts.p06,{btn,choice,completedFooter,done:guidanceContext().completed,
+      reduced:state.reduced||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches});
+  }
 
   function renderCauses(){return causeView(context.state.drafts.p07,{btn,icon,tag,completedFooter});}
 

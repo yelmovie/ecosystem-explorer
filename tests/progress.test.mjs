@@ -101,7 +101,7 @@ test('P06 asks for the direct and the indirect effect after the first removal is
     d.effects.frog = 'direct'; assert.equal(p06Effects(d), true, 'one of two');
     d.effects.snake = 'direct'; assert.equal(p06Effects(d), true, 'a wrong value never counts');
     d.effects.snake = 'indirect'; assert.equal(p06Effects(d), false);
-    assert.match(activityGuidance('p06', d).selector, /compare-predict/);
+    assert.match(activityGuidance('p06', d).selector, /compare-rescue/);
     assert.deepEqual(activityProgress('p06', d), [2, 4]);
   } finally { reads.clear(); }
   // A save finished before this step has no effects: it stays finished, full on the chip, and is not asked again.

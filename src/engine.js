@@ -86,7 +86,7 @@ export function restoreState(raw, record = false) {
   for(const key of ['prediction','answer'])if(!['food','plants','leaves'].includes(base.drafts.p04[key]))base.drafts.p04[key]='';
   if(!['grasshopper','frog'].includes(base.drafts.p06.removed))base.drafts.p06.removed='';
   base.drafts.p06.tested=[...new Set(base.drafts.p06.tested.filter(x=>['grasshopper','frog'].includes(x)))];
-  base.drafts.p06.predict=Object.fromEntries(Object.entries(base.drafts.p06.predict).filter(([k,v])=>['grasshopper','frog'].includes(k)&&['A','both'].includes(v)));
+  base.drafts.p06.predict=Object.fromEntries(Object.entries(base.drafts.p06.predict).filter(([k,v])=>['grasshopper','frog'].includes(k)&&['A','B','both'].includes(v)));
   // 2026-12-22: only right picks are kept (frog: one arrow from 메뚜기, snake: two). Older saves simply have none.
   base.drafts.p06.effects=Object.fromEntries(Object.entries(base.drafts.p06.effects).filter(([k,v])=>({frog:'direct',snake:'indirect'})[k]===v));
   if(!['pollution','habitat'].includes(base.drafts.p07.impact))base.drafts.p07.impact='';

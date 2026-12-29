@@ -8,7 +8,7 @@ export function npcDialogueArt(character) {
   return `<span class="npc-art-frame" data-facing="${character}" aria-hidden="true" style="--npc-frame-ratio:${ratio};--npc-sprite:url('${new URL(`../assets/web/${character}-voice-v4.webp`,import.meta.url).href}')"></span>`;
 }
 export function showLearningGuide() {
-  const note=UI.activityScreen.learningNotes[UI.route],line=voiceLines.find(item=>item.id===`guide-${UI.route}`);
+  const note=UI.activityScreen.learningNotes[UI.route],guideId=activities.find(a=>a.id===UI.route)?.guideId||`guide-${UI.route}`,line=voiceLines.find(item=>item.id===guideId);
   const complete=UI.state.completed.includes(UI.route);
   const text=value=>UI.activityScreen.emphasizeConcept(value,note.terms);
   // Before completion the first step is Doto's own hint wording: show Doto as its speaker so the name, portrait and voice agree.

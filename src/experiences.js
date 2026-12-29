@@ -1,9 +1,8 @@
-import { roles, predictions, decomposerExplanation, organisms, causes, chainEdges, foodEdges } from './data.js';
-import { reachable } from './engine.js';
+import { roles, predictions, decomposerExplanation, organisms, causes, foodEdges } from './data.js';
 import { specimenArt, riverArt, riverScenes, clueArt, causeArt } from './visuals.js';
 import { torchSvg } from './torch.js';
-import { again, readyToRecord, rolesTried, p06Step, p06Next, riverChanges, riverFound, riverRead, riverReading } from './progress.js';
-import { orbEdges, orbState, orbEnded } from './orb.js';
+import { again, readyToRecord, rolesTried, p06Step, riverChanges, riverFound, riverRead, riverReading } from './progress.js';
+import { orbEdges, orbRoute } from './orb.js';
 
 // P04 (2026-12-24): no bars. The forest itself changes when a role is gone (grass gone or spreading, animals hungry, leaves
 // piling up); the student holds the 「처음」 photo to see the start again and taps what changed. --k (0 → 1) is how far it went.
@@ -56,55 +55,75 @@ ${!explained?`<div class="pull-bin${d.ran?' holding':''}" ${d.ran?'':'data-drop=
   ui.done?d.step===2&&d.restored&&d.answer===role.prediction:readyToRecord('p04',d),'실험 기록하기')}`;
 }
 
-// P06 「양분 구슬」 (2026-12-24): the two webs are the whole screen. The orb, the missing organism and the hungry animals show what
-// the text used to say; the strip below appears only when something is asked. Steps: progress.js p06Step.
+// P06: compare the same change on two boards and find a food source on the second board.
 const orbPlaces={A:{plants:[12,68],grasshopper:[37,30],frog:[63,68],snake:[88,30]},
   B:{plants:[10,50],grasshopper:[37,22],caterpillar:[37,76],frog:[64,22],sparrow:[64,76],snake:[90,50]}};
 // The field is 5:4 beside the other web and 2:1 above it; arrows are drawn for both shapes. disc: % of the field's width.
 const orbFields=[['wide',1.25,{A:20,B:16}],['flat',2,{A:15,B:12.5}]];
-const orbTitles={A:'한 줄 먹이사슬',B:'여러 갈래 먹이그물'};
-function orbBoard(web,d,step,btn) {
-  const at=orbPlaces[web],ids=Object.keys(at),name=id=>organisms.find(o=>o.id===id).name;
-  // While the next prediction and removal are asked everyone is back; the effects step looks at 메뚜기 again.
-  const removed=step==='effects'?'grasshopper':['orb','why','done'].includes(step)?d.removed:'';
-  const playing=step==='intro'?web==='A':step==='orb',st=orbState(removed);
-  const ended=playing?orbEnded(removed,web):!!removed,reached=reachable(orbEdges[web],ids,removed);
-  const cut=!!removed&&ended&&!reached.has('snake'),path=playing?st[web]:[],here=path.at(-1),live=playing&&!ended;
-  const arrows=orbFields.map(([shape,ratio,disc])=>`<svg class="${shape}" viewBox="0 0 ${100*ratio} 100" aria-hidden="true">${orbEdges[web].map(e=>{const[a,b]=e.split('>'),r=disc[web]*ratio/2,
-    [x1,y1]=[at[a][0]*ratio,at[a][1]],[x2,y2]=[at[b][0]*ratio,at[b][1]],len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,ex=x2-ux*(r+2.5),ey=y2-uy*(r+2.5);
-    const off=a===removed||b===removed,lit=path.includes(a)&&path[path.indexOf(a)+1]===b;
-    return `<g class="orb-arrow${off?' off':lit?' lit':live&&a===here?' next':''}"><path d="M${x1+ux*(r+2.5)} ${y1+uy*(r+2.5)}L${ex-ux*4} ${ey-uy*4}"/><path class="tip" d="M${ex} ${ey}L${ex-ux*6.5-uy*4.2} ${ey-uy*6.5+ux*4.2}L${ex-ux*6.5+uy*4.2} ${ey-uy*6.5-ux*4.2}Z"/></g>`;}).join('')}</svg>`).join('');
-  const nodes=ids.map(id=>{const gone=id===removed,hungry=cut&&!gone&&!reached.has(id),fed=path.length>1&&path.includes(id)&&id!=='plants';
-    // Leaving and growing hungry play once, on the render where they happen; later renders show the end state.
-    const cls=`orb-node${gone?` gone${step==='orb'&&!st.hop?' now':''}`:''}${hungry?` hungry${playing&&st.hop===web?' now':''}`:''}${fed?' fed':''}${st.hop===web&&id===here&&fed?' bite':''}${ended&&!cut&&removed&&id==='snake'?' happy':''}`;
-    const place=`style="left:${at[id][0]}%;top:${at[id][1]}%;--wait:${id==='snake'?1.3:.5}s"`;
-    const inner=`<span>${specimenArt(id)}</span><b>${name(id)}</b>${hungry?`<i class="orb-bubble" aria-hidden="true">${specimenArt(id==='snake'?'frog':'grasshopper')}</i><em>배고파</em>`:''}`;
-    if(step==='remove'&&id===p06Next(d))return btn(inner,'compare-remove',id,cls+' call',`${place} aria-label="${name(id)} 멀리 보내기"`);
-    if(live)return btn(inner,'orb-move',`${web}:${id}`,cls,`${place} data-drop="orb" data-group="${web}:${id}" aria-label="${web} 구슬을 ${name(id)}에게"`);
-    return `<div class="${cls}" ${place}>${inner}</div>`;}).join('');
-  const from=st.hop===web?(cut?here:path.at(-2)||here):here,to=cut?removed:here;
-  const orb=playing?`<span class="orb${cut?' lost':''}${ended&&!cut?' home':''}" ${live?`data-drag="orb" data-item="${web}"`:''} style="--x:${at[to][0]}%;--y:${at[to][1]}%;--x0:${at[from][0]}%;--y0:${at[from][1]}%" aria-hidden="true"></span>`:'';
-  return `<section class="orb-board${step==='intro'&&!playing?' resting':''}${playing&&st.hop===web?' now':''}" data-web="${web}" aria-label="${web} ${orbTitles[web]}"><h3><span>${web}</span>${orbTitles[web]}${removed&&ended?`<em class="${cut?'cut':'open'}">${cut?'✕ 끊겼어':'✓ 이어졌어'}</em>`:''}</h3>\
-<div class="orb-field">${arrows}${nodes}${orb}</div></section>`;
+const orbTitles = { A: '먹이사슬', B: '먹이그물' };
+const creature = id => organisms.find(o => o.id === id).name;
+const predictLabels = { A: 'A의 뱀만', B: 'B의 뱀만', both: '두 뱀 모두' };
+
+// Each bead moves along real links. A missing link stops the bead in front of the gap.
+function flight(at, path, gap) {
+  const spots = path.map(id => at[id]);
+  if (gap) spots.push(spots.at(-1).map((p, i) => (p + at[gap][i]) / 2));
+  const points = spots.map(([x,y],i) => `--x${i}:${x}%;--y${i}:${y}%`).join(';');
+  return `<span class="orb-flight" data-hops="${spots.length-1}" style="${points}" aria-hidden="true"></span>`;
 }
-// Two picture answers: which 뱀 goes hungry. The verdict comes back after the orb has been carried.
-const snakePick=webs=>`<span class="snake-pick">${webs.map(w=>`<span><i>${w}</i>${specimenArt('snake')}</span>`).join('')}</span>${webs.length===1?'A의 뱀만':'A와 B의 뱀 둘 다'}`;
-const orbVerdict=(d,id)=>d.predict?.[id]?`<p class="orb-verdict ${d.predict[id]==='A'?'match':'differ'}" role="status">${d.predict[id]==='A'?'예상대로 A의 뱀만 배고파졌어!':'예상과 달랐어. B의 뱀은 괜찮았어!'}</p>`:'';
-const effectNames={direct:'직접 영향',indirect:'간접 영향'},effectPicks={direct:'바로',indirect:'거쳐서'};
-function effectStrip(d,choice) {
-  const got=d.effects||{};
-  const link='<b class="effect-arrow" aria-hidden="true">→</b>';
-  return `<div class="effect-line"><div class="effect-one gone"><span>${specimenArt('grasshopper')}</span><b>메뚜기 없음</b></div>${[['frog','개구리'],['snake','뱀']].map(([id,name])=>`${link}\
-<div class="effect-one${got[id]?' done':''}" role="group" aria-label="${name}가 받는 영향"><span>${specimenArt(id)}</span>${got[id]?`<b>${effectNames[got[id]]}</b>`:Object.entries(effectPicks).map(([key,text])=>choice(text,'compare-effect',`${id}:${key}`)).join('')}</div>`).join('')}</div>`;
+
+function orbBoard(web, d, step, btn) {
+  const at=orbPlaces[web], ids=Object.keys(at), running=step==='orb', choosing=step==='rescue' && web==='B';
+  const missing=step==='predict'?'':step==='effects'?'grasshopper':running?d.removed:'frog';
+  const trace=running||['effects','why','done'].includes(step);
+  const path=trace?orbRoute(web,missing):[], cut=trace && path.at(-1)!=='snake';
+  const arrows=orbFields.map(([shape,ratio,disc])=>`<svg class="${shape}" viewBox="0 0 ${100*ratio} 100" aria-hidden="true">${orbEdges[web].map(e=>{
+    const [a,b]=e.split('>'),r=disc[web]*ratio/2,[x1,y1]=[at[a][0]*ratio,at[a][1]],[x2,y2]=[at[b][0]*ratio,at[b][1]];
+    const len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,ex=x2-ux*(r+1.5),ey=y2-uy*(r+1.5);
+    const hop=path.indexOf(a), off=a===missing||b===missing,lit=hop>=0&&path[hop+1]===b;
+    return `<g class="orb-arrow${off?' off':lit?' lit':''}" style="--hop:${Math.max(0,hop)}"><path d="M${x1+ux*(r+1.5)} ${y1+uy*(r+1.5)}L${ex-ux*3} ${ey-uy*3}"/><path class="tip" d="M${ex} ${ey}L${ex-ux*5.2-uy*3.5} ${ey-uy*5.2+ux*3.5}L${ex-ux*5.2+uy*3.5} ${ey-uy*5.2-ux*3.5}Z"/></g>`;
+  }).join('')}</svg>`).join('');
+  const nodes=ids.map(id=>{
+    const gone=id===missing, pick=choosing&&!gone&&!['plants','snake'].includes(id);
+    const target=step==='predict'&&id==='grasshopper', hop=path.indexOf(id);
+    const cls='orb-node'+(gone?' gone':target?' target':hop>0?' fed':'')+(pick?' pick':'');
+    const place=`style="left:${at[id][0]}%;top:${at[id][1]}%;--hop:${Math.max(0,hop)}"`;
+    const inner=`<span>${specimenArt(id)}</span><b>${creature(id)}</b>${gone?'<i aria-label="사라짐">×</i>':target?'<i aria-hidden="true">?</i>':''}`;
+    if(pick)return btn(inner,'compare-rescue',id,cls,`${place} aria-label="B에서 ${creature(id)} 선택"`);
+    return `<div class="${cls}" ${place}>${inner}</div>`;
+  }).join('');
+  const status=trace&&!running?`<em class="${cut?'cut':'open'}">${cut?'구슬 멈춤':'뱀까지 도착'}</em>`
+    :choosing?'<em class="pick-prompt">동물을 눌러 봐</em>':'';
+  return `<section class="orb-board${choosing?' choosing':''}" data-web="${web}" aria-label="${web} ${orbTitles[web]}">
+    <h3><span>${web}</span>${orbTitles[web]}${status}</h3>
+    <div class="orb-field">${arrows}${nodes}${running?flight(at,path,cut?missing:''):''}</div></section>`;
+}
+
+function orbTask(d,step,{btn,choice,reduced}) {
+  const watch=()=>reduced?'':btn('↻ 다시 보기','compare-watch','','orb-watch','aria-label="양분 구슬 다시 보기"');
+  const pair=(a,b)=>choice(`${specimenArt(a)}${creature(a)} <span aria-hidden="true">→</span><span class="sr-only"> 다음에 </span> ${specimenArt(b)}${creature(b)}`,'compare-effect',a);
+  switch(step) {
+    case 'predict':
+      return `<strong>내 예상</strong><div class="choices orb-guess" role="group" aria-label="먹이를 구하지 못할 뱀 예상">${Object.entries(predictLabels).map(([key,label])=>choice(label,'compare-predict',key)).join('')}</div>`;
+    case 'orb':
+      return `<strong role="status">${creature(d.removed)}가 사라졌어. 구슬을 따라가 봐!</strong>`;
+    case 'effects':
+      return `${predictLabels[d.predict?.grasshopper]?`<strong><small>내 예상</small> ${predictLabels[d.predict.grasshopper]}</strong>`:''}
+        <div class="choices orb-order" role="group" aria-label="영향을 받는 순서">${pair('snake','frog')}${pair('frog','snake')}</div>${watch()}`;
+    case 'rescue':
+      return `<div class="orb-recap"><strong>앞 실험 A</strong><span>${specimenArt('grasshopper')}메뚜기 사라짐</span>→<span>${specimenArt('frog')}개구리 <b>직접 영향</b></span>→<span>${specimenArt('snake')}뱀 <b>간접 영향</b></span></div>`;
+    case 'why':
+      return `<div class="choices orb-reason" role="group" aria-label="두 실험에서 결과가 달랐던 까닭">${choice('개구리가 돌아와서','compare-answer','kept')}${choice('다른 먹이 길이 남아서','compare-answer','paths')}${choice('생물이 많으면 늘 안전해서','compare-answer','always')}</div>${watch()}`;
+    default:return '';
+  }
 }
 export function compareView(d,ui) {
-  const {btn,choice,completedFooter}=ui,step=p06Step(d),next=p06Next(d);
-  const ask=step==='predict'?`${next==='frog'?orbVerdict(d,'grasshopper'):''}<div class="choices orb-guess" role="group" aria-label="내 예상">${[['A',['A']],['both',['A','B']]].map(([id,webs])=>choice(snakePick(webs),'compare-predict',`${next}:${id}`)).join('')}</div>`:
-    step==='effects'?effectStrip(d,choice):
-    step==='why'?`${orbVerdict(d,'frog')}<div class="choices" role="group" aria-label="B의 뱀이 괜찮은 까닭">${choice('다른 먹이 길이 있어서','compare-answer','paths')}${choice('B에서는 아무도 안 사라져서','compare-answer','kept')}${choice('생물이 많으면 항상 안전해서','compare-answer','always')}</div>`:'';
-  return `<div class="orb-boards" data-step="${step}">${['A','B'].map(web=>orbBoard(web,d,step,btn)).join('')}</div>\
-<div class="orb-strip">${ask?`<div class="orb-ask">${ask}</div>`:''}${completedFooter('p06',d.answer==='paths','비교 기록하기')}<details class="stage-note"><summary>비교 모형 안내</summary>\
-<p>먹이 길만 견주는 모형이야. 실제 생태계에는 물·기후·서식처 같은 조건도 영향을 줘.</p></details></div>`;
+  const {btn,completedFooter}=ui,step=ui.done?'done':p06Step(d),ask=orbTask(d,step,ui);
+  const note=step==='done'?'먹이 관계만 살펴본 모형이야. 실제로는 물이나 날씨, 살 곳도 영향을 줘.'
+    :'<span class="orb-key">먹히는 생물 <b aria-hidden="true">→</b><span class="sr-only">에서</span> 먹는 생물<span class="sr-only">로</span></span> <span class="orb-key"><i aria-hidden="true"></i> 양분 구슬</span>';
+  return `<div class="orb-boards" data-step="${step}">${['A','B'].map(web=>orbBoard(web,d,step,btn)).join('')}</div>
+    <div class="orb-strip">${ask?`<div class="orb-ask">${ask}</div>`:''}${completedFooter('p06',d.answer==='paths','비교 기록하기')}
+    <small class="orb-note">${note}</small></div>`;
 }
 
 // P08 (2026-12-25): the picture stays still until the student pushes the handle. At the end the student taps what changed; each

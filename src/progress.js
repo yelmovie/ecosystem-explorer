@@ -26,25 +26,44 @@ export function shutChoices(id) {
     default: return '';
   }
 }
-// P06: after each removal the nutrient orb is carried through both webs, unless the reason is already chosen (a finished or
-// reopened save).
-export const p06Unread = d => ['grasshopper', 'frog'].includes(d.removed) && d.answer !== 'paths' && !reads.has('p06:' + d.removed);
-// Then two organisms are compared for 메뚜기: 개구리 (one arrow away, a direct effect) and 뱀 (two arrows, an indirect one).
-// Only right picks are saved. A save that already chose the reason is not asked.
+// A trial shows the same change in both models. Each learner decision has its own stage.
 export const effectAnswers = { frog: 'direct', snake: 'indirect' };
 const effectsCompared = d => d.answer === 'paths' || Object.entries(effectAnswers).every(([k, v]) => d.effects?.[k] === v);
+export const p06Unread = d => d.answer !== 'paths' && d.tested.includes(d.removed)
+  && !(d.removed === 'grasshopper' && effectsCompared(d)) && !reads.has('p06:' + d.removed);
 export const p06Effects = d => d.tested.includes('grasshopper') && !p06Unread(d) && !effectsCompared(d);
-// Where the student is: intro (carry the orb once with everyone there) → predict → remove → orb → effects → predict → remove → orb → why → done
-export const p06Next = d => ['grasshopper', 'frog'].find(id => !d.tested.includes(id));
 export function p06Step(d) {
   if (d.answer === 'paths') return 'done';
+  if (!d.tested.includes('grasshopper')) return 'predict';
   if (p06Unread(d)) return 'orb';
-  if (p06Effects(d)) return 'effects';
-  const next = p06Next(d);
-  if (!next) return 'why';
-  if (d.predict?.[next]) return 'remove';
-  return next === 'grasshopper' && !reads.has('p06:intro') ? 'intro' : 'predict';
+  if (!effectsCompared(d)) return 'effects';
+  return d.tested.includes('frog') ? 'why' : 'rescue';
 }
+
+// A prediction is never graded. Wrong choices and stale taps cannot advance a trial.
+export function comparePick(d, action, value) {
+  const step = p06Step(d);
+  if (step === 'predict' && action === 'compare-predict' && ['A','B','both'].includes(value)) {
+    d.predict.grasshopper = value;
+    d.removed = 'grasshopper';
+  } else if (step === 'effects' && action === 'compare-effect') {
+    if (value !== 'frog') return 'retry';
+    // The selected order names both the direct and the indirect recipient.
+    d.effects = { ...effectAnswers };
+    return 'correct';
+  } else if (step === 'rescue' && action === 'compare-rescue') {
+    if (value === 'frog' || !foodEdges.includes(value + '>snake')) return 'retry';
+    d.removed = 'frog';
+  } else if (step === 'why' && action === 'compare-answer') {
+    if (value !== 'paths') return 'retry';
+    d.answer = value;
+    return 'correct';
+  } else return 'ignore';
+  d.tested.push(d.removed);
+  reads.delete('p06:' + d.removed);
+  return 'trial';
+}
+
 // P08 (2026-12-25): once the handle has been pushed to 「변화 후」, two changed places are tapped in the picture. What was tapped
 // is not saved (like p06); when both rivers are read, the answer the save has always kept is written.
 export const riverChanges = policy => riverSpots[policy].filter((s, i, all) => all.findIndex(o => o.id === s.id) === i);

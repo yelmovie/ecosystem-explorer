@@ -1,6 +1,5 @@
 import { observations } from './data.js';
-import { p06Step, p06Next } from './progress.js';
-import { orbNext } from './orb.js';
+import { p06Step } from './progress.js';
 import { nextMove } from './restore-day.js';
 import { gardenMove } from './glass-garden.js';
 
@@ -23,12 +22,8 @@ export function playbackStep(id,d,cursor=0){
       if(d.step<2)return action('experiment-advance',d.step+1,'시간 변화 관찰 중');
       if(!d.restored)return pause('달라진 것을 고를 차례');
       return pause('관찰 기록을 고를 차례');
-    case'p06':{ // carries the orb and takes the organism out; the predictions and the reasons stay the student's
-      const step=p06Step(d);
-      if(step==='remove')return action('compare-remove',p06Next(d),'같은 생물 보내는 중');
-      const next=step==='intro'?orbNext('',['A']):step==='orb'?orbNext(d.removed):'';
-      return next?action('orb-move',next,'양분 구슬 옮기는 중'):pause(step==='predict'||step==='intro'?'예상을 먼저 골라 줘':'영향을 견주고 까닭을 고를 차례');
-    }
+    case'p06': // Each experiment runs on its own. Never choose a prediction, animal or reason for the class.
+      return pause(p06Step(d)==='predict'?'예상을 먼저 골라 줘':'그림을 보고 직접 골라 줘');
     case'p08':{
       const positions=[0,25,50,75,100];
       if(cursor>=12)return pause('달라진 곳을 누를 차례');
