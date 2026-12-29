@@ -119,18 +119,16 @@ export function showStory(kind,after){
   else video.play().catch(offerPlay);
   modal.addEventListener('close',()=>{modal.classList.remove('story-modal');if(!video.error)markStory(kind);after?.();},{once:true});
 }
-export function showConcept(id, next='') {
+export function showConcept(id, {afterMission=false}={}) {
   const c=UI.activityScreen?.concepts[id];if(!c)return;
   const reduceVideo=UI.state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches;
   mediaPriority(true);
-  const nextLabel=next?activities.find(a=>a.id===next)?.title:'탐험 계속하기';
-  // Full-screen film (2026-11-18): the captions are burned into the picture, so the controls sit on top
-  // and only show while the film is paused, ended or touched; the bottom caption zone stays clear while it plays.
-  openModal(`<div class="concept-top"><div class="modal-heading"><div><div class="eyebrow">${UI.state.completed.includes(id)?'발견을 기록했어!':'개념 한눈에'} · ${c.duration}초</div><h2>${c.title}</h2></div>${btn(icon('close'),'close',
-  '','icon-button','aria-label="개념 영상 닫기"')}</div></div><video class="concept-video" controls playsinline preload="metadata" ${reduceVideo?'':'autoplay'} poster="./assets/concepts/${id}.jpg" aria-label="${c.title} 개념 영상">\
+  // The top action stays reachable while the bottom controls fade away.
+  const exit=btn(`건너뛰기${icon('next')}`,'close','','button concept-skip','aria-label="개념 영상 건너뛰기"');
+  openModal(`<div class="concept-top"><div class="modal-heading"><div><div class="eyebrow">${UI.state.completed.includes(id)?'발견을 기록했어!':'개념 한눈에'} · ${c.duration}초</div><h2>${c.title}</h2></div>${exit}</div></div><video class="concept-video" controls playsinline preload="metadata" ${reduceVideo?'':'autoplay'} poster="./assets/concepts/${id}.jpg" aria-label="${c.title} 개념 영상">\
 <track kind="captions" srclang="ko" label="한국어" src="./assets/concepts/${id}.vtt">이 브라우저에서는 아래 개념 글을 읽어 줘.</video><div class="concept-dock"><div class="media-status" role="status"></div>\
-<details class="concept-transcript"><summary>개념 글로 읽기</summary><ol>${c.lines.map(t=>`<li>${t}</li>`).join('')}</ol></details><div class="concept-footer"><span>영상은 다시 볼 수 있어.</span>${btn(`${nextLabel}${icon('next')}`,
-  next?'completion-next':'close',next,'button primary')}</div></div>`);
+<details class="concept-transcript"><summary>개념 글로 읽기</summary><ol>${c.lines.map(t=>`<li>${t}</li>`).join('')}</ol></details><div class="concept-footer"><span>영상은 다시 볼 수 있어.</span>${btn(`탐험 계속하기${icon('next')}`,
+  'close','','button primary')}</div></div>`);
   modal.classList.add('concept-modal','concept-full');mediaPriority(true);filmOpen(true);
   // The film's own sound follows the effects switch; Moa's caption voices follow the voice switch.
   const video=modal.querySelector('video');video.muted=!UI.state.sfx;
@@ -174,10 +172,47 @@ export function showConcept(id, next='') {
   };
   const mediaError=()=>{if(!isCurrent())return;modal.classList.remove('concept-film-ok','concept-playing');modal.querySelector('.media-status').textContent='영상을 불러오지 못했어. 아래 개념 글로 확인해 봐.';modal.querySelector('details').open=true;};
   video.addEventListener('error',mediaError);
-  video.addEventListener('ended',()=>{if(!isCurrent())return;modal.querySelector('.media-status').textContent='개념 확인 완료! 다음 탐험으로 출발해 봐.';});
-  modal.querySelector('.media-status').textContent = '영상을 불러오는 중이야. 개념 글도 읽을 수 있어.';
-  // These short clips must seek even when a static host ignores byte ranges.
-  fetch(`./assets/concepts/${id}.mp4`, {signal:controller.signal})
+  video.addEventListener('ended',()=>{
+    if(!isCurrent())return;
+    if(!afterMission){
+      modal.querySelector('.media-status').textContent='개념 확인 완료! 다음 탐험으로 출발해 봐.';
+      return;
+    }
+    // Only a natural end leads into the finale. Skip goes straight to the saved result.
+    if(id==='p10')modal.addEventListener('close',()=>{
+      if(!modal.open && UI.route===id && UI.state.drafts.p10.phase==='ending')showStory('finale');
+    },{once:true});
+    closeModal();
+  });
+  const status=modal.querySelector('.media-status');
+  const playHint='재생 버튼을 눌러 개념을 확인해 봐.';
+  status.textContent='영상을 불러오는 중이야. 개념 글도 읽을 수 있어.';
+  const source=`./assets/concepts/${id}.mp4`;
+  const startFilm=src=>{
+    video.src=src;
+    video.load();
+    if(reduceVideo)return;
+    const offerPlay=()=>{
+      if(!isCurrent())return;
+      if(video.error || video.networkState===3)mediaError();
+      else status.textContent=playHint;
+    };
+    video.play().catch(error=>{
+      if(!isCurrent())return;
+      if(afterMission && error.name==='NotAllowedError' && !video.muted){
+        video.muted=true;
+        video.play().catch(offerPlay);
+      }else offerPlay();
+    });
+  };
+  video.addEventListener('loadedmetadata',()=>{
+    if(isCurrent() && reduceVideo)status.textContent=playHint;
+  },{once:true});
+  video.addEventListener('playing',()=>{status.textContent='';},{once:true});
+  // Start inside the completing gesture on tablets. The production Worker supports byte ranges.
+  if(afterMission){startFilm(source);return;}
+  // Manual scene review must seek even when a static host ignores byte ranges.
+  fetch(source, {signal:controller.signal})
     .then(response => {
       if (!response.ok) throw new Error('Video unavailable');
       return response.blob();
@@ -185,14 +220,7 @@ export function showConcept(id, next='') {
     .then(blob => {
       if (!isCurrent()) return;
       mediaUrl = URL.createObjectURL(blob);
-      video.src = mediaUrl;
-      video.load();
-      modal.querySelector('.media-status').textContent = '';
-      if (!reduceVideo) video.play().catch(() => {
-        if (!isCurrent()) return;
-        if (video.error || video.networkState===3) mediaError();
-        else modal.querySelector('.media-status').textContent = '재생 버튼을 눌러 개념을 확인해 봐.';
-      });
+      startFilm(mediaUrl);
     })
     .catch(() => { if (!controller.signal.aborted) mediaError(); });
 }

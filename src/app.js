@@ -32,7 +32,7 @@ import { chapters, activities, observations, specimens, seawaterFeedback, roleTr
 import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, finalCheck } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
 import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, moveOrb, placeRoleTransfer, placeTransfer } from './app-actions.js';
-import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showStory, storySeen } from './app-modals.js';
+import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showConcept, showStory, storySeen } from './app-modals.js';
 import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter, thankFromResident } from './app-pages.js';
 import { installActions, isBounce } from './app-actions.js';
 
@@ -311,7 +311,13 @@ function render(focusHeading = false) {
   if (!waiting && a) markNextTargets();
   placeObservationPins();mountStagePlay();
   updatePlaybackControls();scheduleExperiment();
-  activityScreen?.playFeedback(feedbackEvent,state.reduced);feedbackEvent=undefined;
+  // Consume the completion once, after saving and drawing the result. Revisiting it is silent.
+  const event=feedbackEvent;
+  feedbackEvent=undefined;
+  activityScreen?.playFeedback(event,state.reduced);
+  if(event?.type==='complete' && event.id===route && !simulatedPlayback && !modal.open){
+    showConcept(route,{afterMission:true});
+  }
 }
 // P09, P10: the scene changes in place, so a tap there saves and moves the guide line on without drawing the page again.
 function mountStagePlay(){

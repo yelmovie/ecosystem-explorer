@@ -12,7 +12,13 @@ export function dotDate(t=new Date()){return `${t.getFullYear()}. ${t.getMonth()
 export function markComplete(id) {
   if(UI.state.completed.includes(id)){
     // A finished try-again: keep the better run in the record. Rewards and the map stay as they were.
-    if(UI.replayKeep?.id===id&&replaying(UI.state,id)){const result=finishReplay(UI.state,id);UI.replayKeep=null;save();sound(true);toast(`다시 도전 끝! ${levelNames[result.level]}${result.better?' · 기록이 더 좋아졌어.':' · 앞의 좋은 기록을 그대로 둘게.'}`);}
+    if(UI.replayKeep?.id===id&&replaying(UI.state,id)){
+      const result=finishReplay(UI.state,id);
+      UI.replayKeep=null;
+      UI.feedbackEvent={type:'complete',id};
+      save();sound(true);
+      toast(`다시 도전 끝! ${levelNames[result.level]}${result.better?' · 기록이 더 좋아졌어.':' · 앞의 좋은 기록을 그대로 둘게.'}`);
+    }
     return;
   }
   clearTimeout(UI.toastTimer);notice.classList.remove('show');
@@ -359,7 +365,12 @@ document.addEventListener('click',e=>{
     case'restore':case'garden':UI.stagePlay?.act(value);return; // the scene changes in place (restore-day.js, glass-garden.js)
     case'role-transfer':if(!placeRoleTransfer(d,value))return;break;
     case'final-start':d.phase='design';break;
-    case'final-finish':if(!d.shock||!finalCheck(d).success)return;if(!d.doneOn)d.doneOn=dotDate();markComplete('p10');d.phase='ending';autoRecord();save();render();showStory('finale');return;
+    case'final-finish':
+      if(!d.shock||!finalCheck(d).success)return;
+      if(!d.doneOn)d.doneOn=dotDate();
+      markComplete('p10');
+      d.phase='ending';
+      break;
     case'final-phase':if(['ending','certificate'].includes(value)&&(!d.shock||!finalCheck(d).success))return;d.phase=value;break;
     default:return;
   }

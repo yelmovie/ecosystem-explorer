@@ -141,9 +141,26 @@ async function main() {
       } finally { await session.detach(); }
     };
 
+    const skipConcept = async id => {
+      const dialog = page.locator('#modal[open].concept-modal');
+      await dialog.waitFor();
+      assert.equal(await dialog.locator('video').getAttribute('poster'), './assets/concepts/' + id + '.jpg');
+      await page.waitForFunction(() => {
+        const video = document.querySelector('dialog[open] .concept-video');
+        return video && !video.paused && video.currentTime > .15;
+      });
+      const skip = dialog.getByRole('button', { name: /건너뛰기/ });
+      const rect = await skip.boundingBox();
+      assert.ok(rect && rect.height >= 44 && rect.x >= 0 && rect.x + rect.width <= page.viewportSize().width);
+      await (studentPathOnly ? skip.tap() : skip.click());
+      await dialog.waitFor({ state: 'hidden' });
+      assert.equal((await saved()).completed.filter(value => value === id).length, 1);
+      assert.ok((await saved()).evidence[id]);
+      checks.push(id + ': automatic concept playback, skip and saved evidence');
+    };
     const next = async (id, nextId) => {
       await page.waitForFunction(({ key, id }) => JSON.parse(localStorage.getItem(key)).completed.includes(id), { key, id });
-      assert.equal(await page.locator('dialog[open]').count(), 0, id + ': completion does not interrupt with a modal');
+      assert.equal(await page.locator('dialog[open]').count(), 0, id + ': no repeat when revisiting the result');
       assert.equal((await saved()).completed.filter(value => value === id).length, 1, id + ': recorded once');
       await page.screenshot({ path: path.join(output, id + '-completed.png') });
       // Since 2026-11-13 the last activity of each chapter (p02·p04·p06·p08) continues to the map to show the change.
@@ -178,6 +195,7 @@ async function main() {
       await click('observe-answer', String(answer));
       if(id!=='mushroom')assert.equal(await page.evaluate(()=>document.activeElement?.dataset.action),'observe','focus moves to an undiscovered clue');
     }
+    await skipConcept('p01');
     await rested(); await pick('observe', 'mushroom').press('Enter'); // the magnifier rests on the last clue since 2026-12-24
     assert.equal(await page.locator(selector('observe-answer')).count(),0,'a recorded clue reopens as evidence without answer buttons');
     assert.equal((await saved()).drafts.p01.found.length, 4, 'revisiting a clue does not duplicate it');
@@ -208,6 +226,7 @@ async function main() {
     assert.match(waterHint,/물 카드.*바닷물 자체/);assert.doesNotMatch(waterHint,/그림/);
     await click('hint-close');await auditFeedback('p02-retry');
     await shut('transfer','nonliving');await windAgain();await pick('transfer','nonliving').focus();await page.keyboard.press('Enter');
+    await skipConcept('p02');
     assert.match(await page.locator('.transfer-feedback').innerText(),/비생물 요소[\s\S]*생물 요소/);
     await auditFeedback('p02-correct');
     await next('p02', 'p03');
@@ -227,6 +246,7 @@ async function main() {
     // Since 2026-12-02 a new place (mouldy bread) is sorted before the activity is recorded.
     assert.ok(!(await saved()).completed.includes('p03'), 'the new place is still to be sorted');
     await click('role-transfer', 'consumer'); await shut('role-transfer', 'decomposer'); await click('mold-look'); await click('role-transfer', 'decomposer');
+    await skipConcept('p03');
     await next('p03', 'p04');
 
     await click('prediction', 'food');
@@ -255,6 +275,7 @@ async function main() {
       assert.match(hint,/「처음」 사진/);assert.doesNotMatch(hint,/늘어난|쌓였|증가|감소/);
       await page.screenshot({path:path.join(output,'p04-'+role+'-hint.png'),fullPage:true});await click('hint-close');await auditFeedback('p04-'+role);
       await click('experiment-read',role+':'+spot);assert.equal((await saved()).completed.filter(id=>id==='p04').length,1);
+      if (role === 'producer') await skipConcept('p04');
       assert.match(await page.locator('.experiment-result').innerText(),seen);assert.match(await page.locator('.experiment-verdict').innerText(),/예상과 같았어/);
     }
     await next('p04', 'p05');
@@ -267,6 +288,7 @@ async function main() {
     await drag(pick('edge', 'plants'), pick('edge', 'grasshopper'));
     assert.equal(await pick('edge', 'plants').getAttribute('aria-pressed'), 'true', 'source stays selected while it has another connection');
     for (const edge of ['plants>caterpillar', 'grasshopper>frog', 'caterpillar>frog', 'grasshopper>sparrow', 'caterpillar>sparrow', 'frog>snake', 'sparrow>snake']) await connect(edge);
+    await skipConcept('p05');
     await connect('plants>grasshopper');
     assert.equal((await saved()).drafts.p05.edges.length, 8, 'duplicate relation cannot inflate progress');
     await next('p05', 'p06');
@@ -286,6 +308,7 @@ async function main() {
     await click('compare-answer', 'always');
     assert.ok(!(await saved()).completed.includes('p06'), 'incorrect comparison is rejected');
     await click('compare-answer', 'paths');
+    await skipConcept('p06');
     await next('p06', 'p07');
 
     // the torch: after a wrong photo the lock outlives closing the game, and the glowing place opens it
@@ -304,6 +327,7 @@ async function main() {
     await click('cause-pick', 'change:0');
     assert.equal((await saved()).drafts.p07.row, 1, 'correct chain immediately opens the second scene');
     for (const slot of ['action', 'change', 'impact']) await click('cause-pick', slot + ':0');
+    await skipConcept('p07');
     await next('p07', 'p08');
 
     // Since 2026-12-25 the picture stays still until the handle is pushed (right to left); then two changed places are tapped.
@@ -327,6 +351,7 @@ async function main() {
     await spot(.3, .62); await spot(.8, .47);
     assert.ok(!(await saved()).completed.includes('p08'), 'one river alone does not complete the comparison');
     await click('time-policy', 'neglect'); await push(); await spot(.94, .75); await spot(.62, .84);
+    await skipConcept('p08');
     await next('p08', 'p09');
 
     // Since 2026-12-24 p09 heals the river: three places in any order, then the living things in food order.
@@ -343,6 +368,7 @@ async function main() {
     assert.ok(!(await saved()).completed.includes('p09'), 'a wrong reason is not recorded');
     await shut('restore', 'why:source'); await river('spot:pipe');
     await click('restore', 'why:source');
+    await skipConcept('p09');
     await next('p09', 'p10');
 
     await click('final-start');
@@ -371,10 +397,12 @@ async function main() {
     await view('done');
     await page.screenshot({ path: path.join(output, 'p10-glass-done.png') });
     await click('final-finish');
-    // Since 2026-11-21 the closing story film opens here; it is never mandatory: one tap on 건너뛰기 reaches the ending.
-    await page.locator('#modal.story-modal [data-action="story-skip"]').click();
+    await skipConcept('p10');
+    await page.locator('.ending-scene').waitFor();
     assert.equal(await page.locator('dialog[open]').count(), 0, 'ending opens without a mandatory video');
     await click('concept', 'p10');
+    await page.waitForFunction(()=>document.querySelector('dialog[open] .concept-video')?.currentTime>.15);
+    await page.locator('dialog[open] .concept-video').evaluate(video=>video.pause());
     await page.locator('[data-science-step="2"]:enabled').waitFor();
     await page.locator('[data-science-step="2"]').click();
     await page.waitForFunction(() => {const video=document.querySelector('video');return !video.seeking&&video.readyState>=2&&Math.abs(video.currentTime-10)<.2;});
@@ -428,6 +456,7 @@ async function main() {
       return video && video.readyState >= 1 && Math.abs(video.duration - 15) < 0.2;
     });
     await page.waitForFunction(() => document.querySelector('video').currentTime > .15);
+    await page.locator('dialog[open] .concept-video').evaluate(video=>video.pause());
     for (const step of [1,2]) {
       await page.locator('[data-science-step="'+step+'"]').click();
       await page.waitForFunction(time => {const video=document.querySelector('video');return !video.seeking&&video.readyState>=2&&Math.abs(video.currentTime-time)<.2;},step*5);
