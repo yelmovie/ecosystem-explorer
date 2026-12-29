@@ -1,10 +1,11 @@
 // 2026-11-30 map upgrade (14 생명의 그물 지도, ideas 1+4+7). Pure decoration over the existing map:
-// food-web ropes from the plaza to each place (broken until its chapter is done), dry zones that come back to colour
+// ropes that clear as each place is restored, dry zones that come back to colour
 // with a golden wave, animals that return to restored zones, and one plaza decoration once every card is owned.
 // Never a learning input, never a hit on a real organism, never written to the save: everything is derived from
 // chapterDone() and the existing mapHits record. Every visible piece is drawn artwork (assets/map-web);
 // code only places it, moves it and adds light.
 import { W, H, door, routeLine } from './map-path.js';
+import { alongRoute } from './map-quest.js';
 import { chapterDone } from './engine.js';
 import { chapters } from './data.js';
 import { ownedRewardCards } from './map-reward-cards.js';
@@ -53,6 +54,23 @@ const strand = pts => pts.slice(1).map((p, i) => { const q = pts[i], len = Math.
 const stamp = (name, p, size, angle = 0, cls = '', dx = -size / 2) =>
   `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${angle.toFixed(1)})"><image class="${cls}" href="${img(name)}" x="${dx}" y="${-size / 2}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet"/></g>`;
 
+// Only unfinished places keep ropes. A newly restored place briefly shows the two ends pulling away.
+export function webRopes(done, fresh = new Set()) {
+  return done.map((restored, i) => {
+    if (restored && !fresh.has(i)) return '';
+    const line = routeLine(i), near = piece(line, .07, CUT[0]), far = piece(line, CUT[1], .93);
+    const gap = Math.hypot(far.a.x - near.b.x, far.a.y - near.b.y), fray = Math.min(ROPE * 3.4, gap * .45), knot = Math.min(ROPE * 3.8, gap * .9);
+    const half = (part, anchor, tip, side, offset, loop) =>
+      `<g class="web-rope-half" style="transform-origin:${anchor.x}px ${anchor.y}px">`
+      + `<g class="web-rope-end">${strand(part.points)}</g>`
+      + stamp(side, tip, fray, tip.angle, 'web-fray', fray * offset)
+      + (gap > 40 ? stamp('knot', loop, knot, loop.angle, 'web-knot') : '') + '</g>';
+    return `<g class="web-rope${restored ? ' is-untying' : ''}" data-rope="${i}">`
+      + half(near, near.a, near.b, 'fray-r', -.08, near.spot(.2))
+      + half(far, far.b, far.a, 'fray-l', -.92, far.spot(.8)) + '</g>';
+  }).join('');
+}
+
 export function mountWeb(root, { state, restoredSites = [], reduced = false, sound = () => {} }) {
   const world = root.querySelector('.map-world'), landscape = world.querySelector('.map-landscape'), canvas = world.querySelector('#map-canvas');
   const done = chapters.map((_, i) => chapterDone(state, i)), all = done.every(Boolean);
@@ -88,25 +106,23 @@ export function mountWeb(root, { state, restoredSites = [], reduced = false, sou
     }
   }
 
-  // 2. Food-web ropes along each walkway: drawn rope tiles with knots; a broken rope shows frayed ends and ties itself
-  //    with a new knot when its place is restored.
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('class', 'web-ropes'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-  const mids = [];
-  svg.innerHTML = `<defs><pattern id="web-rope-tile" patternUnits="userSpaceOnUse" x="0" y="${-ROPE / 2}" width="${TILE}" height="${ROPE}"><image href="${img('rope')}" width="${TILE}" height="${ROPE}" preserveAspectRatio="none"/></pattern></defs>`
-    + chapters.map((_, i) => {
-      const line = routeLine(i), near = piece(line, .07, CUT[0]), mid = piece(line, CUT[0], CUT[1]), far = piece(line, CUT[1], .93), centre = near.spot(.5);
-      const gap = Math.hypot(far.a.x - near.b.x, far.a.y - near.b.y), fray = Math.min(ROPE * 3.4, gap * .45), knot = Math.min(ROPE * 3.8, gap * .9);
-      mids[i] = centre;
-      return `<g class="web-rope" data-rope="${i}"><g class="web-rope-end">${strand(near.points)}${strand(far.points)}</g><g class="web-rope-mid">${strand(mid.points)}</g>`
-        + `<g class="web-fray">${stamp('fray-r', near.b, fray, near.b.angle, 'web-fray-a', -fray * .08)}${stamp('fray-l', far.a, fray, far.a.angle, 'web-fray-b', -fray * .92)}</g>`
-        + (gap > 40 ? stamp('knot', near.spot(.2), knot, near.spot(.2).angle) + stamp('knot', near.spot(.8), knot, near.spot(.8).angle) : '')
-        + `<g class="web-tie">${stamp('knot', centre, knot * 1.12, centre.angle, 'web-tie-knot')}</g></g>`;
-    }).join('');
-  canvas.after(svg);
-  const ropes = chapters.map((_, i) => svg.querySelector(`[data-rope="${i}"]`));
-  ropes.forEach((rope, i) => rope.classList.toggle('is-broken', !(done[i] && !fresh.has(i))));
+  // 2. Leave the original stone paths visible on a restored map, including on reload.
+  const ropes = webRopes(done, fresh);
+  let svg = null;
+  if (ropes) {
+    svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'web-ropes'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<defs><pattern id="web-rope-tile" patternUnits="userSpaceOnUse" x="0" y="${-ROPE / 2}" width="${TILE}" height="${ROPE}"><image href="${img('rope')}" width="${TILE}" height="${ROPE}" preserveAspectRatio="none"/></pattern></defs>` + ropes;
+    canvas.after(svg);
+  }
+
+  // The loose ends and sprout stay with the restored place when the map is revisited.
+  world.querySelectorAll('.place-node.is-done').forEach(node => {
+    const mark = document.createElement('img');
+    mark.className = 'web-untied' + (fresh.has(Number(node.dataset.value)) ? ' is-new' : '');
+    mark.src = img('untied'); mark.alt = ''; mark.draggable = false;
+    node.querySelector('.place-name').append(mark);
+  });
 
   // 3. Props, animals and effects share one layer above the ropes.
   const crew = document.createElement('div');
@@ -115,7 +131,7 @@ export function mountWeb(root, { state, restoredSites = [], reduced = false, sou
   crew.innerHTML = DRY.flatMap((list, i) => !done[i] || fresh.has(i) ? list.map(([name, x, y, w]) => sprite('web-prop', name, i, x, y, w)) : []).join('')
     + CRITTERS.flatMap((list, i) => done[i] ? list.map(([name, x, y, w], k) =>
       sprite(`web-critter${fresh.has(i) ? ' is-away' : ''}`, name, i, x, y, w, `--delay:${(i * 1.7 + k * 2.3).toFixed(1)}s`)) : []).join('');
-  svg.after(crew);
+  (svg || canvas).after(crew);
 
   // Small drawn pieces that fly out of a point and fade: sparkles and leaves.
   function burst(p, count, names = ['sparkle', 'sparkles', 'leaf-gold'], reach = 9) {
@@ -144,15 +160,19 @@ export function mountWeb(root, { state, restoredSites = [], reduced = false, sou
   sync(false);
 
   // Restoration of a place just finished, in stages: golden wave and sparkles from its door → withered props blow away
-  // → the frayed ends reach for each other and a new knot ties → colour flows back → animals arrive.
+  // → the knots unravel and the path clears → colour flows back → animals arrive.
   const wave = i => { const p = door(i);
     for (const k of [0, 1, 2]) { const ring = document.createElement('span'); ring.className = 'web-wave'; ring.style.cssText = at(p) + `;animation-delay:${k * .2}s`; crew.append(ring); later(() => ring.remove(), 2000); }
     burst(p, 12); };
   if (fresh.size) {
     later(() => fresh.forEach(wave), 160);
     later(() => crew.querySelectorAll('.web-prop').forEach(el => { if (fresh.has(Number(el.dataset.zone))) { el.classList.add('is-leaving'); later(() => el.remove(), 900); } }), 380);
-    later(() => fresh.forEach(i => ropes[i].classList.add('is-tying')), 520);
-    later(() => { fresh.forEach(i => { ropes[i].classList.remove('is-broken', 'is-tying'); ropes[i].classList.add('is-tied'); burst(mids[i], 10, ['sparkle', 'sparkles'], 6); }); sound(); }, 900);
+    later(() => {
+      if (all) svg.remove();
+      else svg.querySelectorAll('.is-untying').forEach(el => el.remove());
+      fresh.forEach(i => burst(alongRoute(routeLine(i), .5), 10, ['sparkle', 'leaf-green'], 6));
+      sound();
+    }, 900);
     later(() => crew.querySelectorAll('.web-critter.is-away').forEach((el, k) => later(() => { el.classList.remove('is-away'); el.classList.add('is-landing');
       burst({ x: parseFloat(el.style.left) / 100 * W, y: parseFloat(el.style.top) / 100 * H - 8 }, 5, ['sparkle', 'leaf-green'], 5); }, k * 180)), 1400);
     let start = null;

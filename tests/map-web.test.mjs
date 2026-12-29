@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { door, PLAZA, routeLine, walkable, beforeDoor } from '../src/map-path.js';
-import { doorPosition } from '../src/map-web.js';
+import { doorPosition, webRopes } from '../src/map-web.js';
+import { activities, chapters } from '../src/data.js';
+import { chapterDone } from '../src/engine.js';
 import { ownedRewardCards } from '../src/map-reward-cards.js';
 
 test('every food-web rope runs on the walkway from the plaza to its place node', () => {
@@ -12,6 +14,27 @@ test('every food-web rope runs on the walkway from the plaza to its place node',
     assert.ok(line.every(walkable), `rope ${i} stays on the path`);
     const { left, top } = doorPosition(i);
     assert.ok(left > 0 && left < 100 && top > 0 && top < 100, `node ${i} sits on the map`);
+  }
+});
+
+test('restored walkways stay clear as each pair of missions is completed', () => {
+  for (let n = 0; n <= activities.length; n++) {
+    const state = { completed: activities.slice(0, n).map(a => a.id), mapHits: {} };
+    const done = chapters.map((_, i) => chapterDone(state, i));
+    const markup = webRopes(done);
+    chapters.forEach((_, i) => assert.equal(markup.includes(`data-rope="${i}"`), n < (i + 1) * 2));
+    if (n === activities.length) assert.equal(markup, '');
+  }
+});
+
+test('only the newly restored path unravels, with no rope on the next map visit', () => {
+  for (let i = 0; i < chapters.length; i++) {
+    const done = chapters.map((_, j) => j <= i);
+    const markup = webRopes(done, new Set([i]));
+    assert.match(markup, new RegExp(`class="web-rope is-untying" data-rope="${i}"`));
+    assert.equal(markup.match(/is-untying/g)?.length, 1);
+    assert.equal(markup.match(/data-rope=/g)?.length, chapters.length - i);
+    assert.ok(!webRopes(done).includes(`data-rope="${i}"`));
   }
 });
 

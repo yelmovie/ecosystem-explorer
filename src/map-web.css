@@ -6,18 +6,15 @@
 .map-screen .web-dry { mix-blend-mode: color; }
 .map-screen .web-ropes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 
-/* Ropes: a broken rope has no middle and shows two frayed ends; tying stretches the ends, then a new knot pops in. */
-.web-rope image { transform-box: fill-box; transform-origin: center; }
-.web-rope.is-broken :is(.web-rope-mid, .web-tie) { opacity: 0; }
-.web-rope.is-broken .web-rope-end { opacity: .82; }
-.web-rope:not(.is-broken) .web-fray { opacity: 0; }
-.web-fray image { transition: transform .38s cubic-bezier(.4, 0, .2, 1); }
-.web-rope.is-tying .web-fray-a { transform: translateX(11px) scaleX(1.25); }
-.web-rope.is-tying .web-fray-b { transform: translateX(-11px) scaleX(1.25); }
-.web-rope.is-tied .web-rope-mid { animation: web-mid-in .28s ease-out both; }
-.web-rope.is-tied .web-tie-knot { animation: web-knot-in .7s cubic-bezier(.3, 1.7, .5, 1) both; }
-@keyframes web-mid-in { from { opacity: 0; } }
-@keyframes web-knot-in { 0% { transform: scale(.1) rotate(-70deg); opacity: 0; } 55% { transform: scale(1.45) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+/* Unwind each knot, then draw the two loose ends back toward the plaza and the place. */
+.web-rope-end { opacity: .82; }
+.web-rope.is-untying .web-knot {
+  transform-box: fill-box; transform-origin: center;
+  animation: web-untie .4s ease-out .12s both;
+}
+.web-rope.is-untying .web-rope-half { transform-box: view-box; animation: web-retract .5s ease-in-out .34s both; }
+@keyframes web-untie { to { transform: rotate(-90deg) scale(.2); opacity: 0; } }
+@keyframes web-retract { to { transform: scale(.08); opacity: 0; } }
 
 /* Place medals on the walkway end: tap one and the explorer walks there (app.js 'chapter'). One state badge, one name. */
 .map-screen { --node: clamp(64px, 10.6vh, 96px); }
@@ -32,6 +29,18 @@
   position: absolute; left: 50%; top: 88%; translate: -50% 0; display: grid; place-items: center; width: max-content; min-width: 150%; padding: 6px 30px 12px;
   background: url('../assets/map-web/ribbon.webp') center / 100% 100% no-repeat; color: #3f2a12; font-size: 18px; font-weight: 850; line-height: 1.2; white-space: nowrap;
   filter: drop-shadow(0 3px 2px #14261a55); transition: opacity .2s ease; pointer-events: none;
+}
+.map-screen .web-untied {
+  position: absolute; left: 6%; top: calc(100% - 6px); width: 88%; height: auto; aspect-ratio: 480 / 64;
+  pointer-events: none; filter: drop-shadow(0 0 1px #fffccb) drop-shadow(0 1.5px 1px #442508);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-screen .web-untied.is-new { animation: web-release .65s ease-out .6s both; }
+}
+@keyframes web-release {
+  0% { opacity: 0; transform: scale(.45); }
+  55% { opacity: 1; transform: scale(1.14); }
+  100% { opacity: 1; transform: scale(1); }
 }
 .map-screen .place-node.is-locked .place-medal { filter: grayscale(.92) brightness(.78) drop-shadow(0 4px 3px #14261a88); }
 .map-screen .place-node.is-locked .place-name { filter: grayscale(.7) brightness(.92) drop-shadow(0 3px 2px #14261a55); color: #4d4a42; }
@@ -113,12 +122,12 @@ body:has(dialog[open], .rc-layer) .map-screen .map-companion { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .map-screen :is(.web-critter, .web-deco, .web-deco-glint, .place-node::before, .place-medal, .web-bit, .web-wave) { animation: none !important; }
   .map-screen .web-fish { opacity: 1; }
-  .map-screen :is(.web-critter, .web-prop), .web-fray image { transition: none; }
-  .web-rope :is(.web-rope-mid, .web-tie-knot) { animation: none !important; }
+  .map-screen :is(.web-critter, .web-prop) { transition: none; }
+  .web-rope.is-untying { display: none; }
 }
 .reduced-motion .map-screen :is(.web-critter, .web-deco, .web-deco-glint, .place-node.is-next::before, .place-medal, .web-bit, .web-wave) { animation: none; }
-.reduced-motion .map-screen :is(.web-critter, .web-prop), .reduced-motion .web-fray image { transition: none; }
-.reduced-motion .web-rope :is(.web-rope-mid, .web-tie-knot) { animation: none; }
+.reduced-motion .map-screen :is(.web-critter, .web-prop) { transition: none; }
+.reduced-motion .web-rope.is-untying { display: none; }
 
 /* Guide book (the card album, reward-cards.js albumClass 'rc-book'): a drawn open book; cover notes on the left page,
    cards on the right page. */
