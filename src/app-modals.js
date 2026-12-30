@@ -98,9 +98,23 @@ export const STORY={
 export const STORY_KEY='life-web-map:story-seen';
 export const storySeen=kind=>{try{return JSON.parse(localStorage.getItem(STORY_KEY)||'{}')?.[kind]===true;}catch{return false;}};
 export function markStory(kind){if(UI.studentState)return;try{const seen=JSON.parse(localStorage.getItem(STORY_KEY)||'{}');seen[kind]=true;localStorage.setItem(STORY_KEY,JSON.stringify(seen));}catch{/* no storage: the story simply shows again next time */}}
+// Only the earned ending and its replay lead to the certificate. A film opened in Settings is just a preview.
+export function showFinale(){
+  const draft=UI.state.drafts.p10;
+  const eligible=()=>!UI.studentState&&UI.route==='p10'&&location.hash==='#p10'&&UI.state.drafts.p10===draft&&
+    draft.phase==='ending'&&activities.every(a=>UI.state.completed.includes(a.id));
+  if(!eligible()){showStory('finale');return;}
+  showStory('finale',()=>{
+    if(modal.open||!eligible())return;
+    draft.phase='certificate';
+    save();render(true);
+    window.scrollTo(0,0);
+  });
+}
 export function showStory(kind,after){
   const s=STORY[kind];if(!s){after?.();return;}
-  const exit=kind==='intro'&&(after||UI.route==='map')?'탐험 지도로':'건너뛰기';
+  const award=kind==='finale'&&!!after;
+  const exit=award?'건너뛰고 인증서 받기':kind==='intro'&&(after||UI.route==='map')?'탐험 지도로':'건너뛰기';
   openModal(`<h2 class="sr-only">${s.title}</h2><video class="story-video" playsinline preload="auto" poster="${s.poster}" src="${s.src}" aria-label="${s.title} 영상. 자막이 영상 안에 있어."></video>\
 <button class="button story-play" type="button" hidden>${icon('play')} 영상 재생</button><div class="story-bar">${btn(`${exit}${icon('next')}`,'story-skip','','button story-skip')}</div>`);
   modal.classList.add('story-modal');mediaPriority(true);filmOpen(true);
@@ -116,7 +130,13 @@ export function showStory(kind,after){
   video.addEventListener('pause',()=>{if(!video.ended&&String(narration.state.id).startsWith('story-'))narration.stop();});
   for(const type of ['ended','error'])video.addEventListener(type,()=>{if(modal.open&&modal.contains(video))closeModal();});
   if(UI.state.reduced||matchMedia('(prefers-reduced-motion: reduce)').matches)offerPlay();
-  else video.play().catch(offerPlay);
+  else video.play().catch(error=>{
+    if(!modal.open||!modal.contains(video))return;
+    if(award&&error.name==='NotAllowedError'&&!video.muted){
+      video.muted=true;video.controls=true;
+      video.play().catch(offerPlay);
+    }else offerPlay();
+  });
   modal.addEventListener('close',()=>{modal.classList.remove('story-modal');if(!video.error)markStory(kind);after?.();},{once:true});
 }
 export function showConcept(id, {afterMission=false}={}) {
@@ -189,10 +209,6 @@ export function showConcept(id, {afterMission=false}={}) {
       modal.querySelector('.media-status').textContent='개념 확인 완료! 다음 탐험으로 출발해 봐.';
       return;
     }
-    // Only a natural end leads into the finale. Skip goes straight to the saved result.
-    if(id==='p10')modal.addEventListener('close',()=>{
-      if(!modal.open && UI.route===id && UI.state.drafts.p10.phase==='ending')showStory('finale');
-    },{once:true});
     closeModal();
   });
   const status=modal.querySelector('.media-status');

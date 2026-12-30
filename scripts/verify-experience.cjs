@@ -153,6 +153,11 @@ async function main() {
       assert.ok(rect && rect.height >= 44 && rect.x >= 0 && rect.x + rect.width <= page.viewportSize().width);
       await (studentPathOnly ? skip.tap() : skip.click());
       await dialog.waitFor({ state: 'hidden' });
+      if (id === 'p10') {
+        assert.ok((await saved()).drafts.p10.shock);
+        assert.ok(!(await saved()).completed.includes(id), 'the design test alone does not finish the restoration');
+        return;
+      }
       assert.equal((await saved()).completed.filter(value => value === id).length, 1);
       assert.ok((await saved()).evidence[id]);
       checks.push(id + ': automatic concept playback, skip and saved evidence');
@@ -387,17 +392,27 @@ async function main() {
     await view('ask'); assert.equal(await page.locator('.gg-shake').isVisible(), false, 'the second shake waits for the question');
     await click('garden', 'pet:snake'); await shut('garden', 'pet:caterpillar'); await click('garden', 'pet:sparrow'); await click('garden', 'pet:caterpillar');
     await click('garden', 'shake'); await view('care');
+    await skipConcept('p10');
     assert.equal((await garden()).shock, true, 'the web holds without the grasshopper');
     await click('garden', 'care:dump'); await page.waitForTimeout(2000);
     assert.deepEqual((await garden()).strategies, [], 'harm holds nothing up');
     await shut('garden', 'care:source'); await click('garden', 'pet:frog');
     for (const id of ['source', 'habitat']) await click('garden', 'care:' + id);
-    await view('done');
-    await page.screenshot({ path: path.join(output, 'p10-glass-done.png') });
-    await click('final-finish');
-    await skipConcept('p10');
-    await page.locator('.ending-scene').waitFor();
-    assert.equal(await page.locator('dialog[open]').count(), 0, 'ending opens without a mandatory video');
+    const finale = page.locator('dialog[open] .story-video[src$="story-finale.mp4"]');
+    await finale.waitFor();
+    await page.waitForFunction(() => document.querySelector('dialog[open] .story-video')?.currentTime > .15);
+    assert.equal((await saved()).completed.length, 10);
+    assert.ok((await saved()).evidence.p10);
+    assert.equal((await garden()).phase, 'ending');
+    await page.screenshot({ path: path.join(output, 'p10-finale.png') });
+    if (!studentPathOnly) await click('story-skip');
+    await page.locator('.cert-paper').waitFor({ timeout: 45000 });
+    assert.equal((await garden()).phase, 'certificate');
+    assert.equal(await page.locator('dialog[open]').count(), 0);
+    await click('final-phase', 'ending');
+    await reloadReady();
+    assert.equal(await page.locator('dialog[open]').count(), 0, 'closing or reloading must not replay the finale');
+    checks.push('p10: final care opens the story once and ' + (studentPathOnly ? 'the film ending' : 'skip') + ' opens the certificate');
     await click('concept', 'p10');
     await page.waitForFunction(()=>document.querySelector('dialog[open] .concept-video')?.currentTime>.15);
     await page.locator('dialog[open] .concept-video').evaluate(video=>video.pause());

@@ -2,7 +2,7 @@
 import { UI } from './app.js';
 import { bounced, passFingerTaps } from './interactions.js';
 import { roleCards } from './data.js';
-import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
+import { about, closeHint, closeMapBubble, closeModal, openModal, setSound, settings, showAchievement, showConcept, showFinale, showHint, showLearningGuide, showPractice, showStory } from './app-modals.js';
 import { chapterTarget, forgetResidents, hasRecord, mapTarget, meetsResident, nextChapter, selectChapter, showMapActivities, showReport, talkWithResident } from './app-pages.js';
 import { accessible, activities, app, btn, canReplay, causes, chapterDone, chapters, choice, clearGuideNote, configureAudio, finalCheck, finishReplay, foodEdges, go, icon, initialState, leaveReplay, levelNames, loadScreen,
  loadStyle, markNextTargets, misses, modal, mountNarrationControl, narration, noteDone, noteHint, noteMiss, notice, nudge, observations, openExtra, organisms, pendingRestoration,
@@ -32,6 +32,15 @@ export function markComplete(id) {
 }
 export function autoRecord() {
   if(UI.activityScreen?.readyToRecord(UI.route,UI.state.drafts[UI.route]))markComplete(UI.route);
+}
+// The final care action and the finish button on a resumed design use the same validation and save.
+export function finishGarden() {
+  const d=UI.state.drafts.p10;
+  if(UI.route!=='p10'||d.phase!=='design'||modal.open||!d.shock||!finalCheck(d).success)return;
+  if(!d.doneOn)d.doneOn=dotDate();
+  markComplete('p10');
+  d.phase='ending';
+  save();render();
 }
 export function validateComplete(id) {
   const d=UI.state.drafts[id];
@@ -170,7 +179,11 @@ document.addEventListener('click',e=>{
   configureAudio(UI.state);
   if(action==='skip'){const main=document.querySelector('#main');main?.setAttribute('tabindex','-1');main?.focus();return;}
   if(action==='story-skip'){closeModal();return;}
-  if(action==='story'){showStory(value);return;}
+  if(action==='story'){
+    if(value==='finale'&&app.contains(el))showFinale();
+    else showStory(value);
+    return;
+  }
   // Title 「시작하기」 takes the first trip; 「새로 시작」 (a record exists) asks first. The reset keeps one backup for
   // 「초기화 전 기록 복구」 in the settings, the same as 「탐험 기록 초기화」. The teacher preview never resets.
   if(action==='new-start'||action==='new-start-reset'){
@@ -403,12 +416,7 @@ document.addEventListener('click',e=>{
     case'restore':case'garden':UI.stagePlay?.act(value);return; // the scene changes in place (restore-day.js, glass-garden.js)
     case'role-transfer':if(!placeRoleTransfer(d,value))return;break;
     case'final-start':d.phase='design';break;
-    case'final-finish':
-      if(!d.shock||!finalCheck(d).success)return;
-      if(!d.doneOn)d.doneOn=dotDate();
-      markComplete('p10');
-      d.phase='ending';
-      break;
+    case'final-finish':finishGarden();return;
     case'final-phase':if(['ending','certificate'].includes(value)&&(!d.shock||!finalCheck(d).success))return;d.phase=value;break;
     default:return;
   }

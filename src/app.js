@@ -31,8 +31,8 @@ import { configureAudio, playSound, setActivityCues, playMapCue, playCardCue, pl
 import { chapters, activities, observations, specimens, seawaterFeedback, roleTransfer, roles, roleCards, predictions, organisms, foodEdges, strategies, causes, practiceActions, stagePredictions } from './data.js';
 import { SAVE_KEY, initialState, restoreState, accessible, evidenceCount, chapterDone, finalCheck } from './engine.js';
 import { noteTry, noteHint, noteDone, achievementHtml, startReplay, finishReplay, replaying, canReplay, levelNames } from './achievement.js';
-import { autoRecord, checkCause, checkRoles, checkSort, connect, placeCause, placeRoleTransfer, placeTransfer } from './app-actions.js';
-import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showConcept, showStory, storySeen } from './app-modals.js';
+import { autoRecord, checkCause, checkRoles, checkSort, connect, finishGarden, placeCause, placeRoleTransfer, placeTransfer } from './app-actions.js';
+import { closeHint, closeMapBubble, closeModal, settings, showAchievement, showConcept, showFinale, showStory, storySeen } from './app-modals.js';
 import { hasRecord, header, homePage, mapPage, mapTargetLabel, nextChapter, rewardStage, screenStatus, selectChapter, thankFromResident } from './app-pages.js';
 import { installActions, isBounce } from './app-actions.js';
 
@@ -322,7 +322,8 @@ function render(focusHeading = false) {
   feedbackEvent=undefined;
   activityScreen?.playFeedback(event,state.reduced);
   if(event?.type==='complete' && event.id===route && !simulatedPlayback && !modal.open){
-    showConcept(route,{afterMission:true});
+    if(route==='p10'&&!studentState&&activities.every(a=>state.completed.includes(a.id)))showFinale();
+    else showConcept(route,{afterMission:true});
   }
 }
 // P09, P10: the scene changes in place, so a tap there saves and moves the guide line on without drawing the page again.
@@ -348,7 +349,21 @@ function mountStagePlay(){
   const id=route,draft=state.drafts[id],ctx={draft,toast,nudge,reduced:state.reduced,sound:kind=>{configureAudio(state);playSound(kind);},
     changed(){save();const[done,all]=activityScreen.activityProgress(id,draft),chip=app.querySelector('.step-chip');if(chip)chip.lastChild.textContent=`${done}/${all}`;markNextTargets();}};
   stagePlay=id==='p09'?activityScreen.mountRestoreDay(app.querySelector('.rd'),{...ctx,done:state.completed.includes(id)&&!replaying(state,id),finish(){autoRecord();save();render();}})
-    :activityScreen.mountGarden(app.querySelector('.gg'),{...ctx,say:line=>{if(state.voice)narration.play(line);},guessed:!!studentState||!!state.predictions.p10,guess(key){state.predictions.p10=key;}});
+    :activityScreen.mountGarden(app.querySelector('.gg'),{
+      ...ctx,say:line=>{if(state.voice)narration.play(line);},guessed:!!studentState||!!state.predictions.p10,guess(key){state.predictions.p10=key;},
+      // Review the test while its outcome is fresh. The last care gesture is reserved for the finale.
+      reviewTest(resume){
+        if(studentState||simulatedPlayback||modal.open||state.completed.includes(id))return false;
+        showConcept(id,{afterMission:true});
+        if(!modal.open)return false;
+        modal.addEventListener('close',()=>{
+          if(!modal.open&&route===id&&state.drafts[id]===draft&&draft.phase==='design')resume();
+        },{once:true});
+        return true;
+      },
+      finish:!studentState&&!state.completed.includes(id)&&activities.every(a=>a.id===id||state.completed.includes(a.id))
+        ? finishGarden : null,
+    });
 }
 // 2026-12-24: the magnifier stays where the child left it (it used to jump back to the top left after every look).
 function placeLens(scene){

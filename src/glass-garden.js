@@ -238,7 +238,10 @@ export function mountGarden(root, ctx) {
     steps.push([waves.length ? 3400 : 4600, () => {
       gone.forEach(id => org(id).classList.add('land')); gone = []; S.quake = busy = false; root.classList.remove('glow'); living.forEach(id => think(id, '')); all('.strong').forEach(el => el.classList.remove('strong')); update();
       if (view() === 'guess') ctx.say('garden-p10-ask'); // the guide line shows the same words
-      if (view() === 'care') { ctx.sound('error'); ctx.say('garden-p10-tilt'); }
+      if (view() === 'care') {
+        const prompt = () => { if (root.isConnected) { ctx.sound('error'); ctx.say('garden-p10-tilt'); } };
+        if (!ctx.reviewTest?.(prompt)) prompt();
+      }
     }]);
     let t = 0; for (const [wait, run] of steps) later(run, t += wait);
   }
@@ -246,6 +249,7 @@ export function mountGarden(root, ctx) {
     if (view() !== 'care' || d.strategies.includes(id)) return;
     if (!garden.care.includes(id)) { S.look = id === 'dump' ? 'frog' : 'sparrow'; ctx.nudge('p10:care', [gardenLines[id]]); ctx.say(`garden-p10-${id}`); update(); return; } // it stays that way until the hurt animal is pressed
     d.strategies.push(id); ctx.sound('connect'); update();
+    if (view() === 'done' && ctx.finish) { ctx.finish(); return; }
     if (view() === 'done') { root.classList.add('glow'); later(() => { ctx.sound('success'); tell('done'); }, 700); later(() => root.classList.remove('glow'), 4200); }
     else tell('prop');
   }
